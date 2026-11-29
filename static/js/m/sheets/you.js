@@ -52,6 +52,27 @@ export function open(ctx, what = null) {
       presolveTaps(ctx, null, { owner: offs });
     },
     build(body) {
+      const entry = ctx.store.get('entry');
+      let request;
+      offs.push(() => request?.abort());
+      let standing = null;
+      let verified = false;
+      async function loadStanding() {
+        request?.abort();
+        const controller = new AbortController();
+        request = controller;
+        try {
+          const row = await ctx.api.request('GET', '/api/m/standings', { query: { entry }, signal: controller.signal });
+          if (controller.signal.aborted) return false;
+          standing = row;
+          verified = true;
+        } catch {
+          if (controller.signal.aborted) return false;
+          verified = false;
+        }
+        paintTeam();
+        return verified;
+      }
       const team = h('div');
       const engine = h('div.m-sec');
       const dev = h('div.m-sec', { hidden: true });
@@ -68,8 +89,10 @@ export function open(ctx, what = null) {
       function paintTeam() {
         const b = ctx.bundle;
         const e = b?.entry || {};
-        const r = b?.rank || {};
-        const gw = r.gw ?? b?.meta?.last_played;
+        const r = standing ?? b?.rank;
+        const gw = r?.gw;
+        const week = gw ? ` · GW${gw}` : '';
+        const source = verified ? '' : 'Saved ';
         fill(
           team,
           h(
@@ -86,23 +109,12 @@ export function open(ctx, what = null) {
           h(
             'div.y-stats',
             null,
-            // 1928767 → "1.93M", 795123 → "795K": fmt.compact, two decimals on the M
-            h(
-              'div',
-              null,
-              h('b.m-num', null, r.rank ? fmt.compact(r.rank, 2) : '—'),
-              h('span', null, gw ? `overall rank after GW${gw}` : 'overall rank'),
-            ),
-            h(
-              'div',
-              null,
-              h('b.m-num', null, r.total ?? e.total ?? '—'),
-              h('span', null, gw ? `points after GW${gw}` : 'points'),
-            ),
+            h('div', null, h('b.m-num', null, fmt.int(r?.rank)), h('span', null, `${source}overall rank${week}`)),
+            h('div', null, h('b.m-num', null, fmt.int(r?.total)), h('span', null, `${source}points${week}`)),
           ),
           // the line every GW (COPY.cheerLine) while the bundle has it
-          r.cheer ? h('p.m-foot.y-cheer', null, COPY.cheerLine(r.cheer)) : null,
-          r.places_per_pt
+          r?.cheer ? h('p.m-foot.y-cheer', null, COPY.cheerLine(r.cheer)) : null,
+          r?.places_per_pt
             ? h('p.m-foot.y-rate', null, COPY.exchange(r.places_per_pt, r.source || `GW${gw} standings`))
             : null,
         );
@@ -163,13 +175,14 @@ export function open(ctx, what = null) {
             onClick: async () => {
               refresh.disabled = true;
               refresh.textContent = 'Refreshing…';
-              const b = await ctx.refresh({ hard: true });
+              const [b, current] = await Promise.all([ctx.refresh({ hard: true }), loadStanding()]);
               refresh.disabled = false;
               refresh.textContent = 'Refresh';
               const conn = ctx.store.get('conn');
               // one toast, "up to date" only after a refresh that worked (refresh() is null when it failed; off line the
               // banner says so, any other failure the loader's own toast)
-              if (b) ctx.ui.toast('Your team is up to date. Forkcast re-plans if anything changed.', 'ok');
+              if (b && current) ctx.ui.toast('Your team is up to date. Forkcast re-plans if anything changed.', 'ok');
+              else if (b) ctx.ui.toast('Team refreshed. FPL standings are unavailable.', 'warn');
               else if (conn?.state === 'offline') ctx.ui.toast(ctx.api.plain(conn.error), 'warn');
             },
           },
@@ -249,6 +262,7 @@ export function open(ctx, what = null) {
       });
 
       paintTeam();
+      void loadStanding();
       paintEngine();
       presolveReset();
       offs.push(
