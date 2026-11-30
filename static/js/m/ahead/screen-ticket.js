@@ -122,7 +122,7 @@ const movesWords = (P, ms) =>
 /** …as the card's title: each name a door to his own card, no other player on it (owner, 2026-11-04: "make players
  *  clickable in tickets so they can be opened"; 2026-11-09: "remove konsa from vuskovic card"). The → is text: the two
  *  side by side are the Compare players link under the line, one control for one thing (card audit 2026-11-10). */
-const movesTitle = (ctx, P, g, ms, canKeep) => {
+const movesTitle = (ctx, P, g, ms, editable) => {
   const door = (id) =>
     h(
       'button.ah-tkname',
@@ -136,26 +136,35 @@ const movesTitle = (ctx, P, g, ms, canKeep) => {
       P.L.name(id),
     );
   const list = (xs) => xs.flatMap((x, i) => (i ? [', ', x] : [x]));
-  const seller = ({ out }) => {
-    if (!canKeep) return door(out);
+  const player = (id, action, glyph, label, onClick) => {
+    if (!editable) return door(id);
     return h(
-      'span.ah-tkseller',
+      'span.ah-tkplayer',
       null,
-      door(out),
+      door(id),
       h(
-        'button.m-keep-icon.ah-tkkeep',
+        'button.m-rule-icon.ah-tkrule',
         {
           type: 'button',
-          title: COPY.keepIn(P.L.name(out), g),
-          'aria-label': COPY.keepIn(P.L.name(out), g),
-          dataset: { row: `tk:keep:${g}:${out}` },
-          onClick: () => keep(ctx, Number(out), { gw: g, scope: 'gw' }),
+          title: label,
+          'aria-label': label,
+          dataset: { row: `tk:${action}:${g}:${id}` },
+          onClick,
         },
-        icon('lock', { size: 12 }),
+        icon(glyph, { size: 12 }),
       ),
     );
   };
-  return [...list(ms.map(seller)), ' → ', ...list(ms.map((x) => door(x.in)))];
+  const seller = ({ out }) =>
+    player(out, 'keep', 'lock', COPY.keepIn(P.L.name(out), g), () => keep(ctx, Number(out), { gw: g, scope: 'gw' }));
+  const buyer = (m) =>
+    player(m.in, 'veto', 'ban', COPY.notBuySaid(P.L.name(m.in), g), () => {
+      if (veto(ctx, { ...m, gw: g })) {
+        showSuggestion(P, g);
+        if (choosing(ctx, P, g)) stopChoosing(ctx);
+      }
+    });
+  return [...list(ms.map(seller)), ' → ', ...list(ms.map(buyer))];
 };
 /** GW w's team with transfers `ms` made, each buy in his seller's place: the pitch while their solve is out (owner,
  *  2026-11-08: "suggestions not highlighting on pitch"), and a bring-in landing (placedAt). */

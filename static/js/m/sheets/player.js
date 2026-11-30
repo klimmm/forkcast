@@ -342,7 +342,7 @@ export function open(
       const dismiss = two ? null : body.querySelector('.m-sh > .m-xbtn');
       const keepButton = dismiss
         ? h(
-            'button.m-keep-icon.ps-keep-action',
+            'button.m-rule-icon.ps-keep-action',
             {
               type: 'button',
               hidden: true,

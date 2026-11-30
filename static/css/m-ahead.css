@@ -1557,16 +1557,16 @@ back the next card rises over it */
 /* (above the row's tap area, which reaches down over the title: z-index 1, .ah-tkrow; a tap on a name opened the Week sheet,
    journeys 2026-11-08) */
 .m-screen.ah .ah-tkname { position: relative; z-index: 2; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: rgb(20 23 26 / .35); }
-.m-screen.ah .ah-tkseller {
+.m-screen.ah .ah-tkplayer {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   max-width: 100%;
 }
-.m-screen.ah .ah-tkkeep {
+.m-screen.ah .ah-tkrule {
   z-index: 3;
 }
-.m-screen.ah .ah-tkkeep::before {
+.m-screen.ah .ah-tkrule::before {
   inset: -12px -4px -12px 0;
 }
 .m-screen.ah .ah-tkname::before { content: ""; position: absolute; inset: -8px -2px; }
