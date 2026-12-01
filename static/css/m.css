@@ -757,3 +757,9 @@ stays (m-tint fades a see-through background: on a plate the turf showed through
 .ps-definitions { margin-top: 16px; }
 .ps-definitions summary { cursor: pointer; font-size: 13px; }
 .ps-definitions .m-foot { margin-top: 10px; }
+
+.m-inline-finder { margin-block: 12px; }
+.m-inline-finder label { display: grid; gap: 6px; margin-block: 8px; }
+.m-inline-finder textarea { width: 100%; }
+.m-inline-finder input, .m-inline-finder textarea, .m-inline-finder select { font: inherit; }
+.m-inline-finder ol:empty, .m-inline-finder [role="status"]:empty { display: none; }

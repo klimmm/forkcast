@@ -50,7 +50,7 @@ const lineRow = (words, right = null, data = null) =>
     right ? [' ', h('span.ah-tkr.m-num', null, right)] : null,
   );
 /** The combined comparison line's explanation, kept in a sheet so the ticket itself remains one line. */
-function comparisonInfo(ctx, rounds, vs, points, alternatives) {
+function comparisonInfo(ctx, rounds, vs, points, alternatives, explanation) {
   const period = rounds === 1 ? 'next week' : `next ${rounds} weeks`;
   const signed = fmt.signed(points);
   const baseline =
@@ -72,7 +72,8 @@ function comparisonInfo(ctx, rounds, vs, points, alternatives) {
           h(
             'p',
             null,
-            `This is the difference over the ${period} between making this transfer and ${baseline}. Transfer costs are included.`,
+            explanation ??
+              `This is the difference over the ${period} between making this transfer and ${baseline}. Transfer costs are included.`,
           ),
           ...(alternatives?.() ?? []),
         ),
@@ -81,7 +82,17 @@ function comparisonInfo(ctx, rounds, vs, points, alternatives) {
 }
 
 /** Forecast change over the stated weeks, with its comparison plan named beside it. */
-function moveLine(ctx, gain, forced, rounds, vs, decision = false, points = null, alternatives = null) {
+function moveLine(
+  ctx,
+  gain,
+  forced,
+  rounds,
+  vs,
+  decision = false,
+  points = null,
+  alternatives = null,
+  explanation = null,
+) {
   // (a loss in the muted ink, never the gain's blue: books review 2026-11-08; "−0.0" and "0.0" are no loss)
   const signed = fmt.signed(gain),
     cls = `span.ah-tkcount${signed.startsWith(MINUS) ? '.neg' : ''}`;
@@ -97,7 +108,7 @@ function moveLine(ctx, gain, forced, rounds, vs, decision = false, points = null
               type: 'button',
               'aria-label': 'Explain xP',
               'aria-haspopup': 'dialog',
-              onClick: () => comparisonInfo(ctx, rounds, vs, points, alternatives),
+              onClick: () => comparisonInfo(ctx, rounds, vs, points, alternatives, explanation),
             },
             'i',
           ),
@@ -843,7 +854,6 @@ export function ticketPart(V) {
       // Bench Boost and Triple Captain leave the same week's transfers available. Once asked, use the regular
       // transfer suggestion flow. A Free Hit or Wildcard's squad changes stay in the Week sheet.
       const cmp = chipGain(ctx, P, g);
-      const rounds = cmp?.counted ? sameWindow(...cmp.counted, g) : 0;
       title = withMine(chipName(w.chip));
       line = withCompare(
         cmp
@@ -851,10 +861,13 @@ export function ticketPart(V) {
               ctx,
               cmp.delta,
               false,
-              rounds || P.gws.filter((x) => x >= g).length,
+              cmp.gws.length,
               COPY.planVs(true),
               true,
               shownDelta(cmp),
+              null,
+              `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` +
+                (cmp.gws.at(-1) > P.end ? ` After GW${P.end}, both plans keep their permanent squads.` : ''),
             )
           : M?.sq
             ? plural(w.moves.length, 'change')

@@ -103,7 +103,23 @@ export function open(ctx, what = null) {
               'div',
               null,
               h('h2.y-name', null, e.team_name || `Team ${e.id ?? ''}`),
-              h('p.y-sub', null, [e.manager, e.id ? `Team ID ${e.id}` : null].filter(Boolean).join(' · ')),
+              h(
+                'p.y-sub',
+                null,
+                e.manager || null,
+                e.manager && e.id ? ' · ' : null,
+                e.id
+                  ? h(
+                      'a',
+                      {
+                        href: `https://fantasy.premierleague.com/entry/${e.id}/history`,
+                        target: '_blank',
+                        rel: 'noopener',
+                      },
+                      `Team ID ${e.id}`,
+                    )
+                  : null,
+              ),
             ),
           ),
           h(

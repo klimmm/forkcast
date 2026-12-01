@@ -1,12 +1,25 @@
 // ahead.js: small shared view pieces (sheets reuse them)
 
 import * as E from '../../plan/engine.js';
+import { lineupFor } from '../../plan/engine/squad.js';
 import { fmt } from '../../ui.js';
 import { shirt } from '../../plan/kits.js';
 import { COPY } from '../calls.js';
 import { attach, pinChip, solveKept } from '../memory.js';
 import { chipRoads, keepChipRoad } from '../memory/chip-cache.js';
-import { asYours, baked, compare, isFrozen, leftBehind, memOf, plan, valuesFor, valuesKey, weekOf } from './core.js';
+import {
+  asYours,
+  baked,
+  compare,
+  isFrozen,
+  leftBehind,
+  memOf,
+  ownWeeks,
+  plan,
+  valuesFor,
+  valuesKey,
+  weekOf,
+} from './core.js';
 import { asksOf, chipEdit, chipOffParts } from './edits.js';
 import { SQUAD_CHIPS, approxAt, plansOf, weekRollOf } from './plans.js';
 import { chipPins } from './screen.js';
@@ -192,7 +205,7 @@ const CHIP_GAINS = new WeakMap();
 // entry:GW A → {sig, by: Map(g → the chip toast's cmp)}: kept while your rules and the hold stand (keyed on them, not
 // the plan memory, which every emit makes afresh)
 const CHIP_TOLD = new Map();
-const toldSig = (P) => JSON.stringify([!!P.mem?.hold, asksOf(P)]);
+const toldSig = (P) => JSON.stringify([P.b.version, P.gws, !!P.mem?.hold, asksOf(P)]);
 export const chipTold = (Q, g, cmp) => {
   if (!Q?.mem || typeof Q.mem !== 'object') return;
   const k = `${Q.entry}:${Q.A}`,
@@ -214,13 +227,24 @@ function withoutScoringChip(P, g) {
     }),
   };
 }
-/** Every chip uses the same no-chip reference and the complete displayed horizon. Solver objective windows are
- * deliberately not used: those can cover different weeks from the displayed plan. */
-function chipCompare(ctx, P, g, candidate, reference) {
-  const gws = P.gws.filter((x) => x >= g);
-  if (![candidate, reference].every((r) => gws.every((x) => r?.weeks?.some((w) => w.gw === x)))) return null;
-  const window = (r) => ({ weeks: r.weeks.filter((w) => gws.includes(w.gw)) });
-  return compare(ctx, window(candidate), window(reference));
+/** Preserve planned lineups and hits. Beyond the editable weeks each side rolls its permanent squad. */
+export function chipCompare(ctx, P, g, candidate, reference) {
+  const gws = ownWeeks(P, g);
+  const window = (road) => {
+    if (!road?.weeks?.length) return null;
+    const squad = road.weeks.findLast((w) => w.gw <= P.end && w.chip !== 'fh')?.squad ?? P.owned;
+    const weeks = [];
+    for (const gw of gws) {
+      const planned = road.weeks.find((w) => w.gw === gw);
+      if (planned) weeks.push(planned);
+      else if (gw > P.end) weeks.push({ gw, ...lineupFor(P.L, gw, squad, null, null, []) });
+      else return null;
+    }
+    return { weeks };
+  };
+  const a = window(candidate),
+    b = window(reference);
+  return gws.length && a && b ? compare(ctx, a, b) : null;
 }
 export function chipGain(ctx, P, g) {
   let by = CHIP_GAINS.get(P);
@@ -235,7 +259,7 @@ export function chipGain(ctx, P, g) {
     } else {
       const id = `chip:${g}`;
       const ref = P.pins.some((p) => p.id === id) ? baked(ctx, [], [id], P) : baked(ctx, [pinChip(g, null)], [], P);
-      by.set(g, ref?.weeks ? compare(ctx, { weeks: P.weeks }, asYours(ctx, ref)) : null);
+      by.set(g, ref?.weeks ? chipCompare(ctx, P, g, P, asYours(ctx, ref)) : null);
     }
   }
   return by.get(g) ?? (P.mem && typeof P.mem === 'object' ? toldOf(P, g) : null) ?? null;
@@ -283,7 +307,7 @@ export const chipCheck = (ctx, P, c, g) =>
     },
   });
 /** The Chips sheet's rows, in stable order. Every gain compares with the same plan with no chip in GW g,
- * over GW g through the plan's end. The source also uses that baseline to choose each chip's best week.
+ * over that week's forecast window. The source also uses that baseline to choose each chip's best week.
  * Selected BB/TC need no solve; selected FH/WC wait for the shared no-chip reference. */
 export function chipStates(ctx, P, g, src = null) {
   const w = weekOf(P, g),

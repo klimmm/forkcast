@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Find a team · Forkcast</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    main { max-width: 46rem; margin: 3rem auto; padding: 0 1rem; }
+    h1 { margin: 1.5rem 0 0.5rem; }
+    form { display: grid; gap: .75rem; margin: 1.5rem 0; }
+    label { display: grid; gap: .35rem; }
+    input, select, textarea, button { font: inherit; }
+    textarea { width: 100%; padding: .6rem; resize: vertical; }
+    button { justify-self: start; padding: .5rem 1rem; }
+    li { padding: .35rem 0; }
+  </style>
+  <script type="module" src="/js/m/team-finder.js"></script>
+</head>
+<body>
+  <main>
+    <a href="/studio/">Studio</a>
+    <h1>Find an FPL team</h1>
+    <div id="team-finder"></div>
+  </main>
+</body>
+</html>

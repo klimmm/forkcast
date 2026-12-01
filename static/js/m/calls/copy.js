@@ -299,7 +299,7 @@ export const COPY = Object.freeze({
         'Bench Boost: hold the bench where no shirt is.',
         `The same hold again, or ${COPY.chipTakeOff} in ${COPY.chipsDoor}, takes it off.`,
         'Best week: of the GWs your plan covers in its half of the season, where it gains most against not playing it.',
-        'Every chip is compared with the same plan with no chip played that week, over the displayed gameweeks.',
+        'Each chip is compared with the same plan without it, starting in the chip week. Beyond the planned weeks, both squads make no further transfers.',
         'These numbers do not compare using a chip now with saving it for a later week.',
         `${COPY.chipNoBestName}: no GW beats the next best by enough to act on. GWs past your plan aren't planned.`,
         `A chip's numbers can take minutes; its row says ${COPY.waitShort} until then.`,

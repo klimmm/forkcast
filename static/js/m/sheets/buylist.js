@@ -4,11 +4,9 @@
 import { h, fill, fmt, norm, roving } from '../../ui.js';
 import { COPY } from '../calls.js';
 import { shirtOf } from '../ahead.js';
+import { ownWeeks } from '../ahead/core.js';
 
-/** Week g's own forecast weeks: the plan's length of them from g, as g's own plan is solved, past the plan's last week while
- *  the forecast reaches (owner, 2026-11-05, "why it shows gw11-13 instead of gw 11-14"; it stopped at the plan's end, 3
- *  weeks of GW11's, 1 of GW13's). */
-export const ownWeeks = (P, g) => P.d.xpGws.filter((x) => x >= g).slice(0, P.gws.length);
+export { ownWeeks };
 const two = (v) => Number(v).toFixed(2);
 /** The lists' sorts as chips (owner, 2026-10-10, 2026-10-28): key, chip name, his value (P, row, g), its number and
  *  small line, low first (xGC: fewer conceded; Price: cheapest), the bundle field it needs. */

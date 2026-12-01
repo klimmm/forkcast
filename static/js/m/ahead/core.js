@@ -50,6 +50,8 @@ export const num = (v) => (v === null || v === undefined || v === '' || !Number.
 export const ids = (xs) => (Array.isArray(xs) ? xs.map(Number).filter(Number.isFinite) : []);
 export const sum = (xs) => xs.reduce((s, x) => s + x, 0);
 export const span = (gws) => COPY.span(gws);
+/** One plan-length of available forecast weeks starting at the selected gameweek. */
+export const ownWeeks = (P, g) => P.d.players.horizon.filter((x) => x >= g && x <= E.LAST_ROUND).slice(0, P.gws.length);
 /**
  * The wait line (owner, 2026-10-28), every wait told one way: verb in ink at 600 ("Planning", "Planning"), then what,
  * how far and the clock, the longest that fits whole, never an ellipsis (calls.waitLines); a bar on the container's

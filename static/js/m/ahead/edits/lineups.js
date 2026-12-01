@@ -23,6 +23,7 @@ import { goneIds, yoursTakenBack } from '../presolve.js';
 import { isLive } from '../buys.js';
 import {
   chipCheck,
+  chipCompare,
   chipPreps,
   chipStates,
   chipTold,
@@ -237,8 +238,7 @@ export function chipPlan(ctx, g, chip, road = null, { less = null } = {}) {
     what,
     taken,
     text: (Q, prev) => {
-      const c = compare(ctx, { weeks: Q.weeks }, { weeks: prev.weeks });
-      if (was == null && !swap) chipTold(Q, g, c);
+      if (was == null && !swap) chipTold(Q, g, chipCompare(ctx, Q, g, Q, prev));
       return COPY.chipToast(what, row ? gap : swap ? null : less);
     },
   });

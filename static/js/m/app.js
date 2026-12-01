@@ -879,10 +879,13 @@ function showConnect({ error = '', tone = '', retry = null, value = '' } = {}) {
   };
   if (land)
     import('./sheets/about.js').then((m) => land.replaceWith(m.landing(ctx, { start }))).catch(() => land.remove());
+  const finder = api.LOOPBACK.has(location.hostname) ? h('section.m-inline-finder') : null;
+  if (finder) import('./team-finder.js').then(({ mountTeamFinder }) => mountTeamFinder(finder, firstLoad));
   showGate(
     h('div.m-wordmark', null, h('h1', null, 'Forkcast')),
     // an error sits right under its field
     h('div.m-form', null, picker.el, err, h('div.m-go', null, go), where),
+    finder,
     h('div.m-prog', { 'aria-live': 'polite' }),
     picker.recent,
     ...(land ? [land] : []),

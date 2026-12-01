@@ -2038,6 +2038,12 @@ stays (m-tint fades a see-through background: on a plate the turf showed through
 .ps-definitions summary { cursor: pointer; font-size: 13px; }
 .ps-definitions .m-foot { margin-top: 10px; }
 
+.m-inline-finder { margin-block: 12px; }
+.m-inline-finder label { display: grid; gap: 6px; margin-block: 8px; }
+.m-inline-finder textarea { width: 100%; }
+.m-inline-finder input, .m-inline-finder textarea, .m-inline-finder select { font: inherit; }
+.m-inline-finder ol:empty, .m-inline-finder [role="status"]:empty { display: none; }
+
 /* Forkcast: the You sheet (static/js/m/sheets/you.js, IPHONE_DESIGN §5.10), linked after m.css; m.css tokens only.
 *.y-team .y-avatar .y-name .y-sub team header (56pt initials avatar); .y-stats .y-rate .y-cheer rank / points tiles,
 *points-to-places line, every-GW line; .y-center centred lines; .y-studio Open Studio (Dev mode, local page only; a
@@ -3972,8 +3978,8 @@ one in the selected look's tint and green ring, 600, with its arrow (a second ta
 .m-banner.offline .m-banner-ic { opacity: .6; }
 
 </style>
-<meta name="forkcast-release" content="v1.3.284">
-<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=5c3b709af0","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=705fbe74ed","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=41f66e132a","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=d6fbf7e75b","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=628edb4111","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=652f0ae23b","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=d5e663b889","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=0a8a860577","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=7b4b86f388","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=7f000b9abc","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=fd93c60a0b","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=512de74c07","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=b014e6d8a9","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=712b3e4c50","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=0942bd4682","/js/m/app.js":"/js/m/app.js?v=fd985f0df4","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=c7ddc62106","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=a14a651ba4","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=52ed052dc7","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=9e4e27db95","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=3db9c7cc51","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=280683b86e","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=b1857741a3","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=7d599c8e37","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=6bcf2f22f1","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=267fe45a03","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=71e339cbf4","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=9a4265e602","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=f796e99698","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=9d5a15cee2","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=d1f67f5c35","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=41064a84fc","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=2bbbf536aa","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=82fe001fd8","/js/plan/kits.js":"/js/plan/kits.js?v=cfe152fcd8","/js/plan/pitch.js":"/js/plan/pitch.js?v=631603e113","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=ce8c1e3f7e","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=76773e01f6","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
+<meta name="forkcast-release" content="v1.3.285">
+<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=c14eacf0e2","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=705fbe74ed","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=51b12e2437","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=d6fbf7e75b","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=652f0ae23b","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=c389bccaa4","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=0a8a860577","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=7b4b86f388","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=7f000b9abc","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=fd93c60a0b","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=51eaddc6ee","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=b014e6d8a9","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=712b3e4c50","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=0942bd4682","/js/m/app.js":"/js/m/app.js?v=c8bf092a91","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=faf1f568f6","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=a14a651ba4","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=52ed052dc7","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=9e4e27db95","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=3db9c7cc51","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=280683b86e","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=b1857741a3","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=7d599c8e37","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=6bcf2f22f1","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=31fda039d7","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=02796e4cbd","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=9a4265e602","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=f796e99698","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=9d5a15cee2","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=2895eadc48","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=41064a84fc","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/m/team-finder.js":"/js/m/team-finder.js?v=175ac70e56","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=2bbbf536aa","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=82fe001fd8","/js/plan/kits.js":"/js/plan/kits.js?v=cfe152fcd8","/js/plan/pitch.js":"/js/plan/pitch.js?v=631603e113","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=ce8c1e3f7e","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=76773e01f6","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
 </head>
 <body>
 <div class="m-app" id="app">
@@ -4786,7 +4792,7 @@ function sleep(ms, signal) {
     );
   });
 }
-var ApiError, enc, get, getMeta, getFlags;
+var ApiError, enc, get, post, findTeam, getMeta, getFlags;
 var init_api = __esm({
   "js/api.js"() {
     ApiError = class extends Error {
@@ -4801,6 +4807,8 @@ var init_api = __esm({
     };
     enc = encodeURIComponent;
     get = (path, query) => request("GET", path, { query });
+    post = (path, body) => request("POST", path, { body: body ?? {} });
+    findTeam = (body) => post("/api/team-finder", body);
     getMeta = memo(() => get("/api/meta"));
     getFlags = memo(() => get("/api/flags"));
   }
@@ -5139,7 +5147,7 @@ function solve({ entry, purpose, values: asked, lane = 0, said = null, swap = fa
           return r;
         }
       }
-      const ask = () => post(
+      const ask = () => post2(
         "/api/m/solve",
         {
           entry,
@@ -5232,7 +5240,7 @@ function plain(err, { entry } = (
   console.warn("Forkcast:", err.message || String(err), err.detail || "");
   return SERVER_ERROR;
 }
-var KEYS, local, CLIENT_ID, clientMemo, LOOPBACK, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, RECENT_MAX, isEntry, recent, TIMEOUT_MS, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, get2, post, getMeta2, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getPlayer, getScouts, getSolves, clearSolves, SOLVE_POLL_MS, CARD_POLL_MS, FINAL, SOLVE_CLASS, inflight, slotBusy, slotHolder, freed, cancelSolve, urgentSolve, BARE, BARE_WAIT, settleBare, holdBare, waitBare, endBareWait, BARE_KEYS, isBare, bareFor, bareDone, FULL_WAIT_S, FULL_ASKS, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
+var KEYS, local, CLIENT_ID, clientMemo, LOOPBACK, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, RECENT_MAX, isEntry, recent, TIMEOUT_MS, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, get2, post2, getMeta2, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getPlayer, getScouts, getSolves, clearSolves, SOLVE_POLL_MS, CARD_POLL_MS, FINAL, SOLVE_CLASS, inflight, slotBusy, slotHolder, freed, cancelSolve, urgentSolve, BARE, BARE_WAIT, settleBare, holdBare, waitBare, endBareWait, BARE_KEYS, isBare, bareFor, bareDone, FULL_WAIT_S, FULL_ASKS, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
 var init_api2 = __esm({
   "js/m/api.js"() {
     init_api();
@@ -5301,7 +5309,7 @@ var init_api2 = __esm({
     FIRST_BUNDLE_TIMEOUT_MS = 12e4;
     CARDS_TIMEOUT_MS = 18e4;
     get2 = (path, query, opts) => request2("GET", path, { ...opts, query });
-    post = (path, body, opts) => request2("POST", path, { ...opts, body: body ?? {} });
+    post2 = (path, body, opts) => request2("POST", path, { ...opts, body: body ?? {} });
     getMeta2 = () => get2("/api/meta");
     getBundle = (entry, {
       refresh,
@@ -7463,7 +7471,7 @@ var init_copy = __esm({
             "Bench Boost: hold the bench where no shirt is.",
             `The same hold again, or ${COPY.chipTakeOff} in ${COPY.chipsDoor}, takes it off.`,
             "Best week: of the GWs your plan covers in its half of the season, where it gains most against not playing it.",
-            "Every chip is compared with the same plan with no chip played that week, over the displayed gameweeks.",
+            "Each chip is compared with the same plan without it, starting in the chip week. Beyond the planned weeks, both squads make no further transfers.",
             "These numbers do not compare using a chip now with saving it for a later week.",
             `${COPY.chipNoBestName}: no GW beats the next best by enough to act on. GWs past your plan aren't planned.`,
             `A chip's numbers can take minutes; its row says ${COPY.waitShort} until then.`
@@ -20238,7 +20246,7 @@ var init_screen_touch = __esm({
 });
 
 // js/m/ahead/screen-ticket.js
-function comparisonInfo(ctx2, rounds, vs, points, alternatives) {
+function comparisonInfo(ctx2, rounds, vs, points, alternatives, explanation) {
   const period = rounds === 1 ? "next week" : `next ${rounds} weeks`;
   const signed = fmt.signed(points);
   const baseline2 = vs === "your plan" ? "keeping your selected transfers" : vs === "no transfers" ? "making no transfers" : vs === "rolling" ? "making no more transfers" : vs;
@@ -20252,14 +20260,14 @@ function comparisonInfo(ctx2, rounds, vs, points, alternatives) {
         h(
           "p",
           null,
-          `This is the difference over the ${period} between making this transfer and ${baseline2}. Transfer costs are included.`
+          explanation ?? `This is the difference over the ${period} between making this transfer and ${baseline2}. Transfer costs are included.`
         ),
         ...alternatives?.() ?? []
       )
     )
   });
 }
-function moveLine(ctx2, gain, forced, rounds, vs, decision = false, points = null, alternatives = null) {
+function moveLine(ctx2, gain, forced, rounds, vs, decision = false, points = null, alternatives = null, explanation = null) {
   const signed = fmt.signed(gain), cls = `span.ah-tkcount${signed.startsWith(MINUS4) ? ".neg" : ""}`;
   if (decision)
     return h("p.ah-tkline.ah-tkone", { dataset: { ...forced ? { forced: "" } : {}, score: gain } }, [
@@ -20271,7 +20279,7 @@ function moveLine(ctx2, gain, forced, rounds, vs, decision = false, points = nul
           type: "button",
           "aria-label": "Explain xP",
           "aria-haspopup": "dialog",
-          onClick: () => comparisonInfo(ctx2, rounds, vs, points, alternatives)
+          onClick: () => comparisonInfo(ctx2, rounds, vs, points, alternatives, explanation)
         },
         "i"
       )
@@ -20742,17 +20750,18 @@ function ticketPart(V) {
       offer(constrained);
     } else if (w.chip && (chipSquad ? w.moves.length : !asked && !showing)) {
       const cmp = chipGain(ctx2, P, g);
-      const rounds = cmp?.counted ? sameWindow(...cmp.counted, g) : 0;
       title = withMine(chipName(w.chip));
       line = withCompare(
         cmp ? moveLine(
           ctx2,
           cmp.delta,
           false,
-          rounds || P.gws.filter((x) => x >= g).length,
+          cmp.gws.length,
           COPY.planVs(true),
           true,
-          shownDelta(cmp)
+          shownDelta(cmp),
+          null,
+          `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` + (cmp.gws.at(-1) > P.end ? ` After GW${P.end}, both plans keep their permanent squads.` : "")
         ) : M2?.sq ? plural(w.moves.length, "change") : null
       );
       if (!chipSquad && P.editable && !inkAt2(ctx2, P, g)) left = askLeft();
@@ -22122,6 +22131,7 @@ __export(pieces_exports, {
   chipBack: () => chipBack,
   chipBests: () => chipBests,
   chipCheck: () => chipCheck,
+  chipCompare: () => chipCompare,
   chipGain: () => chipGain,
   chipPreps: () => chipPreps,
   chipStates: () => chipStates,
@@ -22203,10 +22213,21 @@ function withoutScoringChip(P, g) {
   };
 }
 function chipCompare(ctx2, P, g, candidate, reference) {
-  const gws = P.gws.filter((x) => x >= g);
-  if (![candidate, reference].every((r) => gws.every((x) => r?.weeks?.some((w) => w.gw === x)))) return null;
-  const window2 = (r) => ({ weeks: r.weeks.filter((w) => gws.includes(w.gw)) });
-  return compare2(ctx2, window2(candidate), window2(reference));
+  const gws = ownWeeks(P, g);
+  const window2 = (road) => {
+    if (!road?.weeks?.length) return null;
+    const squad = road.weeks.findLast((w) => w.gw <= P.end && w.chip !== "fh")?.squad ?? P.owned;
+    const weeks = [];
+    for (const gw of gws) {
+      const planned = road.weeks.find((w) => w.gw === gw);
+      if (planned) weeks.push(planned);
+      else if (gw > P.end) weeks.push({ gw, ...lineupFor(P.L, gw, squad, null, null, []) });
+      else return null;
+    }
+    return { weeks };
+  };
+  const a = window2(candidate), b = window2(reference);
+  return gws.length && a && b ? compare2(ctx2, a, b) : null;
 }
 function chipGain(ctx2, P, g) {
   let by = CHIP_GAINS.get(P);
@@ -22221,7 +22242,7 @@ function chipGain(ctx2, P, g) {
     } else {
       const id = `chip:${g}`;
       const ref = P.pins.some((p) => p.id === id) ? baked(ctx2, [], [id], P) : baked(ctx2, [pinChip(g, null)], [], P);
-      by.set(g, ref?.weeks ? compare2(ctx2, { weeks: P.weeks }, asYours(ctx2, ref)) : null);
+      by.set(g, ref?.weeks ? chipCompare(ctx2, P, g, P, asYours(ctx2, ref)) : null);
     }
   }
   return by.get(g) ?? (P.mem && typeof P.mem === "object" ? toldOf(P, g) : null) ?? null;
@@ -22438,6 +22459,7 @@ var shirtOf, clearGain, plPays, emptyHead, nextFts, chipsAsked2, chipSettled, ho
 var init_pieces = __esm({
   "js/m/ahead/pieces.js"() {
     init_engine();
+    init_squad();
     init_ui();
     init_kits();
     init_calls();
@@ -22491,7 +22513,7 @@ var init_pieces = __esm({
     squadWeek = (w) => w?.chip === "fh" || w?.chip === "wc" ? w.chip : null;
     CHIP_GAINS = /* @__PURE__ */ new WeakMap();
     CHIP_TOLD = /* @__PURE__ */ new Map();
-    toldSig = (P) => JSON.stringify([!!P.mem?.hold, asksOf(P)]);
+    toldSig = (P) => JSON.stringify([P.b.version, P.gws, !!P.mem?.hold, asksOf(P)]);
     chipTold = (Q, g, cmp) => {
       if (!Q?.mem || typeof Q.mem !== "object") return;
       const k = `${Q.entry}:${Q.A}`, sig = toldSig(Q);
@@ -24258,8 +24280,7 @@ function chipPlan(ctx2, g, chip, road = null, { less = null } = {}) {
     what,
     taken,
     text: (Q, prev) => {
-      const c = compare2(ctx2, { weeks: Q.weeks }, { weeks: prev.weeks });
-      if (was == null && !swap) chipTold(Q, g, c);
+      if (was == null && !swap) chipTold(Q, g, chipCompare(ctx2, Q, g, Q, prev));
       return COPY.chipToast(what, row ? gap : swap ? null : less);
     }
   });
@@ -25265,6 +25286,7 @@ __export(core_exports, {
   num: () => num4,
   openRules: () => openRules,
   ownCount: () => ownCount,
+  ownWeeks: () => ownWeeks,
   paintWaitView: () => paintWaitView,
   pairAsPlaced: () => pairAsPlaced,
   pairedMoves: () => pairedMoves,
@@ -25766,7 +25788,7 @@ function baked(ctx2, extra = [], drop2 = [], P = plan(ctx2)) {
   const c = composePins([...P.pins.filter((p) => !drop2.includes(p.id)), ...extra], { from: P.A, to: P.end });
   return findRoad(P.base, c, P.gws);
 }
-var LONG_MS, SWIPE_PX, SWIPE_MS, GRIP_MS, TC_MS, EDGE_PX, SPENT_PX, MINUS4, afterPaint, num4, ids4, sum2, span3, sameSet, clone2, capFirst, ownFirst, editable, lockedFrom, leftBehind, OFFLINE_EDIT, memOf, memPlan, RULES_ASK, FLASH, viewedGw, WHY_SHEET, whyAct, closedOf, setFlash, REMOVED, removedBy, removedAt, LU, rev, bump, luKey, laterGws, luWindow, WAIT_KEY, NIGHT_KEY, LEARN_KEY, baseOf, roadId, DRAFTS, BANKS, pairsOf, pairedMoves, sameList, lineupOf, frozenOf, isFrozen, memo2, SAME_SKIP, sameMemPlan, sameView, OPTIONS, valuesKey, specOk, weekOf, squadBefore, inTeamAt, placesTaken, INPUTS, inputs, compare2, ownCount, BASELINES, clubCounts, problemOf, problemShort, flatMoves, withMoves, sameMove, movedFrom, draftMove, dropDrafted, isPick, wishDrop, picksAt, valuesFor;
+var LONG_MS, SWIPE_PX, SWIPE_MS, GRIP_MS, TC_MS, EDGE_PX, SPENT_PX, MINUS4, afterPaint, num4, ids4, sum2, span3, ownWeeks, sameSet, clone2, capFirst, ownFirst, editable, lockedFrom, leftBehind, OFFLINE_EDIT, memOf, memPlan, RULES_ASK, FLASH, viewedGw, WHY_SHEET, whyAct, closedOf, setFlash, REMOVED, removedBy, removedAt, LU, rev, bump, luKey, laterGws, luWindow, WAIT_KEY, NIGHT_KEY, LEARN_KEY, baseOf, roadId, DRAFTS, BANKS, pairsOf, pairedMoves, sameList, lineupOf, frozenOf, isFrozen, memo2, SAME_SKIP, sameMemPlan, sameView, OPTIONS, valuesKey, specOk, weekOf, squadBefore, inTeamAt, placesTaken, INPUTS, inputs, compare2, ownCount, BASELINES, clubCounts, problemOf, problemShort, flatMoves, withMoves, sameMove, movedFrom, draftMove, dropDrafted, isPick, wishDrop, picksAt, valuesFor;
 var init_core = __esm({
   "js/m/ahead/core.js"() {
     init_engine();
@@ -25791,6 +25813,7 @@ var init_core = __esm({
     ids4 = (xs) => Array.isArray(xs) ? xs.map(Number).filter(Number.isFinite) : [];
     sum2 = (xs) => xs.reduce((s, x) => s + x, 0);
     span3 = (gws) => COPY.span(gws);
+    ownWeeks = (P, g) => P.d.players.horizon.filter((x) => x >= g && x <= LAST_ROUND).slice(0, P.gws.length);
     sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
     clone2 = (x) => x == null ? x : JSON.parse(JSON.stringify(x));
     capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -26466,7 +26489,7 @@ function open2(ctx2, { gw } = (
       presolveTaps(ctx2, null, { owner: offs });
     },
     build(body, sheet) {
-      const sub2 = h("p.rs-sub", null, COPY.chipsSub(P0.gws.filter((x) => x >= g)));
+      const sub2 = h("p.rs-sub", null, COPY.chipsSub(ownWeeks(P0, g)));
       const list = h("div.ah-list", { role: "group", "aria-label": COPY.chipsIn(g) });
       const buttons = /* @__PURE__ */ new Map();
       const foot = h("p.m-foot", { hidden: true });
@@ -26513,7 +26536,7 @@ function open2(ctx2, { gw } = (
       const numberOf = (r) => r.cmp ? [xpGain(shownDelta(r.cmp))] : r.solving ? h("small", null, COPY.waitShort) : null;
       const saidOf = (r, fact) => {
         const n = chipName(r.chip);
-        const pts2 = r.cmp ? `: ${fmt.signed(shownDelta(r.cmp))} points over ${COPY.span(P0.gws.filter((x) => x >= g))} ${COPY.chipVs(COPY.chipNoChip)}` : "";
+        const pts2 = r.cmp ? `: ${fmt.signed(shownDelta(r.cmp))} points over ${COPY.span(r.cmp.gws)} ${COPY.chipVs(COPY.chipNoChip)}` : "";
         if (r.state === "on") return `${n} planned for GW${g}${r.mine ? "" : " by Forkcast"}${pts2}. Takes it off.`;
         if (r.state === "off") return `${n}: ${fact.toLowerCase()}.`;
         if (r.state === "moved") return `Move ${n} from GW${r.at} to GW${g}.`;
@@ -26592,6 +26615,7 @@ var init_chips = __esm({
     init_ui();
     init_calls();
     init_ahead();
+    init_core();
   }
 });
 
@@ -27966,13 +27990,13 @@ function tabs2(seg, items, sel, onPick, off = (_key) => false) {
   );
   roving(seg, { pick: (b) => b.click() });
 }
-var ownWeeks, two2, SORTS, sortsOf, orderOf, found, barTop, bars, shirt2, who;
+var two2, SORTS, sortsOf, orderOf, found, barTop, bars, shirt2, who;
 var init_buylist = __esm({
   "js/m/sheets/buylist.js"() {
     init_ui();
     init_calls();
     init_ahead();
-    ownWeeks = (P, g) => P.d.xpGws.filter((x) => x >= g).slice(0, P.gws.length);
+    init_core();
     two2 = (v) => Number(v).toFixed(2);
     SORTS = [
       {
@@ -29787,7 +29811,21 @@ function open7(ctx2, what = null) {
               "div",
               null,
               h2("h2.y-name", null, e.team_name || `Team ${e.id ?? ""}`),
-              h2("p.y-sub", null, [e.manager, e.id ? `Team ID ${e.id}` : null].filter(Boolean).join(" \xB7 "))
+              h2(
+                "p.y-sub",
+                null,
+                e.manager || null,
+                e.manager && e.id ? " \xB7 " : null,
+                e.id ? h2(
+                  "a",
+                  {
+                    href: `https://fantasy.premierleague.com/entry/${e.id}/history`,
+                    target: "_blank",
+                    rel: "noopener"
+                  },
+                  `Team ID ${e.id}`
+                ) : null
+              )
             )
           ),
           h2(
@@ -30259,6 +30297,137 @@ var init_you = __esm({
     init_about();
     GAPS = [0, 1e-3, 2e-3, 5e-3, 0.01];
     teamName = (ctx2) => ctx2.bundle?.entry?.team_name || ctx2.api.recent.list().find((r) => String(r.entry_id) === String(ctx2.store.get("entry")))?.team_name || `Team ${ctx2.store.get("entry") ?? ""}`.trim();
+  }
+});
+
+// js/m/team-finder.js
+var team_finder_exports = {};
+__export(team_finder_exports, {
+  mountTeamFinder: () => mountTeamFinder
+});
+function mountTeamFinder(container, openTeam) {
+  container.innerHTML = `
+    <form data-team-finder>
+      <details>
+        <summary>Find a team from a screenshot</summary>
+        <label>Paste a screenshot with \u2318V or choose an image
+          <input type="file" accept="image/*">
+        </label>
+        <label>Gameweek <select><option value="">Latest cached gameweek</option></select></label>
+        <label>Player names <textarea rows="7" placeholder="One player per line"></textarea></label>
+        <button type="submit">Find matches</button>
+      </details>
+      <p role="status"></p>
+      <ol aria-label="Matching FPL entries" style="padding-inline-start: 1.125rem"></ol>
+    </form>`;
+  const form = container.querySelector("form");
+  const input = container.querySelector("input");
+  const week = container.querySelector("select");
+  const names = container.querySelector("textarea");
+  const button = container.querySelector("button");
+  const status2 = container.querySelector("[role=status]");
+  const results = container.querySelector("ol");
+  if (!form || !input || !week || !names || !button || !status2 || !results) return;
+  async function search(file) {
+    if (button.disabled) return;
+    button.disabled = true;
+    results.replaceChildren();
+    status2.textContent = file ? "Reading the screenshot\u2026" : "Searching published squads\u2026";
+    try {
+      const match = await findTeam({
+        ...!file && week.value ? { week: Number(week.value) } : {},
+        ...file ? { image: await encode(file) } : { names: names.value }
+      });
+      week.replaceChildren(...match.weeks.map((gw) => new Option(`Gameweek ${gw}`, String(gw))));
+      week.value = String(match.week);
+      names.value = match.names.join("\n");
+      const count = match.names.length;
+      const matched = match.matches[0]?.matched ?? 0;
+      const filters = form.querySelector("details");
+      if (filters && (count !== 15 || !match.total)) filters.open = true;
+      status2.textContent = count < 8 || count > 15 ? `Recognized ${count} players. Edit the list to include 8\u201315 player names and search again.` : match.total ? (matched === count ? `GW${match.week}: ${match.total} ${match.total === 1 ? "entry matches" : "entries match"} all ${count} recognized players.` : `No exact GW${match.week} match. Closest squads have ${matched} of ${count} recognized players.`) + (match.total > match.matches.length ? ` Showing the first ${match.matches.length}.` : "") : `No GW${match.week} squad contains all ${count} recognized players. Check the names and gameweek.`;
+      if (match.screenshot_week && match.screenshot_week !== match.week) {
+        status2.textContent = `Screenshot shows GW${match.screenshot_week}. ${status2.textContent}`;
+      }
+      for (const row of match.matches) {
+        const li = document.createElement("li");
+        const line = document.createElement("div");
+        line.style.cssText = "display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.375rem; font-size: 0.75rem;";
+        li.append(line);
+        const link = document.createElement("a");
+        link.href = `https://fantasy.premierleague.com/entry/${row.id}/event/${match.week}`;
+        const label = row.name ?? `Entry ${row.id}`;
+        if (openTeam) {
+          const open8 = document.createElement("button");
+          open8.type = "button";
+          open8.textContent = row.name ? `${label} (${row.id})` : label;
+          open8.setAttribute("aria-label", `Open ${label} in Forkcast`);
+          open8.style.cssText = "font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer;";
+          open8.addEventListener("click", () => openTeam(row.id));
+          line.append(open8);
+          link.textContent = "FPL";
+          link.setAttribute("aria-label", `View entry ${row.id} on FPL`);
+          link.target = "_blank";
+          link.rel = "noopener";
+        } else {
+          link.textContent = row.name ? `${label} (${row.id})` : label;
+        }
+        if (row.manager) appendText(line, row.manager);
+        line.append(link);
+        if (row.missing?.length) appendText(line, `\u2212 ${row.missing.join(", ")}`, "Missing");
+        if (row.extra?.length) appendText(line, `+ ${row.extra.join(", ")}`, "Extra");
+        results.append(li);
+      }
+    } catch (error) {
+      status2.textContent = error instanceof Error ? error.message : String(error);
+    } finally {
+      button.disabled = false;
+      input.value = "";
+    }
+  }
+  input.addEventListener("change", () => void search(input.files?.[0]));
+  finders.set(form, search);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void search();
+  });
+}
+function appendText(line, text, meaning) {
+  const item = document.createElement("span");
+  item.textContent = text;
+  if (meaning) {
+    item.title = meaning;
+    item.setAttribute("aria-label", `${meaning}: ${text.slice(2)}`);
+  }
+  line.append(item);
+}
+async function encode(file) {
+  const image = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.93).split(",")[1];
+  } finally {
+    image.close();
+  }
+}
+var finders, standalone;
+var init_team_finder = __esm({
+  "js/m/team-finder.js"() {
+    init_api();
+    finders = /* @__PURE__ */ new WeakMap();
+    document.addEventListener("paste", (event) => {
+      const search = finders.get(document.querySelector("[data-team-finder]"));
+      const file = [...event.clipboardData?.files ?? []].find((item) => item.type.startsWith("image/"));
+      if (!file || !search) return;
+      event.preventDefault();
+      void search(file);
+    });
+    standalone = document.querySelector("#team-finder");
+    if (standalone instanceof HTMLElement) mountTeamFinder(standalone);
   }
 });
 
@@ -31723,10 +31892,13 @@ function showConnect({ error = "", tone = "", retry = null, value = "" } = {}) {
   };
   if (land2)
     Promise.resolve().then(() => (init_about(), about_exports)).then((m) => land2.replaceWith(m.landing(ctx, { start }))).catch(() => land2.remove());
+  const finder = LOOPBACK.has(location.hostname) ? h("section.m-inline-finder") : null;
+  if (finder) Promise.resolve().then(() => (init_team_finder(), team_finder_exports)).then(({ mountTeamFinder: mountTeamFinder2 }) => mountTeamFinder2(finder, firstLoad));
   showGate(
     h("div.m-wordmark", null, h("h1", null, "Forkcast")),
     // an error sits right under its field
     h("div.m-form", null, picker.el, err, h("div.m-go", null, go), where),
+    finder,
     h("div.m-prog", { "aria-live": "polite" }),
     picker.recent,
     ...land2 ? [land2] : [],
@@ -31818,7 +31990,7 @@ function factPanel(el, lines, one = lines?.at(-1)) {
   const para = (ls) => h(
     "p",
     null,
-    ls.flatMap(([pre, num6, post2], i) => [i ? " " : "", pre, h("b", null, num6), post2])
+    ls.flatMap(([pre, num6, post3], i) => [i ? " " : "", pre, h("b", null, num6), post3])
   );
   const was = el.textContent, key = `${lines.map((l) => l.join("")).join(" ")}|${one?.join("")}|${el.clientWidth}`;
   if (el._facts !== key) {
