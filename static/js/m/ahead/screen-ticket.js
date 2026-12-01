@@ -136,7 +136,7 @@ const movesTitle = (ctx, P, g, ms, editable) => {
       P.L.name(id),
     );
   const list = (xs) => xs.flatMap((x, i) => (i ? [', ', x] : [x]));
-  const player = (id, action, glyph, label, onClick) => {
+  const player = (id, action, glyph, label, applyRule) => {
     if (!editable) return door(id);
     return h(
       'span.ah-tkplayer',
@@ -149,21 +149,20 @@ const movesTitle = (ctx, P, g, ms, editable) => {
           title: label,
           'aria-label': label,
           dataset: { row: `tk:${action}:${g}:${id}` },
-          onClick,
+          onClick: () => {
+            if (!applyRule({ gw: g, scope: 'gw', fromSuggestion: true })) return;
+            showSuggestion(P, g);
+            if (choosing(ctx, P, g)) stopChoosing(ctx);
+          },
         },
         icon(glyph, { size: 12 }),
       ),
     );
   };
   const seller = ({ out }) =>
-    player(out, 'keep', 'lock', COPY.keepIn(P.L.name(out), g), () => keep(ctx, Number(out), { gw: g, scope: 'gw' }));
+    player(out, 'keep', 'lock', COPY.keepIn(P.L.name(out), g), (options) => keep(ctx, Number(out), options));
   const buyer = (m) =>
-    player(m.in, 'veto', 'ban', COPY.notBuySaid(P.L.name(m.in), g), () => {
-      if (veto(ctx, { ...m, gw: g })) {
-        showSuggestion(P, g);
-        if (choosing(ctx, P, g)) stopChoosing(ctx);
-      }
-    });
+    player(m.in, 'veto', 'ban', COPY.notBuySaid(P.L.name(m.in), g), (options) => veto(ctx, { ...m, gw: g }, options));
   return [...list(ms.map(seller)), ' → ', ...list(ms.map(buyer))];
 };
 /** GW w's team with transfers `ms` made, each buy in his seller's place: the pitch while their solve is out (owner,
@@ -423,7 +422,8 @@ export function ticketPart(V) {
     const who = choosing(ctx, P, g);
     const sale = who?.kind === 'sell' ? who : null;
     let after = null;
-    const refused = P.pins.filter((p) => p.kind === 'notfor' && Number(p.gw) === g).at(-1);
+    const asked = tappedSuggestion(P, g);
+    const refused = P.pins.findLast((p) => Number(p.gw) === g && (p.kind === 'notfor' || (asked && p.fromSuggestion)));
     const swaps = M?.sq ? 0 : w.moves.length,
       last = cardUndo(ctx, g);
     // (a transfer Show a transfer drew: its Previous back to the plan's card)
@@ -495,7 +495,7 @@ export function ticketPart(V) {
     // of a refusal or of Show another stands; owner, 2026-11-09, "why no undo button"; beside an edit's Undo, as `prev`:
     // the armband you moved after the tap had no Undo, qa-tk137 pitch-drag)
     const toChoice =
-      !swaps && !refused && !prev && !(undo && undoWords === COPY.previous) && tappedSuggestion(P, g)
+      !swaps && !refused && !prev && !(undo && undoWords === COPY.previous) && asked
         ? backButton(`tk:choice:${g}`, () => {
             showSuggestion(P, g, false);
             showTransfer(P, g, false);
@@ -568,8 +568,7 @@ export function ticketPart(V) {
     ) => btn('alt', COPY.showSuggestion, row, ask);
     // (a week your transfers leave short of money, owedAt; and the solver's next move on top of yours: one transfer, none
     // of yours taken back, no chip; owner, 2026-11-09)
-    const short = !M?.sq && !placed && owedAt(P, w),
-      asked = tappedSuggestion(P, g);
+    const short = !M?.sq && !placed && owedAt(P, w);
     const moreAvail =
       !!best &&
       !M?.sq &&

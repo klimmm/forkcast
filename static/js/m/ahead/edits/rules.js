@@ -167,7 +167,7 @@ export function sellAny(ctx, g, out) {
 
 /** The best plan without the player a move buys (the baked veto road when it is the model's GW-A buy). scope: 'gw'
  *  (default from a move) or 'all' (any planned GW). A verdict that loses points ends with his FPL flag (withFlag). */
-export function veto(ctx, m, { scope = 'gw' } = {}) {
+export function veto(ctx, m, { scope = 'gw', fromSuggestion = false } = {}) {
   const P = plan(ctx);
   const nm = P.L.name;
   // scope 'pair': the transfer alone, in its week (Show another: pinNotFor); 'gw': him that week; 'all': him in every week
@@ -181,7 +181,7 @@ export function veto(ctx, m, { scope = 'gw' } = {}) {
   const pin = pair
     ? pinNotFor(m.out, m.in, m.gw, { label })
     : one
-      ? pinVeto(m.in, m.gw, m.gw, { scope, label })
+      ? pinVeto(m.in, m.gw, m.gw, { scope, label, ...(fromSuggestion && { fromSuggestion }) })
       : pinVeto(m.in, P.A, P.end, { label: `Not ${nm(m.in)}` });
   // his asks it contradicts go (a wish or pick of him, a Keep holding him then), named in the verdict (withTaken), and
   // every veto of him whose weeks meet it. One rule, one name: its chip's, "Not Groß · all weeks"
@@ -258,9 +258,10 @@ export function want(ctx, id, g, road) {
 
 /** The keep pin for `id`: scope 'gw' (in GW gw only: the default from a planned sale) or 'all' (from when your plan has
  *  him, now or the GW it buys him, to the end; from GW `from` if given: a chip's "GW8–9"). */
-export function keepPin(P, id, { gw = P.A, scope = 'all', from = null } = {}) {
+export function keepPin(P, id, { gw = P.A, scope = 'all', from = null, fromSuggestion = false } = {}) {
   const nm = P.L.name(id);
-  if (scope === 'gw') return pinKeep(id, gw, gw, { scope, label: `Keep ${nm} in GW${gw}` });
+  if (scope === 'gw')
+    return pinKeep(id, gw, gw, { scope, label: `Keep ${nm} in GW${gw}`, ...(fromSuggestion && { fromSuggestion }) });
   // a Keep protects him from a sale, it never buys him early
   const since = P.owned.includes(id) ? P.A : (P.weeks.find((w) => w.squad.includes(id))?.gw ?? P.A);
   const a = Math.max(since, from ?? since);
@@ -271,14 +272,10 @@ export function keepPin(P, id, { gw = P.A, scope = 'all', from = null } = {}) {
  *  given: keepPin). One verdict from every door: a Keep that leaves the plan as it is says what it changed
  *  (COPY.keptFromChoices); one that changes it says what and its points. A sale of yours it takes back goes, named,
  *  removed by you, one Undo; the solver plans what other rules then need (owner, 2026-10-26). */
-export function keep(
-  ctx,
-  id,
-  { gw, scope = 'all', from = null } = /** @type {{gw?: number, scope?: string, from?: number}} */ ({}),
-) {
+export function keep(ctx, id, options = /** @type {Parameters<typeof keepPin>[2]} */ ({})) {
   const P = plan(ctx);
   const nm = P.L.name;
-  const pin = keepPin(P, id, { gw, scope, from });
+  const pin = keepPin(P, id, options);
   const [, a, b] = pin.must[0];
   const sales = P.weeks
     .filter((w) => w.gw >= a && w.gw <= b)
@@ -298,7 +295,7 @@ export function keep(
   );
   const off = taken.map((q) => q.id);
   // a Keep of a Free Hit week stands beside a wider one, which never reaches that week (memory.composePins)
-  const fhOnly = scope === 'gw' && squadWeek(weekOf(P, a)) === 'fh';
+  const fhOnly = pin.scope === 'gw' && squadWeek(weekOf(P, a)) === 'fh';
   const drop = [...off, ...(fhOnly ? [] : meeting(P, 'keep', id, pin))];
   const g = sales.length ? Math.min(...sales.map((m) => m.gw)) : a; // the first week it changes: its ending's
   // its sales of yours it takes back, remembered as removed by you; no FPL flag after it (his card says it)
