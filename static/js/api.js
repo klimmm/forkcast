@@ -67,6 +67,7 @@ async function request(method, path, options = {}) {
 
 const get = (path, query) => request('GET', path, { query });
 const post = (path, body) => request('POST', path, { body: body ?? {} });
+export const teamFinderWeeks = () => get('/api/team-finder');
 export const findTeam = (body) => post('/api/team-finder', body);
 const del = (path) => request('DELETE', path);
 

@@ -1,4 +1,4 @@
-import { findTeam } from '../api.js';
+import { findTeam, teamFinderWeeks } from '../api.js';
 
 const finders = new WeakMap();
 
@@ -14,21 +14,38 @@ export function mountTeamFinder(container, openTeam) {
         <label>Paste a screenshot with ⌘V or choose an image
           <input type="file" accept="image/*">
         </label>
-        <label>Gameweek <select><option value="">Latest cached gameweek</option></select></label>
+        <label>Gameweek <select><option value="">Automatic</option></select></label>
+        <small data-team-finder-weeks role="status"></small>
         <label>Player names <textarea rows="7" placeholder="One player per line"></textarea></label>
         <button type="submit">Find matches</button>
       </details>
       <p role="status"></p>
-      <ol aria-label="Matching FPL entries" style="padding-inline-start: 1.125rem"></ol>
+      <ol aria-label="Matching FPL entries" style="list-style: none; padding-inline-start: 0"></ol>
     </form>`;
   const form = container.querySelector('form');
   const input = container.querySelector('input');
   const week = container.querySelector('select');
+  const weekStatus = container.querySelector('[data-team-finder-weeks]');
   const names = container.querySelector('textarea');
   const button = container.querySelector('button');
   const status = container.querySelector('[role=status]');
   const results = container.querySelector('ol');
-  if (!form || !input || !week || !names || !button || !status || !results) return;
+  if (!form || !input || !week || !weekStatus || !names || !button || !status || !results) return;
+
+  /** @param {number[]} weeks */
+  function showWeeks(weeks) {
+    const selected = week.value;
+    week.replaceChildren(new Option('Automatic', ''), ...weeks.map((gw) => new Option(`Gameweek ${gw}`, String(gw))));
+    if (weeks.includes(Number(selected))) week.value = selected;
+    weekStatus.textContent = '';
+  }
+
+  weekStatus.textContent = 'Loading cached gameweeks…';
+  void teamFinderWeeks()
+    .then(({ weeks }) => showWeeks(weeks))
+    .catch(() => {
+      if (week.options.length === 1) weekStatus.textContent = 'Could not load cached gameweeks.';
+    });
 
   /** @param {File | undefined} [file] */
   async function search(file) {
@@ -38,11 +55,10 @@ export function mountTeamFinder(container, openTeam) {
     status.textContent = file ? 'Reading the screenshot…' : 'Searching published squads…';
     try {
       const match = await findTeam({
-        ...(!file && week.value ? { week: Number(week.value) } : {}),
+        ...(week.value ? { week: Number(week.value) } : {}),
         ...(file ? { image: await encode(file) } : { names: names.value }),
       });
-      week.replaceChildren(...match.weeks.map((/** @type {number} */ gw) => new Option(`Gameweek ${gw}`, String(gw))));
-      week.value = String(match.week);
+      showWeeks(match.weeks);
       names.value = match.names.join('\n');
       const count = match.names.length;
       const matched = match.matches[0]?.matched ?? 0;
@@ -64,7 +80,7 @@ export function mountTeamFinder(container, openTeam) {
         const li = document.createElement('li');
         const line = document.createElement('div');
         line.style.cssText =
-          'display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.375rem; font-size: 0.75rem;';
+          'display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.25rem; font-size: 0.75rem; letter-spacing: -0.015em;';
         li.append(line);
         const link = document.createElement('a');
         link.href = `https://fantasy.premierleague.com/entry/${row.id}/event/${match.week}`;
@@ -72,13 +88,13 @@ export function mountTeamFinder(container, openTeam) {
         if (openTeam) {
           const open = document.createElement('button');
           open.type = 'button';
-          open.textContent = row.name ? `${label} (${row.id})` : label;
+          open.textContent = label;
           open.setAttribute('aria-label', `Open ${label} in Forkcast`);
           open.style.cssText =
             'font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer;';
           open.addEventListener('click', () => openTeam(row.id));
           line.append(open);
-          link.textContent = 'FPL';
+          link.textContent = row.name ? `FPL ${row.id}` : 'FPL';
           link.setAttribute('aria-label', `View entry ${row.id} on FPL`);
           link.target = '_blank';
           link.rel = 'noopener';

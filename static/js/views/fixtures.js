@@ -1,15 +1,16 @@
-// Fixtures: the full ticker (FDR / Attack / Defence) over a GW range with DGW/BGW; its pieces are exported for the
+// Fixtures: the full ticker (FDR / Elo / Attack / Defence) over a GW range with DGW/BGW; its pieces are exported for the
 // dashboard's preview.
-// GET /api/fixtures → teams[].rows[gwIndex] = [{opp, home, fdr, att, def}] (0 = blank, 2 = double). att/def
+// GET /api/fixtures → teams[].rows[gwIndex] = [{opp, home, fdr, elo, att, def}] (0 = blank, 2 = double). att/def
 // (api/data.py _ticker): the opponent's realised xG conceded / scored per match over the GWs before `from`; derived,
 // not a model rating.
 
-import { h, append, icon, fmt, fin } from '../ui.js';
-import { card, segmented, empty, errorCard, loading } from '../studio/kit.js';
-import { table, heatCell } from '../studio/tables.js';
+import { card, empty, errorCard, loading, segmented } from '../studio/kit.js';
+import { heatCell, table } from '../studio/tables.js';
+import { append, fin, fmt, h, icon } from '../ui.js';
 
 export const MODES = {
   fdr: { label: 'FDR', high: false, d: 0, sort: 'avg', what: 'FPL difficulty' },
+  elo: { label: 'Elo', high: false, d: 0, sort: 'avg', what: 'Opponent Elo' },
   att: { label: 'Attack', high: true, d: 2, sort: 'sum', what: 'opp. xG conceded / match' },
   def: { label: 'Defence', high: false, d: 2, sort: 'avg', what: 'opp. xG scored / match' },
 };
@@ -44,11 +45,12 @@ export function fixtureChip(
   } = /** @type {{scale?: {min?: number, max?: number, reverse?: boolean}, names?: Record<string, string>, gw?: number}} */ ({}),
 ) {
   const v = f?.[mode];
+  const metric = MODES[mode];
   const opp = names[f.opp] || f.opp;
   const title = [
     gw ? fmt.gw(gw) : null,
     fixtureTitle(f, opp),
-    mode !== 'fdr' ? `${MODES[mode].what} ${fmt.num(v, 2)}` : null,
+    mode !== 'fdr' ? `${metric.what} ${fmt.num(v, metric.d)}` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -58,7 +60,7 @@ export function fixtureChip(
   return append(
     el,
     h('span.tk-opp', null, fixtureLabel(f)),
-    mode === 'fdr' ? null : h('span.tk-val', null, fmt.num(v, 2)),
+    mode === 'fdr' ? null : h('span.tk-val', null, fmt.num(v, metric.d)),
   );
 }
 
@@ -131,6 +133,9 @@ export function ticker(data, mode = 'fdr', { compact = false } = {}) {
   const gws = data?.gws || [];
   const teams = data?.teams || [];
   if (!gws.length || !teams.length) return empty('No fixtures in this range.');
+  if (mode === 'elo' && !teams.some((t) => t.rows?.some((day) => day.some((f) => fin(f.elo))))) {
+    return empty('Training Elo is unavailable for this range.');
+  }
   const names = Object.fromEntries(teams.map((t) => [t.short, t.name]));
   const rows = teams.map((t) => {
     const cells = gws.map((_, i) => t.rows?.[i] || []);
@@ -196,7 +201,7 @@ export function ticker(data, mode = 'fdr', { compact = false } = {}) {
         r.cells[i].map((f) => `${fixtureLabel(f)} ${mode === 'fdr' ? f.fdr : (f[mode] ?? '')}`.trim()).join(' + ') ||
         'blank',
     })),
-    total('sum', 'Sum', 'Every fixture added: a double counts twice, a blank adds nothing'),
+    mode === 'elo' ? null : total('sum', 'Sum', 'Every fixture added: a double counts twice, a blank adds nothing'),
     total('avg', 'Avg', 'Per fixture'),
   ].filter(Boolean);
   return table({
@@ -231,7 +236,7 @@ export function tickerLegend(data, mode) {
           const v = M.high ? i : 2 - i;
           return heatCell(v, { min: 0, max: 2, reverse: !M.high }, { text: t });
         });
-  const what = { fdr: L.fdr, att: L.att, def: L.def }[mode];
+  const what = L[mode];
   return h(
     'div.tk-legend',
     null,
@@ -246,12 +251,14 @@ export function tickerLegend(data, mode) {
       'ul.tk-notes',
       null,
       what ? h('li', null, h('strong', null, `${M.label}: `), what) : null,
-      mode !== 'fdr' && L.source ? h('li', null, h('strong', null, 'Source: '), L.source) : null,
+      (mode === 'att' || mode === 'def') && L.source ? h('li', null, h('strong', null, 'Source: '), L.source) : null,
       mode !== 'fdr'
         ? h(
             'li',
             null,
-            'Colours compare each value with the league average across this table. Blank cells (—) mean the opponent has no matches played yet.',
+            mode === 'elo'
+              ? 'Colours compare ratings across this table. A dash means no training Elo is available for that fixture.'
+              : 'Colours compare each value with the league average across this table. Blank cells (—) mean the opponent has no matches played yet.',
           )
         : null,
       h(
@@ -265,8 +272,8 @@ export function tickerLegend(data, mode) {
       h(
         'li',
         null,
-        h('strong', null, 'Sum'),
-        ' adds every fixture, so a double counts twice and a blank adds nothing; ',
+        mode === 'elo' ? null : h('strong', null, 'Sum'),
+        mode === 'elo' ? null : ' adds every fixture, so a double counts twice and a blank adds nothing; ',
         h('strong', null, 'Avg'),
         ' is per fixture. Click any header to sort.',
       ),
@@ -383,7 +390,7 @@ export default {
     const legend = h('div');
     const main = card({
       title: 'Fixture ticker',
-      sub: 'Every team’s next fixtures, coloured by difficulty or by realised xG.',
+      sub: 'Every team’s next fixtures, coloured by FPL difficulty, training Elo or realised xG.',
       actions: modeSeg,
       body: [
         h(

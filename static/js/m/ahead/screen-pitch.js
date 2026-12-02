@@ -1,24 +1,26 @@
 // screen.js mount: the pitch, the GW rail, the total and Player data
 
-import { FLASH, MINUS, boardMarks, boughtIn, inFor, plan, span } from './core.js';
+import * as E from '../../plan/engine.js';
+import { chipName, fill, fmt, h, icon, plural, roving, xpGain, xpNum } from '../../ui.js';
+import { CHIPS_OFF, COPY, gwFlags } from '../calls.js';
 import {
+  choiceCanReset,
   choosable,
   chooseSub,
   choosing,
-  choiceCanReset,
-  pitchChoice,
   fplOf,
   inkAt,
+  pitchChoice,
   planHasYours,
   replaceWith,
 } from './buys.js';
-import { h, fmt, fill, chipName, plural, icon, roving, xpNum, xpGain } from '../../ui.js';
-import { CHIPS_OFF, COPY, gwFlags } from '../calls.js';
-import { chipsAvail, squadWeek } from './pieces.js';
+import { boardMarks, boughtIn, FLASH, inFor, MINUS, plan, span } from './core.js';
 import { pinOf, tickWas, totalShift } from './edits.js';
-import * as E from '../../plan/engine.js';
-import { fitNum, oneLook } from './screen.js';
+import { chipsAvail, squadWeek } from './pieces.js';
 import { showingAt, tappedSuggestion } from './presolve.js';
+import { fitNum, oneLook } from './screen.js';
+
+const FIXTURE_RATING_KEY = 'fc:ahead:fixture-rating';
 
 export function pitchPart(V) {
   /** Bring in's second step on the pitch, or a sub's: who he can replace or swap with in green, the rest quiet but the
@@ -109,6 +111,7 @@ export function pitchPart(V) {
       bought: boughtIn(P, w.gw),
       inFor: inFor(P, w),
       second: plate.second,
+      fixtureRating: fixtureRating(),
       approx: w.approx,
       why: w.moves.filter((m) => whyMove(P, w, m.in)).map((m) => Number(m.in)),
       benchRow: true,
@@ -183,6 +186,7 @@ export function pitchPart(V) {
         (k) => props[k] ?? null,
       ),
       plate.key,
+      props.fixtureRating,
     ]);
     const same = S.pitch?.key === key && S.pitch.data === d && pitchHost.isConnected && pitchHost.firstChild;
     if (same && S.pitch.chip === (props.chip ?? null)) return;
@@ -197,8 +201,9 @@ export function pitchPart(V) {
    *  (m-ahead.css: its top-right corner, beside the goal, then the layer the choices are drawn in: renderDecks; read
    *  before the eleven). An open place closes: its cards were the pitch's. */
   function mountHere(props) {
-    const { S, cardBoxes, cardIn, chipsHint, closePlace, ctx, decks, pdBtn, pitchHost, settle } = V;
-    const pill = pdBtn === document.activeElement ? pdBtn : null;
+    const { S, cardBoxes, cardIn, chipsHint, closePlace, ctx, decks, pdControls, pitchHost, settle } = V;
+    const focused = document.activeElement;
+    const pill = focused instanceof HTMLElement && pdControls.contains(focused) ? focused : null;
     // a place open with the focus in it: on his card once the pitch is mounted anew (a keyboard's, VoiceOver's)
     const inPlace =
       S.place && pitchHost.querySelector(':scope > .pm > .ah-place')?.contains(document.activeElement)
@@ -212,8 +217,8 @@ export function pitchPart(V) {
       : null;
     ctx.pitch.mountPitch(pitchHost, props);
     if (inPlace) cardIn(pitchHost.querySelector(':scope > .pm'), inPlace)?.focus({ preventScroll: true });
-    pitchHost.querySelector(':scope > .pm')?.prepend(pdBtn, decks);
-    if (pill) (pill.hidden ? pdBtn : pill).focus({ preventScroll: true }); // a corner pill keeps focus over a pitch drawn anew
+    pitchHost.querySelector(':scope > .pm')?.prepend(pdControls, decks);
+    if (pill) pill.focus({ preventScroll: true }); // a corner pill keeps focus over a pitch drawn anew
     pitchHost.querySelector(':scope > .pm > .pm-field')?.append(chipsHint);
     // a swipe's new week comes in from the side the finger went (pitchEnd: S.slide)
     if (S.slide != null) {
@@ -528,6 +533,7 @@ export function pitchPart(V) {
     const { ctx } = V;
     return !!ctx.bundle?.players?.fields?.includes(f);
   };
+  const fixtureRating = () => (V.ctx.api.local.get(FIXTURE_RATING_KEY) === 'elo_fdr' ? 'elo_fdr' : 'fdr');
   const plateOk = (x) => (!x.field || hasField(x.field)) && (x.ok?.() ?? true);
   /** The chosen option (this browser's, localStorage: ctx.api.local never throws), the default when the bundle can't
    *  back it → {key, label, short, second}. */
@@ -539,10 +545,19 @@ export function pitchPart(V) {
     return { ...x, second: x.second ?? { label: x.label, text: x.text, bar: x.bar } };
   }
   function renderPdBtn() {
-    const { pdBtn } = V;
+    const { pdBtn, ratingBtn } = V;
     const x = plateOf();
     fill(pdBtn, h('span.ah-pdl', null, x.short), h('span.ah-chev', { 'aria-hidden': 'true' }));
     pdBtn.setAttribute('aria-label', `Player data: ${x.spoken ?? x.label}`);
+    const elo = fixtureRating() === 'elo_fdr';
+    ratingBtn.hidden = x.second !== 'both' && x.second !== 'fx';
+    ratingBtn.textContent = elo ? 'Elo' : 'FDR';
+    ratingBtn.setAttribute('aria-pressed', String(elo));
+    ratingBtn.title = elo ? 'Training Elo' : 'Official FPL FDR';
+  }
+  function toggleFixtureRating() {
+    V.ctx.api.local.set(FIXTURE_RATING_KEY, fixtureRating() === 'elo_fdr' ? 'fdr' : 'elo_fdr');
+    V.render();
   }
   /** FPL's "Player data" sheet: a radio list; a choice re-draws the plates, is kept in this browser and closes it. */
   function playerDataSheet() {
@@ -583,8 +598,7 @@ export function pitchPart(V) {
         );
         // Shirts: Drawn | Official (kits.js kitSourceRow: this browser's, applies to every shirt at once; the sheet stays)
         body.append(ctx.kits.kitSourceRow());
-        // what the opponents' colours mean, in one line (FPL's fixture difficulty in pale tints, app.css --fdr-2..4,
-        // plan-pitch.css --fdr-1 and --fdr-5)
+        // Both sources share the same five-colour scale.
         body.append(
           h(
             'p.ah-fdr',
@@ -599,6 +613,11 @@ export function pitchPart(V) {
             ].map(([n, t]) => h(`span.ah-fdrc.fdr-${n}`, { 'aria-hidden': 'true' }, t)),
           ),
         );
+        if (fixtureRating() === 'elo_fdr') {
+          body.append(
+            h('p.ah-fdr', null, 'Elo colours rank opponents in each gameweek. Unrated fixtures are left plain.'),
+          );
+        }
         // …and its case, the venue (pitch.oppText: one style on every screen)
         body.append(h('p.ah-fdr', null, h('span', null, 'Opponent name:'), COPY.oppCase));
         // the forecast's scale and noise are model internals: the You sheet's Dev mode section shows them
@@ -625,6 +644,7 @@ export function pitchPart(V) {
     plateOk,
     plateOf,
     renderPdBtn,
+    toggleFixtureRating,
     playerDataSheet,
   };
 }

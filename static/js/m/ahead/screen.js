@@ -1,24 +1,24 @@
 // ahead.js: the screen: mount
 
 import * as E from '../../plan/engine.js';
-import { h, svg, fmt, icon, statusInfo, roving, reduceMotion, holdTouch, flick } from '../../ui.js';
 import { fitFixtures } from '../../plan/pitch.js';
+import { flick, fmt, h, holdTouch, icon, reduceMotion, roving, statusInfo, svg } from '../../ui.js';
 import { CHIPS_OFF, COPY, pricePlate } from '../calls.js';
-import { GRIP_MS, LEARN_KEY, LONG_MS, TC_MS, memOf, plan, waitView } from './core.js';
+import { inkAt, isLive, pitchChoice } from './buys.js';
+import { GRIP_MS, LEARN_KEY, LONG_MS, memOf, plan, TC_MS, waitView } from './core.js';
+import { mountDiagnostics } from './diagnostics.js';
 import { asksOf } from './edits.js';
 import { approxAt } from './plans.js';
 import { AHEAD, pinOfMove } from './presolve.js';
-import { pitchChoice, inkAt, isLive } from './buys.js';
+import { decksPart } from './screen-decks.js';
 import { headPart } from './screen-head.js';
 import { linePart } from './screen-line.js';
-import { decksPart } from './screen-decks.js';
-import { placePart } from './screen-place.js';
-import { weekPart } from './screen-week.js';
-import { rowsPart } from './screen-rows.js';
 import { pitchPart } from './screen-pitch.js';
-import { mountDiagnostics } from './diagnostics.js';
-import { touchPart } from './screen-touch.js';
+import { placePart } from './screen-place.js';
+import { rowsPart } from './screen-rows.js';
 import { ticketPart } from './screen-ticket.js';
+import { touchPart } from './screen-touch.js';
+import { weekPart } from './screen-week.js';
 
 // ================================================================ THE SCREEN (§5.5)
 
@@ -455,6 +455,12 @@ export function mount(el, ctx) {
     get pdBtn() {
       return pdBtn;
     },
+    get pdControls() {
+      return pdControls;
+    },
+    get ratingBtn() {
+      return ratingBtn;
+    },
     get pitchHost() {
       return pitchHost;
     },
@@ -822,6 +828,7 @@ export function mount(el, ctx) {
     sellOf,
     plateOf,
     renderPdBtn,
+    toggleFixtureRating,
     playerDataSheet,
   } = pitchPart(V);
   const {
@@ -937,6 +944,13 @@ export function mount(el, ctx) {
       playerDataSheet();
     },
   });
+  const ratingBtn = h('button.ah-ratingbtn', {
+    type: 'button',
+    hidden: true,
+    'aria-label': 'Training Elo',
+    onClick: () => toggleFixtureRating(),
+  });
+  const pdControls = h('div.ah-pp.ah-pdcontrols', null, ratingBtn, pdBtn);
   // "↺ Reset": the pitch's one take-back, in its top-left corner with the week's own choices (one corner for acts on
   // your plan, the other for what you see: owner, 2026-10-29), under the corner's tokens (placePills), only while
   // something of yours is there to take back (renderPitch, S.reset): the viewed GW's lineup ("Reset lineup":

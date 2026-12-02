@@ -5,18 +5,18 @@
 // are for GW horizon[0] + i.
 
 import {
-  h,
-  svg,
+  chipName,
   fin,
   fmt,
+  h,
   icon,
-  posName,
   posCode,
+  posName,
+  reduceMotion,
   statusDot,
   statusInfo,
-  chipName,
+  svg,
   uid,
-  reduceMotion,
   xpNum,
 } from '../ui.js';
 import { shirt } from './kits.js';
@@ -40,8 +40,8 @@ export function xpAt(p, gw, horizon) {
  * One fixture as {opp: 'SUN', home, fdr}: from /api/players or the phone bundle's cased code ("LEE" at home, "sun"
  * away) with its FDR from the row's parallel `fdr` list (1 easy .. 5 hard, null when unknown).
  */
-const fixtureOf = (f, fdr) => {
-  const d = typeof f === 'string' ? fdr : f?.fdr;
+const fixtureOf = (f, fdr, rating = 'fdr') => {
+  const d = typeof f === 'string' ? fdr : f?.[rating];
   return {
     ...(typeof f === 'string'
       ? { opp: f.toUpperCase(), home: f === f.toUpperCase() }
@@ -51,10 +51,10 @@ const fixtureOf = (f, fdr) => {
 };
 
 /** A player's fixtures in `gw` as [{opp, home, fdr}] ([] = blank, two = a double), null when unknown. */
-export function fixturesAt(p, gw, horizon) {
+export function fixturesAt(p, gw, horizon, rating = 'fdr') {
   const i = gwIndex(gw, horizon);
   const day = p?.fixtures?.[i];
-  return Array.isArray(day) ? day.map((f, j) => fixtureOf(f, p?.fdr?.[i]?.[j])) : null;
+  return Array.isArray(day) ? day.map((f, j) => fixtureOf(f, p?.[rating]?.[i]?.[j], rating)) : null;
 }
 
 /** One opponent, the app's one fixture format: its code in its venue's case, "LEE" at home, "sun" away (owner,
@@ -478,7 +478,7 @@ export const platePts = (xp, mult = 1) => (xp == null ? DASH : fmt.pts(Number(xp
  *  text(id, p)}, bar(id, p) → {tone, fill, locked} its plate a bar as FPL's pitch draws it: a locked price the lock alone)
  *  → [kids, the words it adds to the card's label]. */
 function secondPlate(id, p, o, fx, pts, approx) {
-  // each opponent in a pale tint of FPL's FDR colour for this GW (plan-pitch.css .pm-opp.fdr-N); a blank or unknown week stays plain
+  // Both rating sources use the same five colours. A blank or unrated fixture stays plain.
   const fxEl = () =>
     h(
       'span.pm-fx',
@@ -552,7 +552,7 @@ function card(id, P, o, { flipFrom = null, order = null } = {}) {
   const kept = o.kept?.has(id);
   const pos = posName(p?.pos);
   const name = p?.name ?? `#${id}`;
-  const fx = fixturesAt(p, o.gw, o.horizon);
+  const fx = fixturesAt(p, o.gw, o.horizon, o.fixtureRating);
   const xp = xpAt(p, o.gw, o.horizon);
   const isCap = id === o.captain,
     isVice = id === o.vice;
@@ -867,6 +867,7 @@ export function mountPitch(
     bought = null,
     inFor = null,
     second = 'both',
+    fixtureRating = 'fdr',
     sold = null,
     approx = false,
     capPoints = false,
@@ -879,7 +880,7 @@ export function mountPitch(
     label,
     why = null,
     gapRows = false,
-  } = /** @type {PitchCardOptions & {sold?: object, capPoints?: boolean, flip?: boolean, benchRow?: boolean, fpl?: PitchLineup, onBench?: (id: number, event: Event) => void, label?: string, why?: Iterable<number>, gapRows?: boolean}} */ ({}),
+  } = /** @type {PitchCardOptions & {sold?: object, capPoints?: boolean, flip?: boolean, benchRow?: boolean, fpl?: PitchLineup, onBench?: (id: number, event: Event) => void, label?: string, why?: Iterable<number>, gapRows?: boolean, fixtureRating?: string}} */ ({}),
 ) {
   const P = lookup(players);
   host._pm ||= { rows: null, cap: null };
@@ -897,6 +898,7 @@ export function mountPitch(
     bought,
     inFor,
     second,
+    fixtureRating,
     captain: fin(captain) ? Number(captain) : null,
     vice: fin(vice) ? Number(vice) : null,
     why: asSetOrNull(why),

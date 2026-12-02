@@ -774,13 +774,13 @@ ellipsised first; px sizes, so a larger text size never grows one into a card; a
   box-shadow: 0 1px 2px rgb(0 0 0 / .3); font: 600 var(--t-sub)/1.3 var(--f-text); color: var(--ink);
 }
 .ah-pitch .pm > .ah-pp[hidden] { display: none; }
-.ah-pitch .pm > .ah-pdbtn { right: 6px; }
+.ah-pitch .pm > .ah-pdcontrols { right: 6px; }
 .ah-rsbtn .ah-chev { width: 6px; height: 6px; margin: 0 1px 3px; border-width: 1.5px; }
 /* the choice's rows (ahead.js resetSheet): the captain's list's rows, the take-back's red words and "↺" */
 .ah-rssheet .ah-lrow .mk { display: grid; place-items: center; color: var(--loss); font: 400 22px/1 var(--f-text); }
 .ah-rssheet .ah-lrow .nm b { color: var(--loss); }
 .ah-rssheet .ah-lrow .nm span { white-space: normal; }
-.ah-pp::before { content: ""; position: absolute; inset: -9px -6px; }
+.ah-pdcontrols > button::before { content: ""; position: absolute; inset: -9px -6px; }
 .ah-pp:active { background: var(--plate-2); }
 .ah-pp:disabled { opacity: .55; }
 .ah-pdl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1461,13 +1461,52 @@ whole, nothing moves */
 /* waiting, the whole frame greys with the turf: the header, the bench and what is round the stack (owner, 2026-11-05: "why
 bench never grey out only pitch", "the top panel must also grey out"; .ah-pitch.ah-wait the turf's) */
 .m-screen.ah.ah-wait, .m-screen.ah.ah-wait .ah-head, .m-screen.ah.ah-wait .ah-pitch .pm .pm-benchzone { background: var(--tk-wait) !important; }
-.m-screen.ah.ah-wait .ah-pdbtn { background: rgb(71 93 80 / .86); }
+.m-screen.ah.ah-wait .ah-pdcontrols { background: rgb(71 93 80 / .86); }
 .m-screen.ah .pm-card .pm-flag { position: absolute; right: 4px; top: 0; transform: scale(.85); transform-origin: top right; }
 /* Player data: the flag's strip in the other top corner, no pill of its own (owner, 2026-11-06, "this ont fit in design"), a
 44 pt target downwards, never over the header */
-.m-screen.ah .ah-pitch .pm > .ah-pdbtn { top: 0; right: 0; height: auto; padding: 4px 7px 4px 9px; border-radius: 0; background: rgb(13 54 32 / .86); box-shadow: none; color: #fff; font: 500 var(--tk4)/1.15 var(--f-text); }
-.m-screen.ah .ah-pitch .pm > .ah-pdbtn::before { inset: 0 0 -20px -6px; }
-.m-screen.ah .ah-pitch .pm > .ah-pdbtn:active { background: var(--tk-night); }
+.m-screen.ah .ah-pitch .pm > .ah-pdcontrols {
+  top: 0;
+  right: 0;
+  gap: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: rgb(13 54 32 / 0.86);
+  box-shadow: none;
+  color: #fff;
+  font: 500 var(--tk4) / 1.15 var(--f-text);
+}
+.ah-pdcontrols > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+.ah-pdcontrols > button[hidden] {
+  display: none;
+}
+.ah-pdcontrols > button::before {
+  inset: 0 0 -20px;
+}
+.ah-pdcontrols > button:active {
+  background: var(--tk-night);
+}
+.ah-pdcontrols > .ah-ratingbtn {
+  flex: 0 0 auto;
+  border-right: 1px solid rgb(255 255 255 / 0.25);
+  font-weight: 650;
+}
+.ah-pdcontrols > .ah-pdbtn {
+  padding-left: 9px;
+}
 .m-screen.ah .ah-pitch .pm .pm-bench { background: none !important; border: 0; box-shadow: none; border-radius: 0; margin: 0; padding: 0; }
 /* FPL's translucent panel and rounded white/cyan BB frame (team/Subs, fantasy.premierleague.com).
    Paint behind the existing row: no added label, border or padding to change the bench or player geometry. */

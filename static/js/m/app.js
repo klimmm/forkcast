@@ -58,18 +58,18 @@
 //   reveal     true during the first mount after Connect's first load
 //   (local vs remote, for dev-only entries: api.access())
 
-import * as ui from '../ui.js';
-import { h, fmt, fill } from '../ui.js';
 import { qs } from '../api.js';
-import * as api from './api.js';
-import * as calls from './calls.js';
 import * as engine from '../plan/engine.js';
 import * as kits from '../plan/kits.js';
 import * as pitch from '../plan/pitch.js';
-import { teamPicker, readId, COPY as PICK } from './picker.js';
+import * as ui from '../ui.js';
+import { fill, fmt, h } from '../ui.js';
+import * as api from './api.js';
+import * as calls from './calls.js';
 import { release as releaseMemory } from './memory.js';
-import { createStore, derive, horizonOf, reachOf } from './shell/store.js';
+import { COPY as PICK, readId, teamPicker } from './picker.js';
 import { $, createSheets } from './shell/sheets.js';
+import { createStore, derive, horizonOf, reachOf } from './shell/store.js';
 
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 const hhmm = (ms) =>
@@ -497,7 +497,8 @@ const BACKOFF_MS = [5000, 10000, 20000, 30000];
  *  come apart (cl=1: askCards) and ride on every bundle as held. */
 async function fetchBundle(entry, { refresh = false, prev = null } = {}) {
   const same = String(prev?.entry?.id) === String(entry);
-  const have = prev?.version && same ? prev.version : null;
+  // A snapshot saved before Elo was added needs the full players table on its first refresh.
+  const have = same && prev?.players?.fields?.includes('elo_fdr') ? (prev.version ?? null) : null;
   const hl = same ? (prev.live_v ?? null) : null;
   // a bundle held from before (snapshot, loader) brings its cards: their stamp is asked again, not the cards
   if (same && prev.cards && String(held.entry) !== String(entry))
