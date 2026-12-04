@@ -425,9 +425,9 @@ export const COPY = Object.freeze({
    *  after FPL's auto-subs, net of its captain, the scouts named; no count of weeks won (owner, 2026-10-14). */
   whyScoutsHead: 'Against the scouts',
   whyScoutsLead:
-    "Every week Forkcast also picks a fresh fifteen, as the scouts do. Each team is scored the same way: its XI after FPL's auto-subs, without the captain's double.",
+    'Every week Forkcast also picks a fresh fifteen, as the scouts do. Compare each XI after FPL’s auto-subs, with or without the captain’s extra points.',
   whyScoutsLive: (s) =>
-    `${COPY.seasonOf(s.season)} so far, live: a real FPL team (ID ${s.entry}) built from Forkcast's fifteen before every deadline. Updated after every gameweek.`,
+    `${COPY.seasonOf(s.season)} so far, live: a real FPL team (ID ${s.entry}) built from Forkcast's fifteen before every deadline.${s.provisional_gw == null ? '' : ` GW${s.provisional_gw} is live. Points are provisional and update with the daily refresh.`}`,
   whyScoutsReplay: (s) =>
     `${COPY.seasonOf(s.season)}, replayed: Forkcast's fifteen each gameweek against every squad a scout posted.`,
   whyScoutsCols: ['', 'GWs', 'Forkcast', 'Scout'],

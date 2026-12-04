@@ -117,7 +117,7 @@ export function landing(_ctx, { start = null } = {}) {
     if (r?.records?.length) fill(rec, recordSection(r.records, r.horizons ?? {}));
   });
   Promise.all([getScouts().catch(() => null), replays]).then(([live, r]) => {
-    const parts = [live, ...(r?.scouts ?? [])].filter((s) => s?.rivals?.length);
+    const parts = [live, ...(r?.scouts ?? [])].filter((s) => s?.rivals?.length || s?.provisional_gw);
     if (parts.length) fill(scouts, scoutsSection(parts, live));
   });
   return page;
@@ -287,12 +287,57 @@ function rankSvg(ranks) {
 
 // ---------------------------------------------------------------- against the scouts
 
+function weeklyScoutScores(s, scores, expanded) {
+  const weeks = new Set(Object.keys(s.forkcast).map(Number));
+  for (const rival of s.rivals) {
+    for (const gw of Object.keys(rival.pts)) weeks.add(Number(gw));
+  }
+  if (s.provisional_gw != null) weeks.add(s.provisional_gw);
+  return h(
+    'details.wf-more',
+    { open: expanded },
+    h('summary', null, 'Points by gameweek'),
+    h(
+      'table.wf-tbl',
+      null,
+      h(
+        'thead',
+        null,
+        h(
+          'tr',
+          null,
+          ['GW', 'Forkcast', ...s.rivals.map((r) => r.name)].map((name) => h('th', { scope: 'col' }, name)),
+        ),
+      ),
+      h(
+        'tbody',
+        null,
+        [...weeks]
+          .sort((a, b) => b - a)
+          .map((gw) =>
+            h(
+              'tr',
+              null,
+              h('th', { scope: 'row' }, gw === s.provisional_gw ? `GW${gw} · live` : `GW${gw}`),
+              scores.map((pts) => h('td', null, pts[gw] == null ? '—' : fmt.int(pts[gw]))),
+            ),
+          ),
+      ),
+    ),
+  );
+}
+
 /** A table a season (`parts`: this season live first when in, then the seasons replayed), one shown by the switch: a
  *  row a scout, the GWs he posted, Forkcast's points and his over them, the higher in bold. */
 function scoutsSection(parts, live) {
   const body = h('div.wf-scbody');
-  const show = (i) => {
-    const s = parts[i];
+  let season = 0;
+  let withCaptain = false;
+  const show = () => {
+    const s = parts[season];
+    const forkcast = withCaptain ? (s.forkcast_with_captain ?? {}) : s.forkcast;
+    const scouts = s.rivals.map((r) => (withCaptain ? (r.with_captain ?? {}) : r.pts));
+    const expanded = body.querySelector('details')?.open ?? false;
     body.replaceChildren(
       h('p', null, s === live ? COPY.whyScoutsLive(s) : COPY.whyScoutsReplay(s)),
       h(
@@ -302,24 +347,32 @@ function scoutsSection(parts, live) {
         h(
           'tbody',
           null,
-          ...s.rivals.map((r) => {
-            const gws = Object.keys(r.pts).filter((g) => s.forkcast[g] != null);
-            const us = gws.reduce((a, g) => a + s.forkcast[g], 0),
-              them = gws.reduce((a, g) => a + r.pts[g], 0);
+          ...s.rivals.map((r, i) => {
+            const gws = Object.keys(scouts[i]).filter((g) => forkcast[g] != null);
+            const us = gws.reduce((a, g) => a + forkcast[g], 0),
+              them = gws.reduce((a, g) => a + scouts[i][g], 0);
             return h(
               'tr',
               null,
               h('td', null, r.name),
               h('td', null, String(gws.length)),
-              h('td', { class: { hi: us > them } }, fmt.int(us)),
-              h('td', { class: { hi: them > us } }, fmt.int(them)),
+              h('td', { class: { hi: us > them } }, gws.length ? fmt.int(us) : '—'),
+              h('td', { class: { hi: them > us } }, gws.length ? fmt.int(them) : '—'),
             );
           }),
         ),
       ),
+      weeklyScoutScores(s, [forkcast, ...scouts], expanded),
+      h(
+        'p.wf-note',
+        null,
+        withCaptain
+          ? 'Totals cover weeks with a recorded captain for both teams. A dash means the score is unavailable.'
+          : COPY.whyScoutsNote,
+      ),
     );
   };
-  show(0);
+  show();
   return [
     h('h3', null, COPY.whyScoutsHead),
     h('p', null, COPY.whyScoutsLead),
@@ -327,10 +380,16 @@ function scoutsSection(parts, live) {
       ? tabs(
           parts.map((s) => COPY.seasonOf(s.season)),
           COPY.whyScoutsHead,
-          show,
+          (i) => {
+            season = i;
+            show();
+          },
         )
       : null,
+    tabs(['Without captain', 'With captain'], 'Captain points', (i) => {
+      withCaptain = i === 1;
+      show();
+    }),
     body,
-    h('p.wf-note', null, COPY.whyScoutsNote),
   ];
 }
