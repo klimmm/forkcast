@@ -261,10 +261,11 @@ function status() {
 
 // ================================================================ theme
 
-// Light only (owner, 2026-10-08): html[data-theme=light] (index.html sets it before first paint) makes every
-// light-dark() token light; the turf keeps its dark scheme (plan-pitch.css).
-function applyTheme() {
-  document.documentElement.dataset.theme = 'light';
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document
+    .querySelector('meta[name="theme-color"]')
+    .setAttribute('content', getComputedStyle(document.body).backgroundColor);
 }
 
 // ================================================================ router (#/ahead?gw=8, #/player/<id>; #/week, #/ and #/ahead → #/ahead?gw=A)
@@ -1216,7 +1217,8 @@ function studioLink() {
 async function boot() {
   if (studioLink()) return;
   ui.setToastsOff(); // no toasts on the phone (owner, 2026-11-12, "remove all pop up plates from above")
-  applyTheme();
+  applyTheme(store.persist('darkMode', true));
+  store.on('darkMode', applyTheme);
   const finder = takeFinderTransfer();
   if (finder) {
     showConnect({ value: String(finder.entry) });

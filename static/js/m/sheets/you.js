@@ -413,6 +413,20 @@ function planSettings(ctx, planSec, offs) {
       switchCtl('scaling', 'Scale predicted points', 'Uses past FPL points when on.', ctx.api.scalingOn(), (on) => {
         if (ctx.api.setScaling(on)) location.reload();
       }),
+      choiceCtl(
+        'theme',
+        'Theme',
+        'Saved on this device.',
+        ctx.store.get('darkMode') === true,
+        [
+          [false, 'Light'],
+          [true, 'Dark'],
+        ],
+        (dark) => {
+          ctx.store.set('darkMode', dark);
+          paintPlan();
+        },
+      ),
       ctx.kits.kitSourceRow({ grouped: true }),
     ];
   }

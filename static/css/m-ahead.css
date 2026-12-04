@@ -1370,6 +1370,12 @@ card is under "Keep" */
   display: flex; flex-direction: column; background: var(--tk-night); padding-bottom: 10px; font-family: var(--f-text); font-weight: 500;
 }
 /* the header: who you are, the plan's total; the week's facts; settings and you */
+/* Player labels and fixture chips share a light plate in both themes. */
+.m-screen.ah .pm-plate { color-scheme: light; }
+:root[data-theme="dark"] .m-screen.ah :is(.ah-ticket, .ah-tkghost, .ah-tick) {
+  --tk-paper: var(--surface); --tk-paper2: var(--track);
+  --tk-ink: var(--ink); --tk-mute: var(--ink-2); --tk-xp: var(--xp);
+}
 .m-screen.ah .ah-head { position: relative; z-index: 8; display: flex; align-items: center; gap: 8px; height: auto; min-height: 0; padding: 8px 14px 6px; background: var(--tk-night); color: #fff; }
 .m-screen.ah .ah-hmid { flex: 1 1 auto; min-width: 0; text-align: left; align-items: flex-start; }
 .m-screen.ah .ah-team { font: 700 var(--tk2)/1.1 var(--f-text); color: #fff; text-align: left; }
@@ -1623,7 +1629,7 @@ back the next card rises over it */
 .ah-scorehelp .ah-tkobjective {
   color: var(--muted);
 }
-.m-screen.ah .ah-scoreinfo { position: relative; flex: none; display: inline-grid; place-items: center; width: 14px; height: 14px; margin: 0; padding: 0; border: 1.25px solid currentColor; border-radius: 50%; background: #fff; color: var(--tk-ink); font: 700 11px/1 var(--f-text); }
+.m-screen.ah .ah-scoreinfo { position: relative; flex: none; display: inline-grid; place-items: center; width: 14px; height: 14px; margin: 0; padding: 0; border: 1.25px solid currentColor; border-radius: 50%; background: var(--tk-paper); color: var(--tk-ink); font: 700 11px/1 var(--f-text); }
 .m-screen.ah .ah-scoreinfo::before { content: ""; position: absolute; inset: -14px 0 -14px -29px; }
 .ah-scorehelp { padding: 0 16px 24px; color: var(--ink); }
 .ah-scorehelp > p { margin: 12px 0 0; font: 400 var(--t-body)/1.45 var(--f-text); }
@@ -1659,7 +1665,7 @@ back the next card rises over it */
 /* (a place with no button, .ah-tkpad: its size kept, so each button sits where it does on every card; card audit 2026-11-10) */
 .m-screen.ah .ah-alt, .m-screen.ah .ah-go, .m-screen.ah .ah-tkacts > .ah-tkpad { flex: 1 1 0; min-width: 0; height: calc(46rem / 17); padding: 0 8px; border-radius: 6px; font: 700 var(--tk3)/1 var(--f-text); color: var(--tk-ink); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .m-screen.ah .ah-alt { border: 1.5px solid var(--tk-ink); background: none; }
-.m-screen.ah .ah-go { border: 0; background: var(--tk-go); }
+.m-screen.ah .ah-go { border: 0; background: var(--tk-go); color: var(--pop-ink); }
 /* an iPhone SE's screen: the whole page in one look */
 /* (each row's shirt 7 px lower up to 720 px of height, 6 px up to 620: the card's second pair of buttons and its links row
    fit 375 × 667 and 320 × 568, 31 and 27 px past the bottom with the pitch at its floor; owner, 2026-11-11, "pitch a bit
