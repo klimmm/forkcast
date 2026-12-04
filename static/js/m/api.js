@@ -52,6 +52,10 @@ export const local = {
   },
 };
 
+const SCALE_KEY = 'fc:forecast-scaling';
+export const scalingOn = () => local.get(SCALE_KEY) === '1';
+export const setScaling = (on) => local.set(SCALE_KEY, on ? '1' : '0');
+
 // ---------------------------------------------------------------- who is asking
 
 const CLIENT_ID = /^[0-9a-f]{32}$/;
@@ -214,7 +218,8 @@ export async function request(
   init.signal = ctrl.signal;
   let res, text;
   try {
-    res = await fetch(path + qs(query), init);
+    const pointsRequest = /^\/api\/m\/(bundle|seeds|solve)(?:\/|$)/.test(path);
+    res = await fetch(path + qs(pointsRequest && !scalingOn() ? { ...query, raw: 1 } : query), init);
     text = await res.text();
   } catch (e) {
     if (signal?.aborted) throw fail('aborted', 'Cancelled', { path });
@@ -712,12 +717,17 @@ export function saveSnapshot(entry, bundle) {
   // (every player's cards are the browser's, kept at their stamp, cards_all: the snapshot keeps the stamp alone, not
   // ~1.6 MB more in a store a browser caps near 5 MB)
   const kept = bundle?.cards_all ? { ...bundle, cards: null, cards_v: null } : bundle;
-  return local.set(KEYS.snapshot, JSON.stringify({ entry: String(entry), at: Date.now(), bundle: kept }));
+  return local.set(
+    KEYS.snapshot,
+    JSON.stringify({ entry: String(entry), at: Date.now(), scaled: scalingOn(), bundle: kept }),
+  );
 }
 /** {entry, at (ms), bundle} for this entry, or null. */
 export function loadSnapshot(entry) {
   const s = local.json(KEYS.snapshot);
-  return s?.bundle && String(s.entry) === String(entry) ? s : null;
+  return s?.bundle && String(s.entry) === String(entry) && (s.scaled ?? !!s.bundle.meta?.scale) === scalingOn()
+    ? s
+    : null;
 }
 /** A saved memory document replaces the snapshot's for its (entry, gw): the snapshot shows the plan as saved. */
 function mirrorMemory(doc) {

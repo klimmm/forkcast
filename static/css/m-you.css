@@ -25,9 +25,13 @@
 /* ------------------------------------------------------------------ settings, Dev mode */
 
 /* Plan ahead (sheets/you.js weeksCtl): under the hits' line, a locked length's lock before its words */
-.y-hits ~ .m-foot + .ah-optl { margin-top: 16px; }
-.y-weeks > button svg { display: inline-block; margin-right: 3px; vertical-align: -1px; }
-.y-weeks-lock { margin-bottom: 0; }
+.m-seg + .setting-label, .setting-label + .setting-label { margin-top: 12px; }
+.setting-title:has(> .m-seg) > :is(.ah-optl, .setting-info) { flex: none; }
+.setting-title > .m-seg { flex: 0 1 112px; min-width: 64px; margin: 0 0 0 auto; }
+.setting-title > .kit-src-seg { flex-basis: 8.5rem; }
+.setting-title > :is(.y-hits, .y-weeks, .y-gap-now, .y-gap-later) { flex: 1 1 auto; max-width: 22rem; }
+.setting-title > :is(.y-hits, .y-weeks, .y-gap-now, .y-gap-later) > button { padding-inline: 1px; font-size: var(--t-cap); }
+
 .y-center { text-align: center; margin-top: 8px; }
 
 /* ------------------------------------------------------------------ Open on iPhone */

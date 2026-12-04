@@ -70,8 +70,10 @@ import { release as releaseMemory } from './memory.js';
 import { COPY as PICK, readId, teamPicker } from './picker.js';
 import { $, createSheets } from './shell/sheets.js';
 import { createStore, derive, horizonOf, reachOf } from './shell/store.js';
+import { mountTeamFinder, takeFinderTransfer } from './team-finder.js';
 
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+/** @typedef {{gw: number, source: number[], target: number[]}} FinderTransfer */
 const hhmm = (ms) =>
   Number.isFinite(ms) ? new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '—';
 const SCREEN = 'ahead';
@@ -465,6 +467,9 @@ function renderBanner() {
   } else if (c.state === 'updating') {
     kind = 'updating';
     text = calls.COPY.updating;
+  } else if (store.get('finderMessage')) {
+    kind = 'updating';
+    text = store.get('finderMessage');
   }
   banner.className = `m-banner ${kind || ''}`;
   banner.hidden = !kind;
@@ -483,6 +488,7 @@ store.on('conn', () => {
   renderBanner();
   notify('conn');
 });
+store.on('finderMessage', renderBanner);
 
 // ================================================================ bundle loader
 
@@ -881,7 +887,7 @@ function showConnect({ error = '', tone = '', retry = null, value = '' } = {}) {
   if (land)
     import('./sheets/about.js').then((m) => land.replaceWith(m.landing(ctx, { start }))).catch(() => land.remove());
   const finder = api.LOOPBACK.has(location.hostname) ? h('section.m-inline-finder') : null;
-  if (finder) import('./team-finder.js').then(({ mountTeamFinder }) => mountTeamFinder(finder, firstLoad));
+  if (finder) mountTeamFinder(finder, firstLoad);
   showGate(
     h('div.m-wordmark', null, h('h1', null, 'Forkcast')),
     // an error sits right under its field
@@ -911,7 +917,7 @@ function signOut() {
   releaseMemory(api, entry); // started before leaving the team: a sign-in before it lands still starts fresh
   const keys = [
     ...new Set([
-      ...(api.loadSnapshot(entry) ? ['fc:snapshot'] : []),
+      ...(String(api.local.json('fc:snapshot')?.entry) === String(entry) ? ['fc:snapshot'] : []),
       ...[`fc:ahead:sugg:${entry}`, HORIZON_KEY(entry)], // its fc:mem mirror: memory forget's
       ...api.local.keys(`fc:ahead:lu:${entry}:`),
     ]),
@@ -1022,8 +1028,11 @@ function factPanel(el, lines, one = lines?.at(-1)) {
 /** First load of a team (Connect, Switch team, a recent row): the form stays dimmed with "Finding team 3604308…" until
  *  found; then Ahead, its squad on the pitch while the plan solves (ahead.js tellStory; owner, 2026-10-27). Only a
  *  forecast still updating keeps the form, with "Planning GW6–9" and a sweeping bar. */
-async function firstLoad(entry) {
+/** @param {string | number} entryId @param {FinderTransfer} [transfer] */
+async function firstLoad(entryId, transfer) {
+  const entry = String(entryId);
   const my = ++loading;
+  store.set('finderMessage', null);
   clearTimeout(loader.timer);
   // Change team from a team on screen: a failed lookup goes back to that team, its reason in a toast (Retry where it
   // may work next time)
@@ -1052,7 +1061,7 @@ async function firstLoad(entry) {
   };
   const back = (e) => {
     if (my !== loading) return;
-    const retry = api.isDown(e) || e.status >= 500 ? () => firstLoad(entry) : null;
+    const retry = api.isDown(e) || e.status >= 500 ? () => firstLoad(entry, transfer) : null;
     if (was != null && String(was) !== String(entry) && store.get('entry') === was) {
       hideGate();
       loader.schedule(pollMs(store.get('bundle')));
@@ -1099,12 +1108,82 @@ async function firstLoad(entry) {
     }
     if (my !== loading) return;
   }
-  return enter(entry, b, { reveal: true });
+  return enter(entry, b, {
+    reveal: true,
+    beforeReveal: transfer ? () => applyFinderTransfers(transfer, () => my === loading) : null,
+  });
+}
+
+/** @param {FinderTransfer} transfer @param {() => boolean} current */
+async function applyFinderTransfers({ gw, source, target }, current) {
+  const data = ctx.data;
+  const before = new Set(data.base.squad.map((p) => p.id));
+  const wanted = new Set(target);
+  const fail = (message) => store.set('finderMessage', message);
+  if (data.gw !== gw || source.length !== before.size || !source.every((id) => before.has(id))) {
+    return fail(
+      `The published team no longer matches the GW${gw} search result. Search again to check the latest squad.`,
+    );
+  }
+  const moves = engine.pairMoves(
+    [...before].filter((id) => !wanted.has(id)),
+    target.filter((id) => !before.has(id)),
+    engine.playerLookup({ base: data.base, players: data.players }),
+  );
+  if (moves.some((move) => move.out == null || move.in == null) || moves.length > data.base.ft) {
+    return fail('The squad or free transfers have changed. Search again before applying the moves.');
+  }
+  const draft = moves.reduce((d, m) => engine.applyMove(d, gw, m.out, m.in), engine.createDraft());
+  const check = engine.evaluate({ base: data.base, players: data.players, draft, horizon: [gw] });
+  if (!check.ok) return fail('These transfers no longer fit the current squad and prices.');
+  const [ahead, { snapshot, restore }] = await Promise.all([import('./ahead.js'), import('./ahead/edits/say.js')]);
+  if (!current()) return;
+  store.set('finderMessage', `Opening GW${gw} with transfers…`);
+  const progress = $('.m-prog-t', gate);
+  if (progress) progress.textContent = `Applying GW${gw} transfers…`;
+  const deadline = Date.now() + 30000;
+  const settledPlan = async () => {
+    while (current() && Date.now() < deadline) {
+      const plan = ahead.plan(ctx);
+      if (plan && !plan.healing) return plan;
+      await wait(150);
+    }
+    return null;
+  };
+  let plan = await settledPlan();
+  if (!current()) return;
+  if (!plan) return fail('Forkcast is still loading this plan. Try opening the transfer result again.');
+  const original = snapshot(ctx);
+  const expected = check.gws[0];
+  const confirmed = (week) =>
+    week?.squad.length === wanted.size &&
+    week.squad.every((id) => wanted.has(id)) &&
+    week.ft === expected.ft &&
+    week.used === expected.used &&
+    week.hits === expected.hits &&
+    week.bank === expected.bank;
+  let changed = false;
+  while (current() && plan) {
+    const week = ahead.weekOf(plan, gw);
+    if (confirmed(week)) return store.set('finderMessage', null);
+    const next = moves.find(
+      (m) =>
+        !week?.moves.some(({ out, in: inn }) => out === m.out && inn === m.in) &&
+        !ahead.addYours(ctx, plan, gw, m.out, m.in).problem,
+    );
+    if (!next || !ahead.sellOut(ctx, gw, next.out, next.in)) break;
+    changed = true;
+    plan = await settledPlan();
+    if (!ahead.weekOf(plan, gw)?.moves.some(({ out, in: inn }) => out === next.out && inn === next.in)) break;
+  }
+  if (!current()) return;
+  if (changed) restore(ctx, original);
+  fail('Forkcast could not apply all the transfers with the expected bank and free transfers.');
 }
 
 /** Into Ahead at GW A (the next deadline): mount behind the gate, then cross-fade (reveal: after Connect's first load,
  *  ctx.reveal). */
-async function enter(entry, b, { reveal = false } = {}) {
+async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   store.set('entry', entry);
   api.recent.add(entry, b.entry || {});
   drop();
@@ -1118,6 +1197,7 @@ async function enter(entry, b, { reveal = false } = {}) {
   loader.schedule(pollMs(b));
   showScreen();
   await ensureMounted();
+  await beforeReveal?.();
   hideGate();
 }
 
@@ -1137,6 +1217,11 @@ async function boot() {
   if (studioLink()) return;
   ui.setToastsOff(); // no toasts on the phone (owner, 2026-11-12, "remove all pop up plates from above")
   applyTheme();
+  const finder = takeFinderTransfer();
+  if (finder) {
+    showConnect({ value: String(finder.entry) });
+    return firstLoad(finder.entry, finder.transfer);
+  }
   // iOS Safari shows :active only under a touchstart listener: the toasts hang off <body>, outside the screen's own
   document.addEventListener('touchstart', () => {}, { passive: true });
   renderBanner();

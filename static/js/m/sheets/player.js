@@ -844,7 +844,7 @@ function geometry(m, W) {
     m.cups,
   );
   const fut = S.futureColumns(
-    m.fut.map((f) => ({ ...f, value: f1(f.xp), codes: f.fx.map((o) => o.opp) })),
+    m.fut.map((f) => ({ ...f, value: fmt.pts(f.xp), codes: f.fx.map((o) => o.opp) })),
     m.cupNext,
     after ?? [],
   ).cols;
@@ -877,7 +877,7 @@ function stripSums(m) {
     'span.ps-sums',
     null,
     m.past.length ? `${nb(`${pts} pts in ${mins}′`)} · ` : null,
-    h('span.ps-sum', null, `${nb(COPY.span(m.fut.map((f) => f.gw)))}\u00a0`, xpNum(f1(next))),
+    h('span.ps-sum', null, `${nb(COPY.span(m.fut.map((f) => f.gw)))}\u00a0`, xpNum(fmt.pts(next))),
   );
 }
 
@@ -1021,7 +1021,7 @@ function pairView(m, _rows, W) {
       hi = Math.max(1, ...part.a.map((v) => v ?? 0), ...part.b.map((v) => v ?? 0));
     const y = (v) => top + PH - (Math.max(v, 0) / hi) * PH;
     const cx = (i) => x0 + i * cw + cw / 2;
-    const say = (v) => (part.xp ? f1(v) : String(v));
+    const say = (v) => (part.xp ? fmt.pts(v) : String(v));
     out.push(
       T(x0, 12, part.title, { anchor: 'start' }),
       L(x0, top + PH, x0 + part.gws.length * cw, top + PH, 'var(--border-2)'),
@@ -1162,7 +1162,7 @@ function matchStrip(m, G, { low, peak } = scaleOf(m, G)) {
       .map((c) =>
         c.kind === 'cup'
           ? cupWords(c)
-          : `GW${c.gw} ${c.fx.map((o) => fixText(o.opp, o.home)).join(' and ') || 'no match'} ${f1(c.xp)}${c.rank ? `, ${rankWords(c, m.pos)}` : ''}`,
+          : `GW${c.gw} ${c.fx.map((o) => fixText(o.opp, o.home)).join(' and ') || 'no match'} ${fmt.pts(c.xp)}${c.rank ? `, ${rankWords(c, m.pos)}` : ''}`,
       )
       .join('; ')}`;
   return svgEl(W, top - GAP, b.join(''), label, 'ps-chart.ps-match');
@@ -1234,9 +1234,9 @@ function matchStrip(m, G, { low, peak } = scaleOf(m, G)) {
         const opp = c.fx.map((o) => fixText(o.opp, o.home)).join(' + ') || '–';
         const lo = c.runs.length ? Math.min(...c.runs) : null,
           hi = c.runs.length ? Math.max(...c.runs) : null;
-        const aria = `GW${c.gw}, ${opp}, ${f1(c.xp)} expected points${rankWords(c, m.pos) ? `, ${rankWords(c, m.pos)}` : ''}${c.runs.length ? `, forecasts range ${f1(lo)} to ${f1(hi)}` : ''}${c.inPlan ? '' : ', forecast only'}`;
+        const aria = `GW${c.gw}, ${opp}, ${fmt.pts(c.xp)} expected points${rankWords(c, m.pos) ? `, ${rankWords(c, m.pos)}` : ''}${c.runs.length ? `, forecasts range ${fmt.pts(lo)} to ${fmt.pts(hi)}` : ''}${c.inPlan ? '' : ', forecast only'}`;
         const bw = c.w * 0.5;
-        let g = `<g class="fc${c.inPlan ? '' : ' edge'}" data-gw="${c.gw}" data-xp="${f1(c.xp)}" data-rank="${c.rank?.rank ?? ''}" data-n="${c.rank?.n ?? ''}"><title>${esc(aria)}</title>`;
+        let g = `<g class="fc${c.inPlan ? '' : ' edge'}" data-gw="${c.gw}" data-xp="${fmt.pts(c.xp)}" data-rank="${c.rank?.rank ?? ''}" data-n="${c.rank?.n ?? ''}"><title>${esc(aria)}</title>`;
         if (c.xp != null) {
           g += R(
             c.cx - bw / 2,
@@ -1252,9 +1252,9 @@ function matchStrip(m, G, { low, peak } = scaleOf(m, G)) {
           g += L(c.cx - bw / 2 - 3, sy(r), c.cx + bw / 2 + 3, sy(r), 'var(--xp)', 0.6, 'opacity=".55" class="run"');
         // its value in the past bars' style (one for every code and value; owner, 2026-10-08), in the forecast's blue
         // (ui.js xpNum's, no chip)
-        g += xpSvg(c.cx, sy(top2) - 6, f1(c.xp));
+        g += xpSvg(c.cx, sy(top2) - 6, fmt.pts(c.xp));
         if (vs != null)
-          g += `<circle class="vs" data-xp="${f1(vs)}" cx="${(c.cx + bw / 2 + 1).toFixed(1)}" cy="${sy(vs).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.2"/>`;
+          g += `<circle class="vs" data-xp="${fmt.pts(vs)}" cx="${(c.cx + bw / 2 + 1).toFixed(1)}" cy="${sy(vs).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.2"/>`;
         b.push(`${g}</g>`, T(c.cx, yGw, c.gw));
         // a double's two opponents stacked
         const k = c.fx.length;

@@ -1616,6 +1616,13 @@ back the next card rises over it */
 .m-screen.ah .ah-tkline.ah-tkone { display: flex; align-items: center; gap: 5px; overflow: hidden; margin-right: 0; padding-right: 3px; white-space: nowrap; font-size: var(--tk3); letter-spacing: -.02em; color: var(--tk-ink); }
 .m-screen.ah .ah-tkcompare { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .m-screen.ah .ah-tkpoints { flex: none; margin-left: auto; }
+.ah-tkobjective {
+  color: var(--tk-mute);
+  font-weight: 600;
+}
+.ah-scorehelp .ah-tkobjective {
+  color: var(--muted);
+}
 .m-screen.ah .ah-scoreinfo { position: relative; flex: none; display: inline-grid; place-items: center; width: 14px; height: 14px; margin: 0; padding: 0; border: 1.25px solid currentColor; border-radius: 50%; background: #fff; color: var(--tk-ink); font: 700 11px/1 var(--f-text); }
 .m-screen.ah .ah-scoreinfo::before { content: ""; position: absolute; inset: -14px 0 -14px -29px; }
 .ah-scorehelp { padding: 0 16px 24px; color: var(--ink); }

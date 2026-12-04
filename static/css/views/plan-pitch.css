@@ -429,7 +429,18 @@ img.kit-shirt { display: block; width: 100%; height: 100%; object-fit: contain; 
 .kit-src-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .kit-src-l { font: 600 var(--t-body)/1.3 var(--f-text); color: var(--ink); }
 .kit-src .kit-src-seg { flex: 0 1 200px; min-width: 0; margin-top: 0; }
-.kit-src-note { margin: 6px 0 0; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); }
+.setting-title { display: flex; align-items: center; gap: 4px; }
+.setting-title .ah-optl { margin: 0; }
+.setting-info { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.setting-note {
+  box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+  width: max-content; max-width: min(22rem, calc(100vw - 24px)); height: fit-content; max-height: 75vh; overflow: auto;
+  padding: 10px 14px; border: 1px solid var(--hair); border-radius: var(--r-ctl); background: var(--surface);
+  color: var(--ink); box-shadow: 0 3px 14px #0002; font: 400 var(--t-body)/1.4 var(--f-text);
+}
+@supports (position-area: bottom) {
+  .setting-note { position-area: bottom span-all; justify-self: anchor-center; inset: auto; margin: 4px 0; position-try-fallbacks: flip-block; }
+}
 
 /* ------------------------------------------------------------------ FDR on the second plate (pitch.js secondPlate)
 Each opponent in a pale tint of FPL's fixture difficulty colour, 1 easy .. 5 hard (owner, 2026-10-09: "make colors

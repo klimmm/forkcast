@@ -561,6 +561,7 @@ function specRoad(ctx, I, values) {
 }
 
 export const weekOf = (P, g) => P?.weeks?.find((w) => w.gw === Number(g)) ?? null;
+export const freeTransfersLeft = (w) => (w.ft == null ? null : Math.max(0, w.ft - (squadWeek(w) ? 0 : (w.used ?? 0))));
 
 /** The squad going into GW g's moves (memory.squadInto: a free hit's squad is thrown away, team.py:161, 175). */
 export const squadBefore = (P, g) => squadInto((x) => weekOf(P, x), g, P.A, P.owned);
@@ -585,38 +586,29 @@ const placesTaken = (was, now, pos) => {
 };
 /** What the card's swap changes on the pitch, week view `w` to `after` (paintBoard): `place`, the one he stands where in the
  *  team as it is; `sold`, who a transfer sells for him, null for a player only changing places; `kind`: 'in' bought, 'up'
- *  bench to pitch, 'down' pitch to bench. → [{place, id, sold, kind}] */
-export function boardMarks(w, after, pos) {
-  const sells = new Map(
-    placesTaken([...w.xi, ...w.bench], [...after.xi, ...after.bench], pos).map(([out, id]) => [id, out]),
-  );
+ *  bench to pitch, 'down' pitch to bench. Use the offer's pairs for its transfer labels. → [{place, id, sold, kind}] */
+export function boardMarks(w, after, pos, moves = []) {
+  const before = [...w.xi, ...w.bench],
+    next = [...after.xi, ...after.bench];
+  const sells = new Map();
+  const knownSales = new Set();
+  for (const { out, in: id } of moves) {
+    if (before.includes(out) && !next.includes(out) && next.includes(id) && !before.includes(id)) {
+      sells.set(id, out);
+      knownSales.add(out);
+    }
+  }
+  for (const [out, id] of placesTaken(
+    before.filter((id) => !knownSales.has(id)),
+    next.filter((id) => !sells.has(id)),
+    pos,
+  )) {
+    sells.set(id, out);
+  }
   return [...placesTaken(w.xi, after.xi, pos), ...placesTaken(w.bench, after.bench, pos)].map(([place, id]) => {
     const sold = sells.get(id) ?? null;
     return { place, id, sold, kind: sold != null ? 'in' : w.xi.includes(id) ? 'down' : 'up' };
   });
-}
-/** The card's moves paired as the pitch draws them (boardMarks: a buy who starts over the seller who started), so its
- *  title reads as the board shows it: "Raya, Dovin → Verbruggen, Trafford" when Verbruggen takes Raya's place in goal
- *  (qa-tk105, two keepers bought, one benched; the engine pairs a position dearest-first). Words only: the moves stay
- *  as they are for every rule. Unchanged where the board pairs other players. → [{out, in}] */
-export function pairAsPlaced(w, after, pos, moves) {
-  if (!after || moves.length < 2) return moves;
-  const by = new Map(
-    boardMarks(w, after, pos)
-      .filter((m) => m.kind === 'in')
-      .map((m) => [Number(m.sold), m.id]),
-  );
-  const out = moves.map((m) => ({ ...m, in: by.get(Number(m.out)) ?? m.in }));
-  const same = (a, b) =>
-    a
-      .map((m) => Number(m.in))
-      .sort()
-      .join() ===
-    b
-      .map((m) => Number(m.in))
-      .sort()
-      .join();
-  return same(out, moves) ? out : moves;
 }
 /** {id: name} for the players week w buys, each with the player he replaces (pitch.js). A Wildcard or Free Hit week is
  *  a new squad, not swaps: each buy is just "IN" (owner, 2026-10-07). */

@@ -620,7 +620,7 @@ export function headPart(V) {
       onPlayer: (id) => ctx.openSheet('player', id, { gw: d.gw }),
     });
     fill(asksHost);
-    const past = edgeTicks({ reach: d.reach ?? d.horizon, gws: d.horizon });
+    const past = edgeTicks({ reach: d.reach ?? d.horizon, gws: d.horizon }, d.gw);
     rail.style.setProperty('--n', d.horizon.length + past.length);
     rail.style.setProperty('--i', 0);
     fill(

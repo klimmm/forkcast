@@ -1,36 +1,74 @@
 import { findTeam, teamFinderWeeks } from '../api.js';
 
 const finders = new WeakMap();
+const TRANSFER_LINK = 'fc:finder-transfer';
+
+export function takeFinderTransfer() {
+  const saved = sessionStorage.getItem(TRANSFER_LINK);
+  if (!saved) return null;
+  sessionStorage.removeItem(TRANSFER_LINK);
+  return JSON.parse(saved);
+}
 
 /**
  * @param {HTMLElement} container
- * @param {(entry: number) => void} [openTeam]
+ * @param {(entry: number, transfer?: {gw: number, source: number[], target: number[]}) => void} [openTeam]
  */
 export function mountTeamFinder(container, openTeam) {
   container.innerHTML = `
     <form data-team-finder>
       <details>
         <summary>Find a team from a screenshot</summary>
-        <label>Paste a screenshot with ⌘V or choose an image
+        <label>Drop, paste, or choose a screenshot
           <input type="file" accept="image/*">
         </label>
+        <label>Free transfers remaining <input name="remaining_ft" type="number" min="0" step="1" placeholder="Optional"></label>
         <label>Gameweek <select><option value="">Automatic</option></select></label>
         <small data-team-finder-weeks role="status"></small>
-        <label>Player names <textarea rows="7" placeholder="One player per line"></textarea></label>
+        <label>Player names <textarea rows="7" placeholder="One per line or separated by dashes"></textarea></label>
         <button type="submit">Find matches</button>
       </details>
-      <p role="status"></p>
+      <p data-team-finder-status role="status"></p>
+      <div data-team-finder-other hidden><label><input type="checkbox"> Show other candidates</label></div>
       <ol aria-label="Matching FPL entries" style="list-style: none; padding-inline-start: 0"></ol>
-    </form>`;
+    </form>
+    <dialog aria-label="Squad after transfers">
+      <h2></h2>
+      <p></p>
+      <dl></dl>
+      <form method="dialog"><button>Close preview</button></form>
+    </dialog>`;
   const form = container.querySelector('form');
   const input = container.querySelector('input');
+  const remaining = container.querySelector('input[name="remaining_ft"]');
   const week = container.querySelector('select');
   const weekStatus = container.querySelector('[data-team-finder-weeks]');
   const names = container.querySelector('textarea');
   const button = container.querySelector('button');
-  const status = container.querySelector('[role=status]');
+  const status = container.querySelector('[data-team-finder-status]');
   const results = container.querySelector('ol');
-  if (!form || !input || !week || !weekStatus || !names || !button || !status || !results) return;
+  const other = container.querySelector('[data-team-finder-other]');
+  const showOther = other?.querySelector('input');
+  const preview = container.querySelector('dialog');
+  if (
+    !form ||
+    !input ||
+    !(remaining instanceof HTMLInputElement) ||
+    !week ||
+    !weekStatus ||
+    !names ||
+    !button ||
+    !status ||
+    !results ||
+    !other ||
+    !showOther ||
+    !preview
+  )
+    return;
+
+  showOther.addEventListener('change', () => {
+    for (const row of results.querySelectorAll('li[data-other]')) row.toggleAttribute('hidden', !showOther.checked);
+  });
 
   /** @param {number[]} weeks */
   function showWeeks(weeks) {
@@ -50,20 +88,28 @@ export function mountTeamFinder(container, openTeam) {
   /** @param {File | undefined} [file] */
   async function search(file) {
     if (button.disabled) return;
+    const enteredNames = names.value;
+    const remainingFt = remaining instanceof HTMLInputElement ? remaining.valueAsNumber : Number.NaN;
     button.disabled = true;
     results.replaceChildren();
+    showOther.checked = false;
+    other.setAttribute('hidden', '');
     status.textContent = file ? 'Reading the screenshot…' : 'Searching published squads…';
     try {
       const match = await findTeam({
         ...(week.value ? { week: Number(week.value) } : {}),
-        ...(file ? { image: await encode(file) } : { names: names.value }),
+        ...(Number.isNaN(remainingFt) ? {} : { remaining_ft: remainingFt }),
+        ...(file ? { image: await encode(file) } : { names: enteredNames }),
       });
       showWeeks(match.weeks);
-      names.value = match.names.join('\n');
       const count = match.names.length;
       const matched = match.matches[0]?.matched ?? 0;
+      if (names.value === enteredNames && (file || (match.total > 0 && matched === count))) {
+        names.value = match.names.join('\n');
+      }
       const filters = form.querySelector('details');
-      if (filters && (count !== 15 || !match.total)) filters.open = true;
+      if (filters && (count !== 15 || !match.total || (matched < count && match.remaining_ft == null)))
+        filters.open = true;
       status.textContent =
         count < 8 || count > 15
           ? `Recognized ${count} players. Edit the list to include 8–15 player names and search again.`
@@ -73,11 +119,36 @@ export function mountTeamFinder(container, openTeam) {
                 : `No exact GW${match.week} match. Closest squads have ${matched} of ${count} recognized players.`) +
               (match.total > match.matches.length ? ` Showing the first ${match.matches.length}.` : '')
             : `No GW${match.week} squad contains all ${count} recognized players. Check the names and gameweek.`;
+      if (match.remaining_ft != null) {
+        status.textContent = match.total
+          ? `${match.total} ${match.total === 1 ? 'team fits' : 'teams fit'} with ${match.remaining_ft} free ${match.remaining_ft === 1 ? 'transfer' : 'transfers'} remaining. Published GW${match.week} overlap: ${matched} of ${count}.`
+          : `No affordable GW${match.week} candidates fit with ${match.remaining_ft} free ${match.remaining_ft === 1 ? 'transfer' : 'transfers'} remaining.`;
+      } else if (matched < count && match.total && count === 15) {
+        status.append(' Enter free transfers remaining to check teams with fewer matching players.');
+      }
       if (match.screenshot_week && match.screenshot_week !== match.week) {
         status.textContent = `Screenshot shows GW${match.screenshot_week}. ${status.textContent}`;
       }
+      const hasChecks = match.matches.some((row) => row.transfers);
+      if (hasChecks) {
+        const feasible = match.matches.filter(canOpenWithTransfers).length;
+        status.append(
+          ` ${feasible} of ${match.matches.length} checked can make the moves within budget and free transfers.`,
+        );
+        status.append(
+          ` GW${match.week + 1} transfer estimates use cached prices and the bank and free transfers carried forward from GW${match.week}.`,
+        );
+        other.toggleAttribute('hidden', feasible === match.matches.length);
+      } else if (count === 15 && match.total && matched < count && match.week < 38) {
+        status.append(' Transfer estimates require a complete squad with unambiguous players and available prices.');
+      }
       for (const row of match.matches) {
         const li = document.createElement('li');
+        const canPreview = canOpenWithTransfers(row);
+        if (hasChecks && !canPreview) {
+          li.dataset.other = '';
+          li.hidden = true;
+        }
         const line = document.createElement('div');
         line.style.cssText =
           'display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.25rem; font-size: 0.75rem; letter-spacing: -0.015em;';
@@ -103,8 +174,50 @@ export function mountTeamFinder(container, openTeam) {
         }
         if (row.manager) appendText(line, row.manager);
         line.append(link);
-        if (row.missing?.length) appendText(line, `− ${row.missing.join(', ')}`, 'Missing');
-        if (row.extra?.length) appendText(line, `+ ${row.extra.join(', ')}`, 'Extra');
+        const details = [
+          row.overall_rank == null ? 'Rank unavailable' : `Overall rank #${row.overall_rank.toLocaleString()}`,
+          row.bank == null ? 'ITB unavailable' : `£${row.bank.toFixed(1)}m ITB`,
+          row.ft_next == null ? 'FT unavailable' : `${row.ft_next} FT for GW${match.week + 1}`,
+        ];
+        appendText(line, details.join(' · '));
+        if (row.transfers) {
+          const { moves, bank_after: balance, extra_ft_needed: extra } = row.transfers;
+          const budget =
+            balance == null
+              ? 'affordability unavailable'
+              : balance < 0
+                ? `£${(-balance).toFixed(1)}m short`
+                : `affordable · £${balance.toFixed(1)}m left`;
+          const free =
+            extra == null ? 'FT coverage unavailable' : extra ? `${extra} beyond available FTs` : 'covered by FTs';
+          appendText(line, `${moves} ${moves === 1 ? 'move' : 'moves'} · ${budget} · ${free}`);
+          appendText(line, `Buy ${row.missing.join(', ')}`);
+          appendText(line, `Sell ${row.extra.join(', ')}`);
+          if (canPreview) {
+            const openPreview = document.createElement('button');
+            openPreview.type = 'button';
+            const source = row.transfers.source_ids;
+            if (source) {
+              openPreview.textContent = 'Open with transfers';
+              openPreview.setAttribute('aria-label', `Open ${label} with transfers`);
+              openPreview.addEventListener('click', () => {
+                const transfer = { gw: match.week + 1, source, target: match.target_squad.map((player) => player.id) };
+                if (openTeam) openTeam(row.id, transfer);
+                else {
+                  sessionStorage.setItem(TRANSFER_LINK, JSON.stringify({ entry: row.id, transfer }));
+                  location.assign('/m/');
+                }
+              });
+            } else {
+              openPreview.textContent = 'Preview transfers';
+              openPreview.addEventListener('click', () => showPreview(preview, label, match, row));
+            }
+            li.append(openPreview);
+          }
+        } else {
+          if (row.missing?.length) appendText(line, `− ${row.missing.join(', ')}`, 'Missing');
+          if (row.extra?.length) appendText(line, `+ ${row.extra.join(', ')}`, 'Extra');
+        }
         results.append(li);
       }
     } catch (error) {
@@ -123,6 +236,30 @@ export function mountTeamFinder(container, openTeam) {
   });
 }
 
+function canOpenWithTransfers({ transfers }) {
+  return transfers?.bank_after != null && transfers.bank_after >= 0 && transfers.extra_ft_needed === 0;
+}
+
+function showPreview(dialog, label, match, row) {
+  const { moves, bank_after: balance } = row.transfers;
+  dialog.querySelector('h2').textContent = `${label} · GW${match.week + 1} squad`;
+  dialog.querySelector('p').textContent =
+    `Preview after ${moves} ${moves === 1 ? 'transfer' : 'transfers'} · £${balance.toFixed(1)}m left · ${row.ft_next - moves} FT left`;
+  const squad = dialog.querySelector('dl');
+  squad.replaceChildren();
+  for (const [index, name] of ['Goalkeepers', 'Defenders', 'Midfielders', 'Forwards'].entries()) {
+    const heading = document.createElement('dt');
+    heading.textContent = name;
+    const players = document.createElement('dd');
+    players.textContent = match.target_squad
+      .filter((player) => player.position === index + 1)
+      .map((player) => (row.missing.includes(player.name) ? `${player.name} (in)` : player.name))
+      .join(', ');
+    squad.append(heading, players);
+  }
+  dialog.showModal();
+}
+
 /** @param {HTMLElement} line @param {string} text @param {string} [meaning] */
 function appendText(line, text, meaning) {
   const item = document.createElement('span');
@@ -134,13 +271,48 @@ function appendText(line, text, meaning) {
   line.append(item);
 }
 
-document.addEventListener('paste', (event) => {
-  const search = finders.get(document.querySelector('[data-team-finder]'));
-  const file = [...(event.clipboardData?.files ?? [])].find((item) => item.type.startsWith('image/'));
-  if (!file || !search) return;
+/** @param {DataTransfer | null} data */
+function screenshotFile(data) {
+  if (!data) return;
+  const file = [...data.files].find((item) => item.type.startsWith('image/'));
+  if (file) return file;
+  for (const type of ['text/uri-list', 'text/plain']) {
+    for (const line of data.getData(type).split(/\r?\n/)) {
+      const match = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/i.exec(line.trim());
+      if (!match) continue;
+      try {
+        return new File([Uint8Array.from(atob(match[2]), (char) => char.charCodeAt(0))], 'screenshot', {
+          type: match[1],
+        });
+      } catch {
+        // A malformed data URL is not a screenshot.
+      }
+    }
+  }
+}
+
+const activeSearch = () => finders.get(document.querySelector('[data-team-finder]'));
+
+/** @param {Event} event @param {DataTransfer | null} data */
+function searchScreenshot(event, data) {
+  const search = activeSearch();
+  if (!search) return;
+  const file = screenshotFile(data);
+  if (!file) return;
   event.preventDefault();
   void search(file);
+}
+
+document.addEventListener('paste', (event) => searchScreenshot(event, event.clipboardData));
+document.addEventListener('dragover', (event) => {
+  if (
+    activeSearch() &&
+    event.dataTransfer?.types.some((type) => ['Files', 'text/uri-list', 'text/plain'].includes(type))
+  ) {
+    event.preventDefault();
+  }
 });
+document.addEventListener('drop', (event) => searchScreenshot(event, event.dataTransfer));
 
 const standalone = document.querySelector('#team-finder');
 if (standalone instanceof HTMLElement) mountTeamFinder(standalone);

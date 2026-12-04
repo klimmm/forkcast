@@ -16,7 +16,7 @@ export const SORTS = [
     xp: true,
     name: (P, g) => `Predicted ${COPY.span(ownWeeks(P, g))}`,
     val: (P, r, g) => ownWeeks(P, g).reduce((t, x) => t + (P.L.xp(Number(r.id), x) ?? 0), 0),
-    num: (v) => fmt.num(v),
+    num: (v) => fmt.pts(v),
     unit: (P, g) => `xP ${COPY.span(ownWeeks(P, g))}`,
   },
   {
@@ -24,7 +24,7 @@ export const SORTS = [
     xp: true,
     name: (_P, g) => `GW${g}`,
     val: (P, r, g) => P.L.xp(Number(r.id), g) ?? 0,
-    num: (v) => fmt.num(v),
+    num: (v) => fmt.pts(v),
     unit: (_P, g) => `xP GW${g}`,
   },
   {

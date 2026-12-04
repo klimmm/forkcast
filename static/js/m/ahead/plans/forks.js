@@ -508,13 +508,15 @@ function solveWords(ctx, P, ask) {
 function forkSaid(ctx, P, ask, prep) {
   return {
     gw: ask.gw,
-    kind: ask.ahead
-      ? ({ take: 'Make the swap', root: 'After the swap' }[ask.kind] ?? 'A tap, ahead')
-      : ask.root
-        ? "The week's plan"
-        : ask.side
-          ? 'Show another'
-          : `${ask.said ?? 'A choice'}${prep ? ', ahead' : ''}`,
+    kind: ask.said
+      ? `${ask.said}${prep ? ', ahead' : ''}`
+      : ask.ahead
+        ? ({ take: 'Make the swap', root: 'After the swap' }[ask.kind] ?? 'A tap, ahead')
+        : ask.root
+          ? "The week's plan"
+          : ask.side
+            ? 'Show another'
+            : `A choice${prep ? ', ahead' : ''}`,
     what: solveWords(ctx, P, ask),
     key: ask.key,
   };

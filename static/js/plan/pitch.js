@@ -470,9 +470,9 @@ const fplBuySaid = (gw, by = null) => `not in your FPL team: the plan buys him i
 /** …one of your FPL team the plan sells and buys back this GW (tagged IN: inFor), said as his tag is drawn. */
 const buyBackSaid = (gw, by = null) => `the plan buys him back in GW${gw}${by && by !== true ? ` for ${by}` : ''}`;
 
-/** A card's points as its plate shows them: his forecast (one decimal) times the armband's `mult`, so the captain's is
+/** A card's points as its plate shows them: his forecast (two decimals) times the armband's `mult`, so the captain's is
  *  twice the figure shown for him; "—" unknown. */
-export const platePts = (xp, mult = 1) => (xp == null ? DASH : fmt.pts(Number(xp.toFixed(1)) * mult));
+export const platePts = (xp, mult = 1) => (xp == null ? DASH : fmt.pts(Number(xp.toFixed(2)) * mult));
 
 /** The second plate's content (mountPitch `second`): fixture and points, one of them, or a caller's text ({label,
  *  text(id, p)}, bar(id, p) → {tone, fill, locked} its plate a bar as FPL's pitch draws it: a locked price the lock alone)

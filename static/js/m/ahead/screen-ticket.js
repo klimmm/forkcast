@@ -1,45 +1,45 @@
 // screen.js mount: the week's ticket: one decision, one line, two buttons (owner, 2026-11-05: "either i transfer, or refuse
 // and see another suggestion"; "stop wasting space on useless crap"; design_1105f prototype/ticket.html)
 
-import { showDiagnostics } from './diagnostics.js';
-import { h, fill, fmt, icon, plural, reduceMotion, chipName, xpGain, xpNum } from '../../ui.js';
+import { chipName, fill, fmt, h, icon, plural, reduceMotion, xpGain, xpNum } from '../../ui.js';
 import { CHIPS_OFF, COPY, shownDelta } from '../calls.js';
-import { MINUS, pairAsPlaced, plan, viewOfRoadWeek, weekOf } from './core.js';
+import {
+  choosing,
+  placedAt,
+  placedDone,
+  previousChoice,
+  purchaseOffer,
+  stopChoosing,
+  suggestPurchase,
+} from './buys.js';
+import { freeTransfersLeft, MINUS, plan, viewOfRoadWeek, weekOf } from './core.js';
+import { showDiagnostics } from './diagnostics.js';
+import { cardUndo, keep, removeRule, takingBack, tickWas, veto } from './edits.js';
+import { chipGain, squadWeek } from './pieces.js';
 import { forkRead } from './plans/forks.js';
 import { planBack } from './plans/lit.js';
 import {
   addPlan,
-  requestSaleSuggestion,
   cardGain,
-  forecastGain,
-  swapForecast,
   extraWeek,
+  forecastGain,
   owedAt,
   owedRoad,
   presolveSwap,
   refusalRoads,
   removeWeek,
+  requestSaleSuggestion,
+  sameWindow,
+  showingAt,
   showSuggestion,
   showTransfer,
-  showingAt,
+  swapForecast,
   tappedSuggestion,
   tookOf,
   tookSaid,
-  sameWindow,
   windowRounds,
 } from './presolve.js';
-import {
-  choosing,
-  previousChoice,
-  purchaseOffer,
-  suggestPurchase,
-  placedAt,
-  placedDone,
-  stopChoosing,
-} from './buys.js';
-import { cardUndo, keep, removeRule, takingBack, tickWas, veto } from './edits.js';
-import { chipGain, squadWeek } from './pieces.js';
-import { MOVE_KINDS, fitNum } from './screen.js';
+import { fitNum, MOVE_KINDS } from './screen.js';
 
 /** The card's line: words at its left, `right` at its right edge (design_1109a slip). */
 const lineRow = (words, right = null, data = null) =>
@@ -49,8 +49,11 @@ const lineRow = (words, right = null, data = null) =>
     h('span.ah-tkl', null, words),
     right ? [' ', h('span.ah-tkr.m-num', null, right)] : null,
   );
+const cardGainNumber = (points, tag = 'span') => xpGain(points, tag, null, true, '', 1);
+const objectiveScore = (cmp) => (cmp?.count ? { delta: cmp.delta, preference: cmp.bookingPreference ?? 0 } : null);
+const scoreTotal = ({ delta, preference }) => delta + preference;
 /** The combined comparison line's explanation, kept in a sheet so the ticket itself remains one line. */
-function comparisonInfo(ctx, rounds, vs, points, alternatives, explanation) {
+function comparisonInfo(ctx, rounds, vs, points, alternatives, { explanation, objective }) {
   const period = rounds === 1 ? 'next week' : `next ${rounds} weeks`;
   const signed = fmt.signed(points);
   const baseline =
@@ -75,6 +78,16 @@ function comparisonInfo(ctx, rounds, vs, points, alternatives, explanation) {
             explanation ??
               `This is the difference over the ${period} between making this transfer and ${baseline}. Transfer costs are included.`,
           ),
+          objective == null
+            ? null
+            : h(
+                'p',
+                null,
+                h('strong.ah-tkobjective', null, `${fmt.signed(scoreTotal(objective))} solver score`),
+                objective.preference
+                  ? ` combines ${fmt.signed(objective.delta)} on the risk-adjusted objective with ${fmt.signed(objective.preference)} from the yellow-card rule. The rule gives the suspension-neutral pick the tolerance as a display credit when it keeps that pick over a slightly higher-scoring option.`
+                  : ' is the change in the solver’s objective over the same weeks. It includes the cost of spending transfers and the value of banking them.',
+              ),
           ...(alternatives?.() ?? []),
         ),
       ),
@@ -91,7 +104,7 @@ function moveLine(
   decision = false,
   points = null,
   alternatives = null,
-  explanation = null,
+  { explanation = null, objective = null } = {},
 ) {
   // (a loss in the muted ink, never the gain's blue: books review 2026-11-08; "−0.0" and "0.0" are no loss)
   const signed = fmt.signed(gain),
@@ -99,7 +112,15 @@ function moveLine(
   if (decision)
     return h('p.ah-tkline.ah-tkone', { dataset: { ...(forced ? { forced: '' } : {}), score: gain } }, [
       h('span.ah-tkcompare', null, `${rounds === 1 ? 'Next week' : `Next ${rounds} weeks`} vs ${vs}`),
-      points == null ? null : h('span.ah-tkpoints', null, [' · ', xpGain(points)]),
+      points == null
+        ? null
+        : h(
+            'span.ah-tkpoints',
+            null,
+            ' · ',
+            objective == null ? null : [h('span.ah-tkobjective', null, fmt.signed(scoreTotal(objective))), ' · '],
+            cardGainNumber(points),
+          ),
       points == null
         ? null
         : h(
@@ -108,12 +129,12 @@ function moveLine(
               type: 'button',
               'aria-label': 'Explain xP',
               'aria-haspopup': 'dialog',
-              onClick: () => comparisonInfo(ctx, rounds, vs, points, alternatives, explanation),
+              onClick: () => comparisonInfo(ctx, rounds, vs, points, alternatives, { explanation, objective }),
             },
             'i',
           ),
     ]);
-  return lineRow(COPY.vsNext(rounds, vs), xpGain(gain, cls), forced ? { forced: '' } : null);
+  return lineRow(COPY.vsNext(rounds, vs), cardGainNumber(gain, cls), forced ? { forced: '' } : null);
 }
 
 /** The card's body under its title: its line row and its link row (the opening card's Show suggestion, a transfer's
@@ -645,7 +666,9 @@ export function ticketPart(V) {
         const rounds = took.said.rounds ?? from.length;
         return pts == null
           ? null
-          : moveLine(ctx, pts, !!took.forced, rounds, took.said.vs, true, took.said.displayPts ?? pts);
+          : moveLine(ctx, pts, !!took.forced, rounds, took.said.vs, true, took.said.displayPts ?? pts, null, {
+              objective: objectiveScore(took.cmp),
+            });
       }
       const tabs =
         !from.some((x) => x > g && weekOf(P, x)?.moves.length) && P.bare
@@ -654,7 +677,11 @@ export function ticketPart(V) {
       if (tabs != null) return moveLine(ctx, tabs, !!took?.forced, from.length, COPY.planVs(false), true, tabs);
       const win = r?.shown != null && r.counted ? sameWindow(...r.counted, g) : 0;
       const pts = win ? r.shown : r?.pts?.delta;
-      return pts == null ? null : moveLine(ctx, pts, !!took?.forced, win || from.length, COPY.planVsRoll, true, pts);
+      return pts == null
+        ? null
+        : moveLine(ctx, pts, !!took?.forced, win || from.length, COPY.planVsRoll, true, pts, null, {
+            objective: win ? objectiveScore(r) : null,
+          });
     };
     const noTransferAnswer = () => {
       title = withMine(COPY.noTransferSuggested(yours.length));
@@ -727,11 +754,7 @@ export function ticketPart(V) {
       const moves = e.adds,
         own = pl.road?.weeks?.find((x) => Number(x.gw) === g);
       after = result.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
-      title = withMine(
-        moves.length
-          ? movesTitle(ctx, P, g, pairAsPlaced(w, after, P.L.pos, moves), !off && !inkAt(ctx, P, g))
-          : fallback,
-      );
+      title = withMine(moves.length ? movesTitle(ctx, P, g, moves, !off && !inkAt(ctx, P, g)) : fallback);
       diagnosticComparison = { gain: pts, rounds, vs };
       const alternatives =
         moves.length < 2 || (who && !sale)
@@ -757,7 +780,7 @@ export function ticketPart(V) {
                       `${movesWords(P, adds)} only`,
                     ),
                     ' ',
-                    xpGain(shownDelta(single.cmp)),
+                    cardGainNumber(shownDelta(single.cmp)),
                   ),
                 ];
               });
@@ -773,6 +796,7 @@ export function ticketPart(V) {
               !!result.decision,
               displayPts,
               alternatives,
+              { objective: objectiveScore(pl.cmp) },
             );
       line = withCompare(gain, moves.length === 1 ? moves[0] : null);
       if (notice) gain.after(h('p.ah-tkline', { role: 'status' }, h('span.ah-tkl', null, notice)));
@@ -857,18 +881,11 @@ export function ticketPart(V) {
       title = withMine(chipName(w.chip));
       line = withCompare(
         cmp
-          ? moveLine(
-              ctx,
-              cmp.delta,
-              false,
-              cmp.gws.length,
-              COPY.planVs(true),
-              true,
-              shownDelta(cmp),
-              null,
-              `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` +
+          ? moveLine(ctx, cmp.delta, false, cmp.gws.length, COPY.planVs(true), true, shownDelta(cmp), null, {
+              explanation:
+                `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` +
                 (cmp.gws.at(-1) > P.end ? ` After GW${P.end}, both plans keep their permanent squads.` : ''),
-            )
+            })
           : M?.sq
             ? plural(w.moves.length, 'change')
             : null,
@@ -983,10 +1000,10 @@ export function ticketPart(V) {
         h(
           'span.ah-tkx.m-num',
           null,
-          w.ft == null ? null : h('span.ah-tkf', null, `${w.ft}FT`),
+          w.ft == null ? null : h('span.ah-tkf', { title: 'Free transfers left' }, `${freeTransfersLeft(w)}FT`),
           w.bank == null ? null : h('span.ah-tkb', { class: { neg: w.bank < -1e-9 } }, fmt.money(w.bank)),
           was ? h('s.ah-was', { 'aria-hidden': 'true' }, was) : null,
-          xpNum(fmt.num(w.points)),
+          xpNum(fmt.pts(w.points, 1)),
         ),
       ),
       // (the names whole at full size, as many lines as they take, never cut nor smaller;
@@ -1042,7 +1059,7 @@ export function ticketPart(V) {
       bringLink || chips ? h('span.ah-tkor', null, bringLink, chips) : null,
     );
     if (held) rsBtn.focus({ preventScroll: true });
-    V.paintBoard(P, w, after);
+    V.paintBoard(P, w, after, offerState.current?.candidate.e.adds);
     playStack(g);
     // (the pitch fitted again to the card as now drawn (fitPitch: keyed by its height, nothing when it is the same): a card
     // that grew with no render after it, a wait card, ran 35 px past the screen; owner, 2026-11-11, "why not fit the screen")

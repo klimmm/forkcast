@@ -388,7 +388,8 @@ export function createSheets(app, { landed = (_address) => {} } = {}) {
   }
 
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && stack.length && stack[stack.length - 1].dismissible) dismiss(stack[stack.length - 1]);
+    const sheet = stack.at(-1);
+    if (e.key === 'Escape' && sheet?.dismissible && !sheet.el.querySelector(':popover-open')) dismiss(sheet);
   });
   addEventListener('resize', () => stack.forEach(place));
   return {

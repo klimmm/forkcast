@@ -8,6 +8,7 @@
 // rank.cheer is there.
 // Sheet contract: static/js/m/app.js (open(ctx, what) → sheet; ctx.openSheet('you'[, 'help' | 'settings'])).
 
+import { settingLabel } from '../../ui.js';
 import { COPY, HELP_OFF, horizonFeature } from '../calls.js';
 import {
   initials,
@@ -306,42 +307,19 @@ function planSettings(ctx, planSec, offs) {
     if (!P) {
       fill(
         planSec,
-        ...(reach?.length ? [h('h3', null, 'Plan'), ...weeksCtl(reach, true), ...gapCtl(), ...aheadCtl()] : []),
+        ...(reach?.length ? [h('h3', null, 'Plan'), weeksCtl(reach, true), ...gapCtl()] : []),
+        ...switches(),
       );
       return;
     }
     const { at, choices } = hitsChoices(P);
-    const i = choices.findIndex(([n]) => n === at);
     fill(
       planSec,
       h('h3', null, 'Plan'),
-      h('div.ah-optl', { id: 'y-hits-l' }, COPY.hitsHead),
-      ctx.ui.roving(
-        h(
-          'div.m-seg.y-hits',
-          { role: 'radiogroup', 'aria-labelledby': 'y-hits-l', style: { '--n': choices.length, '--i': i } },
-          h('span.m-seg-thumb'),
-          choices.map(([n, l]) =>
-            h(
-              'button',
-              {
-                type: 'button',
-                role: 'radio',
-                'aria-checked': String(n === at),
-                dataset: { hits: n },
-                disabled: !P.editable,
-                onClick: () => setHitsMaxWithUndo(ctx, n),
-              },
-              l,
-            ),
-          ),
-        ),
-        { pick: (b) => b.click() },
-      ),
-      h('p.m-foot', null, COPY.hitsNote),
-      ...weeksCtl(reach, P.editable),
+      choiceCtl('hits', COPY.hitsHead, COPY.hitsNote, at, choices, (n) => setHitsMaxWithUndo(ctx, n), !P.editable),
+      weeksCtl(reach, P.editable),
       ...gapCtl(),
-      ...aheadCtl(),
+      ...switches(),
     );
     // its taps solved ahead while it is open (presolveTaps; owner, 2026-10-26): each other Hits choice
     if (P.editable) {
@@ -360,116 +338,96 @@ function planSettings(ctx, planSec, offs) {
     const ns = reach.map((_, k) => k + 1),
       at = ctx.weeks();
     const off = (n) => n > 1 && locked.includes(horizonFeature(n));
-    return [
-      h('div.ah-optl', { id: 'y-weeks-l' }, COPY.aheadHead),
-      ctx.ui.roving(
-        h(
-          'div.m-seg.y-weeks',
-          {
-            role: 'radiogroup',
-            'aria-labelledby': 'y-weeks-l',
-            style: { '--n': ns.length, '--i': Math.max(0, ns.indexOf(at)) },
-          },
-          h('span.m-seg-thumb'),
-          ns.map((n) =>
-            h(
-              'button',
-              {
-                type: 'button',
-                role: 'radio',
-                'aria-checked': String(n === at),
-                dataset: { weeks: n },
-                disabled: !editable || off(n),
-                'aria-label': off(n) ? `${COPY.aheadSeg(n)}, locked` : null,
-                onClick: () => {
-                  if (n !== at) {
-                    ctx.setWeeks(n);
-                    paintPlan();
-                  }
-                },
-              },
-              off(n) ? ctx.ui.icon('lock', { size: 12 }) : null,
-              COPY.aheadSeg(n),
-            ),
-          ),
-        ),
-        { pick: (b) => b.click() },
-      ),
-      ns.some(off) ? h('p.m-foot.y-weeks-lock', null, COPY.aheadLocked) : null,
-      h('p.m-foot', null, COPY.aheadNote),
-    ];
+    return choiceCtl(
+      'weeks',
+      `${COPY.aheadHead} (weeks)`,
+      [COPY.aheadNote, ns.some(off) ? h('span.y-weeks-lock', null, ' ', COPY.aheadLocked) : null],
+      at,
+      ns.map((n) => [n, String(n), off(n), COPY.aheadSeg(n)]),
+      (n) => {
+        ctx.setWeeks(n);
+        paintPlan();
+      },
+      !editable,
+    );
   }
-  /** Solver gap: GW A's and the later GWs' (ctx.gap / setGap: every solve asked again under it), Exact to 1%. */
   function gapCtl() {
     const at = ctx.gap();
-    const row = (k) => {
-      const i = Math.max(0, GAPS.indexOf(at[k])),
-        id = `y-gap-${k}-l`;
-      return [
-        h('div.ah-optl', { id }, COPY.gapHead(k === 'later')),
-        ctx.ui.roving(
-          h(
-            `div.m-seg.y-gap.${k}`,
-            { role: 'radiogroup', 'aria-labelledby': id, style: { '--n': GAPS.length, '--i': i } },
-            h('span.m-seg-thumb'),
-            GAPS.map((g) =>
-              h(
-                'button',
-                {
-                  type: 'button',
-                  role: 'radio',
-                  'aria-checked': String(g === at[k]),
-                  dataset: { gap: g },
-                  onClick: () => {
-                    if (g !== at[k]) ctx.setGap({ [k]: g });
-                  },
-                },
-                COPY.gapSeg(g),
-              ),
-            ),
-          ),
-          { pick: (b) => b.click() },
-        ),
-      ];
-    };
-    return [...row('now'), ...row('later'), h('p.m-foot', null, COPY.gapNote)];
-  }
-  /** Solve ahead: Off (the default) | On (ctx.presolveOn / setPresolve): solves asked before a tap (ahead/presolve.js);
-   *  Off lets go every one asked so far (stopAhead), this sheet's own other Hits choices among them; a pick paints it
-   *  again. */
-  function aheadCtl() {
-    const at = ctx.presolveOn();
-    return [
-      h('div.ah-optl', { id: 'y-ahead-l' }, COPY.presolveHead),
-      ctx.ui.roving(
-        h(
-          'div.m-seg.y-presolve',
-          { role: 'radiogroup', 'aria-labelledby': 'y-ahead-l', style: { '--n': 2, '--i': at ? 1 : 0 } },
-          h('span.m-seg-thumb'),
-          [false, true].map((on) =>
-            h(
-              'button',
-              {
-                type: 'button',
-                role: 'radio',
-                'aria-checked': String(on === at),
-                dataset: { presolve: on ? '1' : '0' },
-                onClick: () => {
-                  if (on !== at) {
-                    ctx.setPresolve(on);
-                    if (!on) stopAhead();
-                    paintPlan();
-                  }
-                },
-              },
-              COPY.presolveSeg(on),
-            ),
-          ),
-        ),
-        { pick: (b) => b.click() },
+    return ['now', 'later'].map((k) =>
+      choiceCtl(
+        `gap-${k}`,
+        k === 'later' ? 'Later GW gap' : 'This GW gap',
+        `${COPY.gapHead(k === 'later')}. ${COPY.gapNote}`,
+        GAPS.includes(at[k]) ? at[k] : GAPS[0],
+        GAPS.map((g) => [g, COPY.gapSeg(g)]),
+        (g) => ctx.setGap({ [k]: g }),
       ),
-      h('p.m-foot', null, COPY.presolveNote),
+    );
+  }
+  function choiceCtl(key, title, note, at, choices, set, disabled = false) {
+    const id = `y-${key}-l`;
+    const control = ctx.ui.roving(
+      h(
+        `div.m-seg.y-${key}`,
+        {
+          role: 'radiogroup',
+          'aria-labelledby': id,
+          style: {
+            '--n': choices.length,
+            '--i': Math.max(
+              0,
+              choices.findIndex(([value]) => value === at),
+            ),
+          },
+        },
+        h('span.m-seg-thumb'),
+        choices.map(([value, label, locked, name]) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              role: 'radio',
+              'aria-label': name && (locked ? `${name}, locked` : name),
+              'aria-checked': String(value === at),
+              dataset: { [key.replace(/-.*/, '')]: String(Number(value)) },
+              disabled: disabled || locked,
+              onClick: () => {
+                if (value !== at) set(value);
+              },
+            },
+            locked ? ctx.ui.icon('lock', { size: 10 }) : null,
+            label,
+          ),
+        ),
+      ),
+      { pick: (button) => button.click() },
+    );
+    return settingLabel('span.ah-optl', id, title, note, control);
+  }
+  function switches() {
+    return [
+      switchCtl('presolve', COPY.presolveHead, COPY.presolveNote, ctx.presolveOn(), (on) => {
+        ctx.setPresolve(on);
+        if (!on) stopAhead();
+      }),
+      switchCtl('scaling', 'Scale predicted points', 'Uses past FPL points when on.', ctx.api.scalingOn(), (on) => {
+        if (ctx.api.setScaling(on)) location.reload();
+      }),
+      ctx.kits.kitSourceRow({ grouped: true }),
     ];
+  }
+  function switchCtl(key, title, note, at, set) {
+    return choiceCtl(
+      key,
+      title,
+      note,
+      at,
+      [false, true].map((on) => [on, COPY.presolveSeg(on)]),
+      (on) => {
+        set(on);
+        paintPlan();
+      },
+    );
   }
   return paintPlan;
 }
@@ -495,8 +453,6 @@ function settingsSheet(ctx) {
       body.append(planSec);
       const paintPlan = planSettings(ctx, planSec, offs);
       paintPlan();
-      // (Shirts: Drawn | Official: the Player data sheet's, gone from the screen with Points + opp)
-      body.append(ctx.kits.kitSourceRow());
       offs.push(ctx.store.on('data', paintPlan), ctx.store.on('memory', paintPlan));
     },
   });

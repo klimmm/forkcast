@@ -1,8 +1,8 @@
 // calls.js: the one measure, the planner's count, the armband and your plan as you play it
 
 import * as E from '../../plan/engine.js';
-import { EPS, hitsWords, ids, lookupOf, num, weekAt } from './helpers.js';
 import { COPY, sentence } from './copy.js';
+import { EPS, hitsWords, ids, lookupOf, num, weekAt } from './helpers.js';
 import { shownPlayers } from './prices.js';
 
 // ---------------------------------------------------------------- inputs
@@ -95,12 +95,14 @@ export function plannerOf(a, b) {
   if (!oa || !ob) return null;
   const terms = {};
   for (const k of new Set([...Object.keys(oa.terms), ...Object.keys(ob.terms)]))
-    if (!SLACK.includes(k)) terms[k] = (oa.terms[k] ?? 0) - (ob.terms[k] ?? 0);
+    if (k !== BOOKING_PREFERENCE && !SLACK.includes(k)) terms[k] = (oa.terms[k] ?? 0) - (ob.terms[k] ?? 0);
   // two roads of the same data are on one scale: a plan stored before plan memory kept its k_h reads its partner's
   const onScale = (r, o) => (r && !Array.isArray(r.k_h) && Array.isArray(o?.k_h) ? { ...r, k_h: o.k_h } : r);
   const ra = E.objectiveOf(onScale(a, b), { atAnchor: true }).terms,
     rb = E.objectiveOf(onScale(b, a), { atAnchor: true }).terms;
+  const preference = (ra[BOOKING_PREFERENCE] ?? 0) - (rb[BOOKING_PREFERENCE] ?? 0);
   return {
+    ...(preference ? { bookingPreference: preference } : {}),
     delta: Object.values(terms).reduce((s, x) => s + x, 0),
     terms,
     ref: Object.keys(terms).reduce((s, k) => s + (ra[k] ?? 0) - (rb[k] ?? 0), 0),
@@ -144,6 +146,7 @@ export function counted(ctx, cmp, a, b, g) {
     delta: w.ref,
     ref: w.ref,
     shown: w.pts,
+    ...(w.bookingPreference ? { bookingPreference: w.bookingPreference } : {}),
     label: E.verdictLabel(w.ref, ctx.noise),
     winner: w.ref > EPS ? 'a' : w.ref < -EPS ? 'b' : null,
     votes: null,
@@ -212,6 +215,7 @@ const unpricedHits = (road) =>
  *  (−10000 a unit) in the round after a Free Hit; solve.py add_ft rolls free transfers on since, so a road stored
  *  before keeps it out. */
 const SLACK = ['ft_short'];
+const BOOKING_PREFERENCE = 'booking_preference';
 /** The count's points (solve.py's own tags): the XI's, the bench's, the armbands', the doubt rule's subs and the hits'
  *  −4s, on the anchor's scale; never what it charges or credits a free transfer (ft_cost, ft_value) nor its shaping
  *  terms (owner, 2026-11-02, "why the move only +0.1 xp": Murillo → Hill +2.0 points, −2.1 for the transfer it spends). */

@@ -445,8 +445,8 @@ export const weekChanged = (w, b) =>
  *  P.bare, bareRef) where they differ from `w`'s, else null. The week's own forecast, no sign: not a choice's number
  *  (DECISION.md). → string | null */
 export const tickWas = (w, was) => {
-  const then = was ? fmt.num(was.points) : null;
-  return then != null && then !== fmt.num(w.points) ? then : null;
+  const then = was ? fmt.pts(was.points, 1) : null;
+  return then != null && then !== fmt.pts(w.points, 1) ? then : null;
 };
 /** The window's total as a draw shows it (renderTotal): `tot` the last drawn ({v, before: totals of earlier changes})
  *  or null, `v` this draw's, `undo` an Undo brought it. shift: null, 'back' (an Undo to the total before the change it

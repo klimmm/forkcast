@@ -324,7 +324,18 @@ function askOf(ctx, P, t, src) {
         );
       ref = { key: valuesKey(P, v), values: v };
     } catch {}
-  return { key: valuesKey(P, values), values, gw: t.gw ?? P.A, kind: t.kind, src, prep: true, ahead: true, root, ref };
+  return {
+    key: valuesKey(P, values),
+    values,
+    gw: t.gw ?? P.A,
+    kind: t.kind,
+    src,
+    prep: true,
+    ahead: true,
+    root,
+    ref,
+    ...(src === 'next' && t.kind === 'take' ? { said: 'Transfer preview' } : {}),
+  };
 }
 
 /** Keep the weeks before the offer as the standard week suggestion does. */
@@ -477,7 +488,7 @@ export function presolveSwap(ctx, P, g, pl) {
     ctx.store.get('conn')?.state !== 'offline'
   ) {
     // A restored suggestion may have no bundled swap. Its displayed forecast is an on-screen request.
-    forkPump(ctx, P, { key: a.key, values: a.values, gw: g, card: true, side: true, said: 'Transfer forecast' });
+    forkPump(ctx, P, { key: a.key, values: a.values, gw: g, card: true, side: true, said: 'Transfer preview' });
     return;
   }
   presolve(ctx, P, 'week', [take], { gw: g, sig: take.id, owner: take.id });

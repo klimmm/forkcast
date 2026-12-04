@@ -234,7 +234,7 @@ export function open(ctx, rawOut, rawGw) {
                     null,
                     o.blocked && o.code !== 'budget'
                       ? h('small', null, o.blocked)
-                      : xpNum(fmt.num(xpOf.val(P, o.row, st.g))),
+                      : xpNum(fmt.pts(xpOf.val(P, o.row, st.g))),
                   ),
                 );
                 return rowEl;

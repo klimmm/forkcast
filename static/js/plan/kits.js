@@ -5,7 +5,7 @@
 // Keyed by /api/players `teams` short codes; unknown → grey. Official images load from FPL in the viewer's browser only
 // while chosen, never copied or stored (Premier League terms: private use only).
 
-import { h, svg, uid, roving } from '../ui.js';
+import { h, svg, uid, roving, settingLabel } from '../ui.js';
 
 // A kit spec: a club's outfield shirt; `g` its goalkeeper's (a spec or a body colour).
 // b body · gr lower colour (fades in below the chest) · s sleeves · kt trim above the cuff · rg raglan sleeve colour
@@ -842,11 +842,11 @@ export function setKitSource(s) {
  * The "Shirts: Drawn | Official" row (Player data's sheet): segmented radios (ui.roving), applied at once
  * (setKitSource); its note says where official shirts come from.
  */
-export function kitSourceRow() {
+export function kitSourceRow({ grouped = false } = {}) {
   const id = uid('kitsrc');
   const at = () => SOURCES.findIndex(([k]) => k === source);
   const seg = h(
-    'div.m-seg.small.kit-src-seg',
+    grouped ? 'div.m-seg.kit-src-seg' : 'div.m-seg.small.kit-src-seg',
     { role: 'radiogroup', 'aria-labelledby': id, style: { '--n': SOURCES.length, '--i': at() } },
     h('span.m-seg-thumb'),
     SOURCES.map(([k, label]) =>
@@ -870,10 +870,7 @@ export function kitSourceRow() {
     ),
   );
   roving(seg, { pick: (b) => b.click() });
-  return h(
-    'div.kit-src',
-    null,
-    h('div.kit-src-row', null, h('span.kit-src-l', { id }, 'Shirts'), seg),
-    h('p.kit-src-note', null, "Official shirts are loaded by your browser from FPL's site."),
-  );
+  const note = "Official shirts are loaded by your browser from FPL's site.";
+  if (grouped) return settingLabel('span.ah-optl', id, 'Shirts', note, seg);
+  return h('div.kit-src', null, h('div.kit-src-row', null, settingLabel('span.kit-src-l', id, 'Shirts', note), seg));
 }

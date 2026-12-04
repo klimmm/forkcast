@@ -14,7 +14,7 @@ import {
   planHasYours,
   replaceWith,
 } from './buys.js';
-import { boardMarks, boughtIn, FLASH, inFor, MINUS, plan, span } from './core.js';
+import { boardMarks, boughtIn, FLASH, freeTransfersLeft, inFor, MINUS, plan, span } from './core.js';
 import { pinOf, tickWas, totalShift } from './edits.js';
 import { chipsAvail, squadWeek } from './pieces.js';
 import { showingAt, tappedSuggestion } from './presolve.js';
@@ -45,11 +45,11 @@ export function pitchPart(V) {
    *  it would (owner, 2026-11-06, "transfer model will make and that it consider small look just same"; 2026-11-08, "why van
    *  heck not highlighted"). Each card keeps the id of the
    *  place it stands for, the team as it is, for the card's tokens (renderDecks). */
-  function paintBoard(P, w, after) {
+  function paintBoard(P, w, after, moves = []) {
     const { S, pitchHost } = V;
     // (never under an open place: a pitch drawn anew shuts it; drawn once it is shut)
     if (S.place) return;
-    const key = after ? JSON.stringify([w.gw, after.xi, after.bench, after.captain, after.vice]) : null;
+    const key = after ? JSON.stringify([w.gw, after.xi, after.bench, after.captain, after.vice, moves]) : null;
     if (key === (S.board?.key ?? null) && (!key || S.board.pitch === S.pitch)) return;
     if (S.board?.key) {
       S.pitch = null;
@@ -59,7 +59,7 @@ export function pitchPart(V) {
     S.board = { key, pitch: S.pitch };
     if (!after) return;
     const nm = P.L.name,
-      marks = boardMarks(w, after, P.L.pos);
+      marks = boardMarks(w, after, P.L.pos, moves);
     // (its bench labels no buttons: a sub list is the plan's week, not the one drawn)
     mountHere({
       ...pitchProps(P, w),
@@ -286,7 +286,7 @@ export function pitchPart(V) {
   const tabAt = (x, g) => ({ style: { order: -x, '--d': Math.abs(x - g) }, down: x < g, sel: x === g });
   function renderRail(P, g) {
     const { rail, setGw, ticks, totalEl } = V;
-    const past = edgeTicks(P);
+    const past = edgeTicks(P, g);
     rail.style.setProperty('--n', P.weeks.length + past.length);
     rail.style.setProperty(
       '--i',
@@ -306,7 +306,7 @@ export function pitchPart(V) {
         // the tile says what the week does (the buy's name, "2 in", a Wildcard or Free Hit week's chip token alone) and
         // its points; the incoming name only when the week has a transfer (no "Roll" on every tile)
         const change = sq || !n ? '' : n === 1 ? P.L.name(w.moves[0].in) : `${n} in`;
-        const shown = fmt.num(w.points);
+        const shown = fmt.pts(w.points, 1);
         const flags = gwFlags(win, w.gw);
         // GW A short at FPL's prices shows in coral in place of its change (FPL can't make the moves as they are); a
         // later week's is price drift (the solver keeps it in budget at its prices), and never a ≈ week's (the estimate
@@ -331,7 +331,7 @@ export function pitchPart(V) {
             class: { ...at, heal: (P.mark ?? P.approx).has(w.gw), lu: !!w.lineup, pencil: w.gw > P.A, chg },
             // VoiceOver and Switch Control activate with a click and no pointer (detail 0); a touch is the bar's own
             onClick: () => setGw(w.gw),
-            'aria-label': `Gameweek ${w.gw}, ${fmt.num(w.points)} points, ${w.gw > P.A ? 'provisional, ' : ''}${sq ? plural(n, 'change') : !n ? 'roll' : `${w.moves.map((m) => P.L.name(m.in)).join(', ')} in`}${w.hits ? `, ${MINUS}${E.HIT_COST * w.hits}` : ''}${w.chip ? `, ${chipName(w.chip)}` : ''}${flags.length ? `, ${flags.map((f) => (f === 'DGW' ? 'a double gameweek' : 'a blank gameweek')).join(' and ')}` : ''}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ''}${w.lineup ? ', your lineup' : ''}${was ? `, ${COPY.tileWas(was)}` : ''}`,
+            'aria-label': `Gameweek ${w.gw}, ${shown} points, ${w.gw > P.A ? 'provisional, ' : ''}${sq ? plural(n, 'change') : !n ? 'roll' : `${w.moves.map((m) => P.L.name(m.in)).join(', ')} in`}${w.hits ? `, ${MINUS}${E.HIT_COST * w.hits}` : ''}${w.chip ? `, ${chipName(w.chip)}` : ''}${flags.length ? `, ${flags.map((f) => (f === 'DGW' ? 'a double gameweek' : 'a blank gameweek')).join(' and ')}` : ''}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ''}${w.lineup ? ', your lineup' : ''}${was ? `, ${COPY.tileWas(was)}` : ''}`,
           },
           // two lines, every week the same height: "GW6" with its marks and what the week does (the buy's name, "2 in";
           // it ellipsises first, GW6 never), then the points
@@ -354,11 +354,11 @@ export function pitchPart(V) {
           // (the week's bank after its transfers, before its points; owner, 2026-11-11, "add to the headers what the bank is in
           // each week"; short, its minus in coral, "why missing / zero though minus"; GW A short at FPL's prices shows it in
           // coral in the points' place, so none here)
-          // (its free transfers before it, as on its card; owner, 2026-11-11, "add 1FT-5FT left of the money in the week's header")
+          // Show the free transfers remaining after the week's moves, as on its card.
           h(
             'span.b.m-num',
             { class: { neg: w.bank != null && w.bank < -1e-9 } },
-            w.ft == null ? null : h('span.f', null, `${w.ft}FT`),
+            w.ft == null ? null : h('span.f', { title: 'Free transfers left' }, `${freeTransfersLeft(w)}FT`),
             w.bank == null || over ? null : fmt.money(w.bank),
           ),
           // the points never recoloured for the window's lowest week (GW A short at FPL's prices stays coral: a fact);
@@ -400,7 +400,7 @@ export function pitchPart(V) {
    *  (Settings → Plan ahead), each a tile with a lock and no points (.edge); a tap, a scrub's end or a key says how to
    *  plan it, or that it is locked (setGw). I: info(ctx), a plan view, or {reach, gws} while the first week is planned
    *  (renderBaking). */
-  const edgeTicks = (I) => {
+  const edgeTicks = (I, g) => {
     const { setGw } = V;
     return I.reach
       .filter((x) => !I.gws.includes(x))
@@ -412,6 +412,7 @@ export function pitchPart(V) {
             role: 'radio',
             'aria-checked': 'false',
             'aria-disabled': 'true',
+            style: tabAt(x, g).style,
             dataset: { gw: x },
             onClick: (e) => {
               if (e.detail === 0) setGw(x);
@@ -439,7 +440,7 @@ export function pitchPart(V) {
         fill(totSaid);
       } else if (t.shift != null) {
         S.totDelta = { from: was.v, to: P.total, at: Date.now(), undo };
-        fill(totSaid, `${span(P.gws)} total ${fmt.num(P.total)}, ${fmt.signed(t.shift)} points`);
+        fill(totSaid, `${span(P.gws)} total ${fmt.pts(P.total)}, ${fmt.signed(t.shift)} points`);
       }
       S.tot = { key, v: P.total, flash: FLASH?.at, before: t.before };
     }
@@ -481,7 +482,7 @@ export function pitchPart(V) {
     return h(
       'span.v.m-num',
       { class: { 'm-pending': P.healing || replanning() } },
-      xpNum(fmt.num(P.total), 'span.ah-tnum'),
+      xpNum(fmt.pts(P.total), 'span.ah-tnum'),
     );
   };
   /** The GW line on one line under the team's name (the header is sized for it: fitHead; owner, 2026-10-22: never cut

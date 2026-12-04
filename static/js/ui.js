@@ -78,6 +78,27 @@ export function h(tag, attrs, ...children) {
   return append(el, children);
 }
 
+/** A setting label with a keyboard-accessible disclosure for its explanation. */
+export function settingLabel(tag, id, title, note, control = null) {
+  const noteId = uid('setting-note');
+  const description = h('p.setting-note', { id: noteId, popover: 'auto' }, note);
+  const button = h(
+    'button.setting-info',
+    {
+      type: 'button',
+      'aria-label': `About ${title}`,
+      popovertarget: noteId,
+    },
+    icon('info'),
+  );
+  return h(
+    'div.setting-label',
+    null,
+    h('div.setting-title', null, h(tag, { id }, title), button, control),
+    description,
+  );
+}
+
 /** SVG element; attributes are always set as attributes. */
 export function svg(tag, attrs, ...children) {
   const { name, cls, id } = parseTag(tag);
@@ -112,8 +133,8 @@ export const xpNum = (text, tag = 'span', attrs = null, mark = true) => [
 ];
 /** Signed forecast difference as xpNum draws it, "+2.3 xP": blue, never green or red (owner, 2026-10-22); `pre`
  *  precedes the sign ("≈" while it checks). One class everywhere, .xp-g (owner, 2026-10-28). */
-export const xpGain = (d, tag = 'span', attrs = null, mark = true, pre = '') =>
-  xpNum(`${pre}${fmt.signed(d)}`, `${tag}.xp-g`, attrs, mark);
+export const xpGain = (d, tag = 'span', attrs = null, mark = true, pre = '', digits = 2) =>
+  xpNum(`${pre}${fmt.signed(d, digits)}`, `${tag}.xp-g`, attrs, mark);
 /** Whether `d` reads as a gain as shown: "+0.1" (a 0.05) does, "0.0" and "−0.1" don't (ahead.js swapPlate .loss; owner,
  *  2026-10-26). */
 export const shownGain = (d) => fmt.signed(d).startsWith('+');
@@ -246,7 +267,7 @@ export const fmt = {
     const v = toNum(m);
     return `${v < 0 ? MINUS : ''}£${Math.abs(v).toFixed(d)}m`;
   },
-  pts(x, d = 1) {
+  pts(x, d = 2) {
     return fmt.num(x, d);
   },
   /** percent units in (13.7 → "13.7%") */

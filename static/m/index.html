@@ -1259,7 +1259,18 @@ img.kit-shirt { display: block; width: 100%; height: 100%; object-fit: contain; 
 .kit-src-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .kit-src-l { font: 600 var(--t-body)/1.3 var(--f-text); color: var(--ink); }
 .kit-src .kit-src-seg { flex: 0 1 200px; min-width: 0; margin-top: 0; }
-.kit-src-note { margin: 6px 0 0; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); }
+.setting-title { display: flex; align-items: center; gap: 4px; }
+.setting-title .ah-optl { margin: 0; }
+.setting-info { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.setting-note {
+  box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+  width: max-content; max-width: min(22rem, calc(100vw - 24px)); height: fit-content; max-height: 75vh; overflow: auto;
+  padding: 10px 14px; border: 1px solid var(--hair); border-radius: var(--r-ctl); background: var(--surface);
+  color: var(--ink); box-shadow: 0 3px 14px #0002; font: 400 var(--t-body)/1.4 var(--f-text);
+}
+@supports (position-area: bottom) {
+  .setting-note { position-area: bottom span-all; justify-self: anchor-center; inset: auto; margin: 4px 0; position-try-fallbacks: flip-block; }
+}
 
 /* ------------------------------------------------------------------ FDR on the second plate (pitch.js secondPlate)
 Each opponent in a pale tint of FPL's fixture difficulty colour, 1 easy .. 5 hard (owner, 2026-10-09: "make colors
@@ -2071,9 +2082,13 @@ stays (m-tint fades a see-through background: on a plate the turf showed through
 /* ------------------------------------------------------------------ settings, Dev mode */
 
 /* Plan ahead (sheets/you.js weeksCtl): under the hits' line, a locked length's lock before its words */
-.y-hits ~ .m-foot + .ah-optl { margin-top: 16px; }
-.y-weeks > button svg { display: inline-block; margin-right: 3px; vertical-align: -1px; }
-.y-weeks-lock { margin-bottom: 0; }
+.m-seg + .setting-label, .setting-label + .setting-label { margin-top: 12px; }
+.setting-title:has(> .m-seg) > :is(.ah-optl, .setting-info) { flex: none; }
+.setting-title > .m-seg { flex: 0 1 112px; min-width: 64px; margin: 0 0 0 auto; }
+.setting-title > .kit-src-seg { flex-basis: 8.5rem; }
+.setting-title > :is(.y-hits, .y-weeks, .y-gap-now, .y-gap-later) { flex: 1 1 auto; max-width: 22rem; }
+.setting-title > :is(.y-hits, .y-weeks, .y-gap-now, .y-gap-later) > button { padding-inline: 1px; font-size: var(--t-cap); }
+
 .y-center { text-align: center; margin-top: 8px; }
 
 /* ------------------------------------------------------------------ Open on iPhone */
@@ -3791,6 +3806,13 @@ back the next card rises over it */
 .m-screen.ah .ah-tkline.ah-tkone { display: flex; align-items: center; gap: 5px; overflow: hidden; margin-right: 0; padding-right: 3px; white-space: nowrap; font-size: var(--tk3); letter-spacing: -.02em; color: var(--tk-ink); }
 .m-screen.ah .ah-tkcompare { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .m-screen.ah .ah-tkpoints { flex: none; margin-left: auto; }
+.ah-tkobjective {
+  color: var(--tk-mute);
+  font-weight: 600;
+}
+.ah-scorehelp .ah-tkobjective {
+  color: var(--muted);
+}
 .m-screen.ah .ah-scoreinfo { position: relative; flex: none; display: inline-grid; place-items: center; width: 14px; height: 14px; margin: 0; padding: 0; border: 1.25px solid currentColor; border-radius: 50%; background: #fff; color: var(--tk-ink); font: 700 11px/1 var(--f-text); }
 .m-screen.ah .ah-scoreinfo::before { content: ""; position: absolute; inset: -14px 0 -14px -29px; }
 .ah-scorehelp { padding: 0 16px 24px; color: var(--ink); }
@@ -4017,8 +4039,8 @@ one in the selected look's tint and green ring, 600, with its arrow (a second ta
 .m-banner.offline .m-banner-ic { opacity: .6; }
 
 </style>
-<meta name="forkcast-release" content="v1.3.286">
-<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=705fbe74ed","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=51b12e2437","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=d6fbf7e75b","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=652f0ae23b","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=c389bccaa4","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=0a8a860577","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=7b4b86f388","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=7f000b9abc","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=e3dbeb7e17","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=51eaddc6ee","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=b014e6d8a9","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=c0afc72626","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=0942bd4682","/js/m/app.js":"/js/m/app.js?v=92afc1f46e","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=faf1f568f6","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=a14a651ba4","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=52ed052dc7","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=9e4e27db95","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=3db9c7cc51","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=280683b86e","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=b1857741a3","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=7d599c8e37","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=6bcf2f22f1","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=31fda039d7","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=02796e4cbd","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=9a4265e602","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=f796e99698","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=9d5a15cee2","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=2895eadc48","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=41064a84fc","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/m/team-finder.js":"/js/m/team-finder.js?v=21f6549957","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=2bbbf536aa","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=82fe001fd8","/js/plan/kits.js":"/js/plan/kits.js?v=cfe152fcd8","/js/plan/pitch.js":"/js/plan/pitch.js?v=13c79d9a75","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=ce8c1e3f7e","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
+<meta name="forkcast-release" content="v1.3.288">
+<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=705fbe74ed","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=7ab3ea80f8","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=d6fbf7e75b","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=c389bccaa4","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=4ecc322cf6","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=6417a3a2e9","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=a4f488c307","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=4a2e328cac","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=23c131f033","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=b014e6d8a9","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=c0afc72626","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=35b54cad12","/js/m/app.js":"/js/m/app.js?v=2c2943a4af","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=faf1f568f6","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=0ef63ad467","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=52ed052dc7","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=9e4e27db95","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=3db9c7cc51","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=280683b86e","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=b1857741a3","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=7d599c8e37","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=6bcf2f22f1","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=443eb90152","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=02796e4cbd","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=6692ffc76c","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=4b1ff37349","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=9d5a15cee2","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=e57840e4fe","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/m/team-finder.js":"/js/m/team-finder.js?v=9bd73016c5","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=2bbbf536aa","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=82fe001fd8","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=0564555119","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
 </head>
 <body>
 <div class="m-app" id="app">
@@ -4167,6 +4189,7 @@ __export(ui_exports, {
   rowKey: () => rowKey,
   setToastPlace: () => setToastPlace,
   setToastsOff: () => setToastsOff,
+  settingLabel: () => settingLabel,
   shownGain: () => shownGain,
   statusDot: () => statusDot,
   statusInfo: () => statusInfo,
@@ -4235,6 +4258,25 @@ function h(tag, attrs, ...children) {
   if (id) el.id = id;
   applyAttrs(el, attrs);
   return append(el, children);
+}
+function settingLabel(tag, id, title, note, control = null) {
+  const noteId = uid("setting-note");
+  const description = h("p.setting-note", { id: noteId, popover: "auto" }, note);
+  const button = h(
+    "button.setting-info",
+    {
+      type: "button",
+      "aria-label": `About ${title}`,
+      popovertarget: noteId
+    },
+    icon("info")
+  );
+  return h(
+    "div.setting-label",
+    null,
+    h("div.setting-title", null, h(tag, { id }, title), button, control),
+    description
+  );
 }
 function svg(tag, attrs, ...children) {
   const { name, cls, id } = parseTag(tag);
@@ -4618,7 +4660,7 @@ var init_ui = __esm({
       h(`${tag}.xp`, attrs, text),
       mark ? xpMark() : null
     ];
-    xpGain = (d, tag = "span", attrs = null, mark = true, pre = "") => xpNum(`${pre}${fmt.signed(d)}`, `${tag}.xp-g`, attrs, mark);
+    xpGain = (d, tag = "span", attrs = null, mark = true, pre = "", digits = 2) => xpNum(`${pre}${fmt.signed(d, digits)}`, `${tag}.xp-g`, attrs, mark);
     shownGain = (d) => fmt.signed(d).startsWith("+");
     xpMark = () => h("span.xp-u", { "aria-hidden": "true" }, "xP");
     ICONS = {
@@ -4680,7 +4722,7 @@ var init_ui = __esm({
         const v = toNum(m);
         return `${v < 0 ? MINUS : ""}\xA3${Math.abs(v).toFixed(d)}m`;
       },
-      pts(x, d = 1) {
+      pts(x, d = 2) {
         return fmt.num(x, d);
       },
       /** percent units in (13.7 → "13.7%") */
@@ -6341,11 +6383,11 @@ function setKitSource(s) {
   }
   redrawShirts();
 }
-function kitSourceRow() {
+function kitSourceRow({ grouped = false } = {}) {
   const id = uid("kitsrc");
   const at2 = () => SOURCES.findIndex(([k]) => k === source);
   const seg = h(
-    "div.m-seg.small.kit-src-seg",
+    grouped ? "div.m-seg.kit-src-seg" : "div.m-seg.small.kit-src-seg",
     { role: "radiogroup", "aria-labelledby": id, style: { "--n": SOURCES.length, "--i": at2() } },
     h("span.m-seg-thumb"),
     SOURCES.map(
@@ -6369,12 +6411,9 @@ function kitSourceRow() {
     )
   );
   roving(seg, { pick: (b) => b.click() });
-  return h(
-    "div.kit-src",
-    null,
-    h("div.kit-src-row", null, h("span.kit-src-l", { id }, "Shirts"), seg),
-    h("p.kit-src-note", null, "Official shirts are loaded by your browser from FPL's site.")
-  );
+  const note = "Official shirts are loaded by your browser from FPL's site.";
+  if (grouped) return settingLabel("span.ah-optl", id, "Shirts", note, seg);
+  return h("div.kit-src", null, h("div.kit-src-row", null, settingLabel("span.kit-src-l", id, "Shirts", note), seg));
 }
 var WHITE, BLACK, stripes, two, arsenal, KITS, NEUTRAL, TURF_GK, rgb, hex, shade, luma, clubKey, kitOf, TORSO, SLEEVE, NECK_BACK, CUFF, SLEEVE_AXIS, SEAM, SEAM_IN, RAGLAN, ARMHOLE, SIDE_LINE, CUFF_TRIM, ARMS, POLO, COLLARS, MIRROR, sides, pair, clipPair, at, FPL_FRAME, DRAWN, TALL_VIEWBOX, boxHeight, SOURCE_KEY, SOURCES, FPL_SHIRTS, WIDTHS, failed, storage, source, officialCode;
 var init_kits = __esm({
@@ -7592,7 +7631,7 @@ var init_pitch = __esm({
     FPL_ARM_SAID = { c: "your FPL captain" };
     fplBuySaid = (gw, by = null) => `not in your FPL team: the plan buys him in GW${gw}${by ? ` for ${by}` : ""}`;
     buyBackSaid = (gw, by = null) => `the plan buys him back in GW${gw}${by && by !== true ? ` for ${by}` : ""}`;
-    platePts = (xp, mult = 1) => xp == null ? DASH2 : fmt.pts(Number(xp.toFixed(1)) * mult);
+    platePts = (xp, mult = 1) => xp == null ? DASH2 : fmt.pts(Number(xp.toFixed(2)) * mult);
     benchLabel = (chipKey) => chipKey === "bb" ? "Bench, in order (Bench Boost: it counts)" : "Bench, in order";
     benchTag = (pos, n) => n == null ? posCode(pos) ?? "GKP" : `${n} \xB7 ${posCode(pos) ?? ""}`;
     benchNth = (n) => n == null ? "" : fmt.ordinal(n);
@@ -7638,7 +7677,9 @@ __export(api_exports, {
   recent: () => recent,
   request: () => request2,
   saveSnapshot: () => saveSnapshot,
+  scalingOn: () => scalingOn,
   servedRelease: () => servedRelease,
+  setScaling: () => setScaling,
   slotBusy: () => slotBusy,
   slotHolder: () => slotHolder,
   solve: () => solve,
@@ -7728,7 +7769,8 @@ async function request2(method, path, {
   init.signal = ctrl.signal;
   let res, text;
   try {
-    res = await fetch(path + qs(query), init);
+    const pointsRequest = /^\/api\/m\/(bundle|seeds|solve)(?:\/|$)/.test(path);
+    res = await fetch(path + qs(pointsRequest && !scalingOn() ? { ...query, raw: 1 } : query), init);
     text = await res.text();
   } catch (e) {
     if (signal?.aborted) throw fail("aborted", "Cancelled", { path });
@@ -8002,11 +8044,14 @@ function solve({ entry, purpose, values: asked, lane = 0, said = null, swap = fa
 }
 function saveSnapshot(entry, bundle) {
   const kept = bundle?.cards_all ? { ...bundle, cards: null, cards_v: null } : bundle;
-  return local.set(KEYS.snapshot, JSON.stringify({ entry: String(entry), at: Date.now(), bundle: kept }));
+  return local.set(
+    KEYS.snapshot,
+    JSON.stringify({ entry: String(entry), at: Date.now(), scaled: scalingOn(), bundle: kept })
+  );
 }
 function loadSnapshot(entry) {
   const s = local.json(KEYS.snapshot);
-  return s?.bundle && String(s.entry) === String(entry) ? s : null;
+  return s?.bundle && String(s.entry) === String(entry) && (s.scaled ?? !!s.bundle.meta?.scale) === scalingOn() ? s : null;
 }
 function mirrorMemory(doc) {
   const s = loadSnapshot(doc?.entry);
@@ -8027,7 +8072,7 @@ function plain(err, { entry } = (
   console.warn("Forkcast:", err.message || String(err), err.detail || "");
   return SERVER_ERROR;
 }
-var KEYS, local, CLIENT_ID, clientMemo, LOOPBACK, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, RECENT_MAX, isEntry, recent, TIMEOUT_MS, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, get2, post2, getMeta2, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getPlayer, getScouts, getSolves, clearSolves, SOLVE_POLL_MS, CARD_POLL_MS, FINAL, SOLVE_CLASS, inflight, slotBusy, slotHolder, freed, cancelSolve, urgentSolve, BARE, BARE_WAIT, settleBare, holdBare, waitBare, endBareWait, BARE_KEYS, isBare, bareFor, bareDone, FULL_WAIT_S, FULL_ASKS, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
+var KEYS, local, SCALE_KEY, scalingOn, setScaling, CLIENT_ID, clientMemo, LOOPBACK, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, RECENT_MAX, isEntry, recent, TIMEOUT_MS, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, get2, post2, getMeta2, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getPlayer, getScouts, getSolves, clearSolves, SOLVE_POLL_MS, CARD_POLL_MS, FINAL, SOLVE_CLASS, inflight, slotBusy, slotHolder, freed, cancelSolve, urgentSolve, BARE, BARE_WAIT, settleBare, holdBare, waitBare, endBareWait, BARE_KEYS, isBare, bareFor, bareDone, FULL_WAIT_S, FULL_ASKS, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
 var init_api2 = __esm({
   "js/m/api.js"() {
     init_api();
@@ -8067,6 +8112,9 @@ var init_api2 = __esm({
         }
       }
     };
+    SCALE_KEY = "fc:forecast-scaling";
+    scalingOn = () => local.get(SCALE_KEY) === "1";
+    setScaling = (on) => local.set(SCALE_KEY, on ? "1" : "0");
     CLIENT_ID = /^[0-9a-f]{32}$/;
     clientMemo = null;
     LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
@@ -8332,10 +8380,12 @@ function plannerOf(a, b) {
   if (!oa || !ob) return null;
   const terms = {};
   for (const k of /* @__PURE__ */ new Set([...Object.keys(oa.terms), ...Object.keys(ob.terms)]))
-    if (!SLACK.includes(k)) terms[k] = (oa.terms[k] ?? 0) - (ob.terms[k] ?? 0);
+    if (k !== BOOKING_PREFERENCE && !SLACK.includes(k)) terms[k] = (oa.terms[k] ?? 0) - (ob.terms[k] ?? 0);
   const onScale = (r, o) => r && !Array.isArray(r.k_h) && Array.isArray(o?.k_h) ? { ...r, k_h: o.k_h } : r;
   const ra = objectiveOf(onScale(a, b), { atAnchor: true }).terms, rb = objectiveOf(onScale(b, a), { atAnchor: true }).terms;
+  const preference = (ra[BOOKING_PREFERENCE] ?? 0) - (rb[BOOKING_PREFERENCE] ?? 0);
   return {
+    ...preference ? { bookingPreference: preference } : {},
     delta: Object.values(terms).reduce((s, x) => s + x, 0),
     terms,
     ref: Object.keys(terms).reduce((s, k) => s + (ra[k] ?? 0) - (rb[k] ?? 0), 0),
@@ -8356,6 +8406,7 @@ function counted(ctx2, cmp, a, b, g) {
     delta: w.ref,
     ref: w.ref,
     shown: w.pts,
+    ...w.bookingPreference ? { bookingPreference: w.bookingPreference } : {},
     label: verdictLabel(w.ref, ctx2.noise),
     winner: w.ref > EPS2 ? "a" : w.ref < -EPS2 ? "b" : null,
     votes: null,
@@ -8475,12 +8526,12 @@ function planFromRoad(ctx2, road, lineup2 = {}) {
   const evaluation = evaluate({ base: ctx2.base, players: ctx2.players, draft, horizon: ctx2.gws });
   return { draft, evaluation, week: evaluation.gws.find((s) => s.gw === ctx2.A) ?? null };
 }
-var compare, transfersOf, hitsOf, shownDelta, hitGap, unpricedHits, SLACK, POINTS, LEVEL, CROWD, forcedNew, lineupRoad, captainGap, subGap, handoffMoves;
+var compare, transfersOf, hitsOf, shownDelta, hitGap, unpricedHits, SLACK, BOOKING_PREFERENCE, POINTS, LEVEL, CROWD, forcedNew, lineupRoad, captainGap, subGap, handoffMoves;
 var init_measure = __esm({
   "js/m/calls/measure.js"() {
     init_engine();
-    init_helpers();
     init_copy();
+    init_helpers();
     init_prices();
     compare = (ctx2, a, b) => compareRoads(a, b, {
       seeds: ctx2.seeds,
@@ -8497,6 +8548,7 @@ var init_measure = __esm({
     );
     unpricedHits = (road) => (hitBook(road) || []).filter((w) => w.unpriced > 0).map((w) => ({ gw: w.gw, hits: w.unpriced }));
     SLACK = ["ft_short"];
+    BOOKING_PREFERENCE = "booking_preference";
     POINTS = ["xi", "bench", "cap", "vice", "doubt_sub", "hit"];
     LEVEL = 5e-3;
     CROWD = ["cap_tie"];
@@ -14633,7 +14685,7 @@ function solveWords(ctx2, P, ask) {
 function forkSaid(ctx2, P, ask, prep) {
   return {
     gw: ask.gw,
-    kind: ask.ahead ? { take: "Make the swap", root: "After the swap" }[ask.kind] ?? "A tap, ahead" : ask.root ? "The week's plan" : ask.side ? "Show another" : `${ask.said ?? "A choice"}${prep ? ", ahead" : ""}`,
+    kind: ask.said ? `${ask.said}${prep ? ", ahead" : ""}` : ask.ahead ? { take: "Make the swap", root: "After the swap" }[ask.kind] ?? "A tap, ahead" : ask.root ? "The week's plan" : ask.side ? "Show another" : `A choice${prep ? ", ahead" : ""}`,
     what: solveWords(ctx2, P, ask),
     key: ask.key
   };
@@ -17062,7 +17114,7 @@ function headPart(V) {
       onPlayer: (id) => ctx2.openSheet("player", id, { gw: d.gw })
     });
     fill(asksHost);
-    const past = edgeTicks({ reach: d.reach ?? d.horizon, gws: d.horizon });
+    const past = edgeTicks({ reach: d.reach ?? d.horizon, gws: d.horizon }, d.gw);
     rail.style.setProperty("--n", d.horizon.length + past.length);
     rail.style.setProperty("--i", 0);
     fill(
@@ -17776,10 +17828,10 @@ function pitchPart(V) {
       c.classList.toggle("ah-cant", !!who2 && !can.has(id) && id !== who2.id);
     }
   }
-  function paintBoard(P, w, after) {
+  function paintBoard(P, w, after, moves = []) {
     const { S, pitchHost } = V;
     if (S.place) return;
-    const key = after ? JSON.stringify([w.gw, after.xi, after.bench, after.captain, after.vice]) : null;
+    const key = after ? JSON.stringify([w.gw, after.xi, after.bench, after.captain, after.vice, moves]) : null;
     if (key === (S.board?.key ?? null) && (!key || S.board.pitch === S.pitch)) return;
     if (S.board?.key) {
       S.pitch = null;
@@ -17788,7 +17840,7 @@ function pitchPart(V) {
     }
     S.board = { key, pitch: S.pitch };
     if (!after) return;
-    const nm = P.L.name, marks = boardMarks(w, after, P.L.pos);
+    const nm = P.L.name, marks = boardMarks(w, after, P.L.pos, moves);
     mountHere({
       ...pitchProps(P, w),
       xi: after.xi,
@@ -17958,7 +18010,7 @@ function pitchPart(V) {
   const tabAt = (x, g) => ({ style: { order: -x, "--d": Math.abs(x - g) }, down: x < g, sel: x === g });
   function renderRail(P, g) {
     const { rail, setGw, ticks, totalEl } = V;
-    const past = edgeTicks(P);
+    const past = edgeTicks(P, g);
     rail.style.setProperty("--n", P.weeks.length + past.length);
     rail.style.setProperty(
       "--i",
@@ -17975,7 +18027,7 @@ function pitchPart(V) {
         const sq = squadWeek(w);
         const n = w.moves.length;
         const change = sq || !n ? "" : n === 1 ? P.L.name(w.moves[0].in) : `${n} in`;
-        const shown2 = fmt.num(w.points);
+        const shown2 = fmt.pts(w.points, 1);
         const flags = gwFlags(win, w.gw);
         const over = w.gw === P.A && w.bank != null && w.bank < -1e-9 && !P.approx.has(w.gw);
         const was = P.bare?.has(w.gw) ? tickWas(w, P.bare.get(w.gw)) : null;
@@ -17993,7 +18045,7 @@ function pitchPart(V) {
             class: { ...at2, heal: (P.mark ?? P.approx).has(w.gw), lu: !!w.lineup, pencil: w.gw > P.A, chg },
             // VoiceOver and Switch Control activate with a click and no pointer (detail 0); a touch is the bar's own
             onClick: () => setGw(w.gw),
-            "aria-label": `Gameweek ${w.gw}, ${fmt.num(w.points)} points, ${w.gw > P.A ? "provisional, " : ""}${sq ? plural(n, "change") : !n ? "roll" : `${w.moves.map((m) => P.L.name(m.in)).join(", ")} in`}${w.hits ? `, ${MINUS4}${HIT_COST * w.hits}` : ""}${w.chip ? `, ${chipName(w.chip)}` : ""}${flags.length ? `, ${flags.map((f) => f === "DGW" ? "a double gameweek" : "a blank gameweek").join(" and ")}` : ""}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ""}${w.lineup ? ", your lineup" : ""}${was ? `, ${COPY.tileWas(was)}` : ""}`
+            "aria-label": `Gameweek ${w.gw}, ${shown2} points, ${w.gw > P.A ? "provisional, " : ""}${sq ? plural(n, "change") : !n ? "roll" : `${w.moves.map((m) => P.L.name(m.in)).join(", ")} in`}${w.hits ? `, ${MINUS4}${HIT_COST * w.hits}` : ""}${w.chip ? `, ${chipName(w.chip)}` : ""}${flags.length ? `, ${flags.map((f) => f === "DGW" ? "a double gameweek" : "a blank gameweek").join(" and ")}` : ""}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ""}${w.lineup ? ", your lineup" : ""}${was ? `, ${COPY.tileWas(was)}` : ""}`
           },
           // two lines, every week the same height: "GW6" with its marks and what the week does (the buy's name, "2 in";
           // it ellipsises first, GW6 never), then the points
@@ -18014,11 +18066,11 @@ function pitchPart(V) {
           // (the week's bank after its transfers, before its points; owner, 2026-11-11, "add to the headers what the bank is in
           // each week"; short, its minus in coral, "why missing / zero though minus"; GW A short at FPL's prices shows it in
           // coral in the points' place, so none here)
-          // (its free transfers before it, as on its card; owner, 2026-11-11, "add 1FT-5FT left of the money in the week's header")
+          // Show the free transfers remaining after the week's moves, as on its card.
           h(
             "span.b.m-num",
             { class: { neg: w.bank != null && w.bank < -1e-9 } },
-            w.ft == null ? null : h("span.f", null, `${w.ft}FT`),
+            w.ft == null ? null : h("span.f", { title: "Free transfers left" }, `${freeTransfersLeft(w)}FT`),
             w.bank == null || over ? null : fmt.money(w.bank)
           ),
           // the points never recoloured for the window's lowest week (GW A short at FPL's prices stays coral: a fact);
@@ -18047,7 +18099,7 @@ function pitchPart(V) {
     }
     oneLook(marked, ["close", "noxp", "nowas"]);
   }
-  const edgeTicks = (I) => {
+  const edgeTicks = (I, g) => {
     const { setGw } = V;
     return I.reach.filter((x) => !I.gws.includes(x)).map(
       (x) => h(
@@ -18057,6 +18109,7 @@ function pitchPart(V) {
           role: "radio",
           "aria-checked": "false",
           "aria-disabled": "true",
+          style: tabAt(x, g).style,
           dataset: { gw: x },
           onClick: (e) => {
             if (e.detail === 0) setGw(x);
@@ -18080,7 +18133,7 @@ function pitchPart(V) {
         fill(totSaid);
       } else if (t.shift != null) {
         S.totDelta = { from: was.v, to: P.total, at: Date.now(), undo };
-        fill(totSaid, `${span3(P.gws)} total ${fmt.num(P.total)}, ${fmt.signed(t.shift)} points`);
+        fill(totSaid, `${span3(P.gws)} total ${fmt.pts(P.total)}, ${fmt.signed(t.shift)} points`);
       }
       S.tot = { key, v: P.total, flash: FLASH?.at, before: t.before };
     }
@@ -18117,7 +18170,7 @@ function pitchPart(V) {
     return h(
       "span.v.m-num",
       { class: { "m-pending": P.healing || replanning() } },
-      xpNum(fmt.num(P.total), "span.ah-tnum")
+      xpNum(fmt.pts(P.total), "span.ah-tnum")
     );
   };
   function keepGwLine() {
@@ -19239,7 +19292,7 @@ var init_screen_rows = __esm({
 });
 
 // js/m/ahead/screen-ticket.js
-function comparisonInfo(ctx2, rounds, vs, points, alternatives, explanation) {
+function comparisonInfo(ctx2, rounds, vs, points, alternatives, { explanation, objective }) {
   const period = rounds === 1 ? "next week" : `next ${rounds} weeks`;
   const signed = fmt.signed(points);
   const baseline2 = vs === "your plan" ? "keeping your selected transfers" : vs === "no transfers" ? "making no transfers" : vs === "rolling" ? "making no more transfers" : vs;
@@ -19255,29 +19308,41 @@ function comparisonInfo(ctx2, rounds, vs, points, alternatives, explanation) {
           null,
           explanation ?? `This is the difference over the ${period} between making this transfer and ${baseline2}. Transfer costs are included.`
         ),
+        objective == null ? null : h(
+          "p",
+          null,
+          h("strong.ah-tkobjective", null, `${fmt.signed(scoreTotal(objective))} solver score`),
+          objective.preference ? ` combines ${fmt.signed(objective.delta)} on the risk-adjusted objective with ${fmt.signed(objective.preference)} from the yellow-card rule. The rule gives the suspension-neutral pick the tolerance as a display credit when it keeps that pick over a slightly higher-scoring option.` : " is the change in the solver\u2019s objective over the same weeks. It includes the cost of spending transfers and the value of banking them."
+        ),
         ...alternatives?.() ?? []
       )
     )
   });
 }
-function moveLine(ctx2, gain, forced, rounds, vs, decision = false, points = null, alternatives = null, explanation = null) {
+function moveLine(ctx2, gain, forced, rounds, vs, decision = false, points = null, alternatives = null, { explanation = null, objective = null } = {}) {
   const signed = fmt.signed(gain), cls = `span.ah-tkcount${signed.startsWith(MINUS4) ? ".neg" : ""}`;
   if (decision)
     return h("p.ah-tkline.ah-tkone", { dataset: { ...forced ? { forced: "" } : {}, score: gain } }, [
       h("span.ah-tkcompare", null, `${rounds === 1 ? "Next week" : `Next ${rounds} weeks`} vs ${vs}`),
-      points == null ? null : h("span.ah-tkpoints", null, [" \xB7 ", xpGain(points)]),
+      points == null ? null : h(
+        "span.ah-tkpoints",
+        null,
+        " \xB7 ",
+        objective == null ? null : [h("span.ah-tkobjective", null, fmt.signed(scoreTotal(objective))), " \xB7 "],
+        cardGainNumber(points)
+      ),
       points == null ? null : h(
         "button.ah-scoreinfo",
         {
           type: "button",
           "aria-label": "Explain xP",
           "aria-haspopup": "dialog",
-          onClick: () => comparisonInfo(ctx2, rounds, vs, points, alternatives, explanation)
+          onClick: () => comparisonInfo(ctx2, rounds, vs, points, alternatives, { explanation, objective })
         },
         "i"
       )
     ]);
-  return lineRow(COPY.vsNext(rounds, vs), xpGain(gain, cls), forced ? { forced: "" } : null);
+  return lineRow(COPY.vsNext(rounds, vs), cardGainNumber(gain, cls), forced ? { forced: "" } : null);
 }
 function cardRows(node2) {
   const box = node2 && !node2.matches(".ah-tkline, .ah-tksug") ? node2 : h("div", null, node2);
@@ -19560,13 +19625,17 @@ function ticketPart(V) {
       if (took?.said) {
         const pts3 = took.said.pts ?? forecastGain(from, took.said.before, P.weeks);
         const rounds = took.said.rounds ?? from.length;
-        return pts3 == null ? null : moveLine(ctx2, pts3, !!took.forced, rounds, took.said.vs, true, took.said.displayPts ?? pts3);
+        return pts3 == null ? null : moveLine(ctx2, pts3, !!took.forced, rounds, took.said.vs, true, took.said.displayPts ?? pts3, null, {
+          objective: objectiveScore(took.cmp)
+        });
       }
       const tabs3 = !from.some((x) => x > g && weekOf(P, x)?.moves.length) && P.bare ? forecastGain(from, [...P.bare.values()], P.weeks) : null;
       if (tabs3 != null) return moveLine(ctx2, tabs3, !!took?.forced, from.length, COPY.planVs(false), true, tabs3);
       const win = r?.shown != null && r.counted ? sameWindow(...r.counted, g) : 0;
       const pts2 = win ? r.shown : r?.pts?.delta;
-      return pts2 == null ? null : moveLine(ctx2, pts2, !!took?.forced, win || from.length, COPY.planVsRoll, true, pts2);
+      return pts2 == null ? null : moveLine(ctx2, pts2, !!took?.forced, win || from.length, COPY.planVsRoll, true, pts2, null, {
+        objective: win ? objectiveScore(r) : null
+      });
     };
     const noTransferAnswer = () => {
       title = withMine(COPY.noTransferSuggested(yours.length));
@@ -19638,9 +19707,7 @@ function ticketPart(V) {
       } = result;
       const moves = e.adds, own = pl.road?.weeks?.find((x) => Number(x.gw) === g);
       after = result.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
-      title = withMine(
-        moves.length ? movesTitle(ctx2, P, g, pairAsPlaced(w, after, P.L.pos, moves), !off && !inkAt2(ctx2, P, g)) : fallback
-      );
+      title = withMine(moves.length ? movesTitle(ctx2, P, g, moves, !off && !inkAt2(ctx2, P, g)) : fallback);
       diagnosticComparison = { gain: pts2, rounds, vs };
       const alternatives = moves.length < 2 || who2 && !sale ? null : () => (M2?.plans ?? []).flatMap((single) => {
         if (single.state !== "ready" || single.refRow || Object.keys(single.choice.chips ?? {}).length)
@@ -19662,7 +19729,7 @@ function ticketPart(V) {
               `${movesWords(P, adds)} only`
             ),
             " ",
-            xpGain(shownDelta(single.cmp))
+            cardGainNumber(shownDelta(single.cmp))
           )
         ];
       });
@@ -19674,7 +19741,8 @@ function ticketPart(V) {
         vs,
         !!result.decision,
         displayPts,
-        alternatives
+        alternatives,
+        { objective: objectiveScore(pl.cmp) }
       );
       line = withCompare(gain, moves.length === 1 ? moves[0] : null);
       if (notice) gain.after(h("p.ah-tkline", { role: "status" }, h("span.ah-tkl", null, notice)));
@@ -19745,17 +19813,9 @@ function ticketPart(V) {
       const cmp = chipGain(ctx2, P, g);
       title = withMine(chipName(w.chip));
       line = withCompare(
-        cmp ? moveLine(
-          ctx2,
-          cmp.delta,
-          false,
-          cmp.gws.length,
-          COPY.planVs(true),
-          true,
-          shownDelta(cmp),
-          null,
-          `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` + (cmp.gws.at(-1) > P.end ? ` After GW${P.end}, both plans keep their permanent squads.` : "")
-        ) : M2?.sq ? plural(w.moves.length, "change") : null
+        cmp ? moveLine(ctx2, cmp.delta, false, cmp.gws.length, COPY.planVs(true), true, shownDelta(cmp), null, {
+          explanation: `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` + (cmp.gws.at(-1) > P.end ? ` After GW${P.end}, both plans keep their permanent squads.` : "")
+        }) : M2?.sq ? plural(w.moves.length, "change") : null
       );
       if (!chipSquad && P.editable && !inkAt2(ctx2, P, g)) left = askLeft();
       right = onward;
@@ -19831,10 +19891,10 @@ function ticketPart(V) {
         h(
           "span.ah-tkx.m-num",
           null,
-          w.ft == null ? null : h("span.ah-tkf", null, `${w.ft}FT`),
+          w.ft == null ? null : h("span.ah-tkf", { title: "Free transfers left" }, `${freeTransfersLeft(w)}FT`),
           w.bank == null ? null : h("span.ah-tkb", { class: { neg: w.bank < -1e-9 } }, fmt.money(w.bank)),
           was ? h("s.ah-was", { "aria-hidden": "true" }, was) : null,
-          xpNum(fmt.num(w.points))
+          xpNum(fmt.pts(w.points, 1))
         )
       ),
       // (the names whole at full size, as many lines as they take, never cut nor smaller;
@@ -19868,7 +19928,7 @@ function ticketPart(V) {
       bringLink || chips ? h("span.ah-tkor", null, bringLink, chips) : null
     );
     if (held2) rsBtn.focus({ preventScroll: true });
-    V.paintBoard(P, w, after);
+    V.paintBoard(P, w, after, offerState.current?.candidate.e.adds);
     playStack(g);
     V.fitPitch();
     V.paintWait();
@@ -19891,19 +19951,19 @@ function keptActs(g, kids) {
     return use;
   });
 }
-var lineRow, movesWords, movesTitle, inPlaces, STACK_SWIPE_PX, STACK_MOTION, STACK_PULL, comparePick, ACTS_KEPT, ACTS;
+var lineRow, cardGainNumber, objectiveScore, scoreTotal, movesWords, movesTitle, inPlaces, STACK_SWIPE_PX, STACK_MOTION, STACK_PULL, comparePick, ACTS_KEPT, ACTS;
 var init_screen_ticket = __esm({
   "js/m/ahead/screen-ticket.js"() {
-    init_diagnostics();
     init_ui();
     init_calls();
+    init_buys();
     init_core();
+    init_diagnostics();
+    init_edits();
+    init_pieces();
     init_forks();
     init_lit();
     init_presolve();
-    init_buys();
-    init_edits();
-    init_pieces();
     init_screen();
     lineRow = (words, right = null, data = null) => h(
       "p.ah-tkline",
@@ -19911,6 +19971,9 @@ var init_screen_ticket = __esm({
       h("span.ah-tkl", null, words),
       right ? [" ", h("span.ah-tkr.m-num", null, right)] : null
     );
+    cardGainNumber = (points, tag = "span") => xpGain(points, tag, null, true, "", 1);
+    objectiveScore = (cmp) => cmp?.count ? { delta: cmp.delta, preference: cmp.bookingPreference ?? 0 } : null;
+    scoreTotal = ({ delta, preference }) => delta + preference;
     movesWords = (P, ms) => `${ms.map((m) => P.L.name(m.out)).join(", ")} \u2192 ${ms.map((m) => P.L.name(m.in)).join(", ")}`;
     movesTitle = (ctx2, P, g, ms, editable2) => {
       const door = (id) => h(
@@ -23065,7 +23128,18 @@ function askOf(ctx2, P, t, src) {
       ref = { key: valuesKey(P, v), values: v };
     } catch {
     }
-  return { key: valuesKey(P, values), values, gw: t.gw ?? P.A, kind: t.kind, src, prep: true, ahead: true, root, ref };
+  return {
+    key: valuesKey(P, values),
+    values,
+    gw: t.gw ?? P.A,
+    kind: t.kind,
+    src,
+    prep: true,
+    ahead: true,
+    root,
+    ref,
+    ...src === "next" && t.kind === "take" ? { said: "Transfer preview" } : {}
+  };
 }
 function saleSuggestionTap(ctx2, P, g, out, refusals = []) {
   const extra = [...earlierWeeksPin(P, g), ...refusals];
@@ -23168,7 +23242,7 @@ function presolveSwap(ctx2, P, g, pl) {
   if (!take) return;
   const a = swapAsk(ctx2, P, g, take);
   if (a && !memOf(ctx2).solved(a.values) && !forkRead(a.key) && ctx2.api?.solve && ctx2.store.get("conn")?.state !== "offline") {
-    forkPump(ctx2, P, { key: a.key, values: a.values, gw: g, card: true, side: true, said: "Transfer forecast" });
+    forkPump(ctx2, P, { key: a.key, values: a.values, gw: g, card: true, side: true, said: "Transfer preview" });
     return;
   }
   presolve(ctx2, P, "week", [take], { gw: g, sig: take.id, owner: take.id });
@@ -24797,6 +24871,42 @@ var init_rules = __esm({
 });
 
 // js/m/ahead/edits/say.js
+var say_exports = {};
+__export(say_exports, {
+  aboutRules: () => aboutRules,
+  cardUndo: () => cardUndo,
+  changedCards: () => changedCards,
+  changedOf: () => changedOf,
+  clashLine: () => clashLine,
+  clashParts: () => clashParts,
+  derivedPin: () => derivedPin,
+  edit: () => edit,
+  forgetEdit: () => forgetEdit,
+  hitAfter: () => hitAfter,
+  hitsLater: () => hitsLater,
+  inPlaceOf: () => inPlaceOf,
+  ovOf: () => ovOf,
+  pendingAgain: () => pendingAgain,
+  pendingTick: () => pendingTick,
+  plannerFor: () => plannerFor,
+  restore: () => restore,
+  saidNow: () => saidNow,
+  say: () => say,
+  sayAgain: () => sayAgain,
+  sayCheer: () => sayCheer,
+  sideEffects: () => sideEffects,
+  snapshot: () => snapshot,
+  subjectOf: () => subjectOf,
+  takingBack: () => takingBack,
+  tickWas: () => tickWas,
+  toastOf: () => toastOf,
+  totalShift: () => totalShift,
+  undoOf: () => undoOf,
+  vsPrev: () => vsPrev,
+  vsPrevOr: () => vsPrevOr,
+  weekChanged: () => weekChanged,
+  withPoints: () => withPoints
+});
 function say(ctx2, text, undo, kind = "info", tag = null, more = [], take = null) {
   if (lastSay !== PENDING?.toast) lastSay?.();
   const action = undo ? { label: "Undo", onClick: undo } : void 0;
@@ -25271,8 +25381,8 @@ var init_say = __esm({
     };
     weekChanged = (w, b) => !b || freshMoves(w, b).length > 0 || w.moves.length !== b.moves.length || !sameSet(w.squad, b.squad) || (w.chip ?? null) !== (b.chip ?? null) || w.captain !== b.captain || Math.abs(w.points - b.points) >= 0.05;
     tickWas = (w, was) => {
-      const then = was ? fmt.num(was.points) : null;
-      return then != null && then !== fmt.num(w.points) ? then : null;
+      const then = was ? fmt.pts(was.points, 1) : null;
+      return then != null && then !== fmt.pts(w.points, 1) ? then : null;
     };
     chainSaid = (chain) => {
       const names = chain.map((c) => c.said).filter(Boolean);
@@ -25344,6 +25454,7 @@ __export(core_exports, {
   estimate: () => estimate,
   flashLanding: () => flashLanding,
   flatMoves: () => flatMoves,
+  freeTransfersLeft: () => freeTransfersLeft,
   frozenOf: () => frozenOf,
   ids: () => ids4,
   inFor: () => inFor,
@@ -25365,7 +25476,6 @@ __export(core_exports, {
   ownCount: () => ownCount,
   ownWeeks: () => ownWeeks,
   paintWaitView: () => paintWaitView,
-  pairAsPlaced: () => pairAsPlaced,
   pairedMoves: () => pairedMoves,
   pairsOf: () => pairsOf,
   picksAt: () => picksAt,
@@ -25675,23 +25785,27 @@ function specRoad(ctx2, I, values) {
   );
   return null;
 }
-function boardMarks(w, after, pos) {
-  const sells = new Map(
-    placesTaken([...w.xi, ...w.bench], [...after.xi, ...after.bench], pos).map(([out, id]) => [id, out])
-  );
+function boardMarks(w, after, pos, moves = []) {
+  const before = [...w.xi, ...w.bench], next = [...after.xi, ...after.bench];
+  const sells = /* @__PURE__ */ new Map();
+  const knownSales = /* @__PURE__ */ new Set();
+  for (const { out, in: id } of moves) {
+    if (before.includes(out) && !next.includes(out) && next.includes(id) && !before.includes(id)) {
+      sells.set(id, out);
+      knownSales.add(out);
+    }
+  }
+  for (const [out, id] of placesTaken(
+    before.filter((id2) => !knownSales.has(id2)),
+    next.filter((id2) => !sells.has(id2)),
+    pos
+  )) {
+    sells.set(id, out);
+  }
   return [...placesTaken(w.xi, after.xi, pos), ...placesTaken(w.bench, after.bench, pos)].map(([place, id]) => {
     const sold = sells.get(id) ?? null;
     return { place, id, sold, kind: sold != null ? "in" : w.xi.includes(id) ? "down" : "up" };
   });
-}
-function pairAsPlaced(w, after, pos, moves) {
-  if (!after || moves.length < 2) return moves;
-  const by = new Map(
-    boardMarks(w, after, pos).filter((m) => m.kind === "in").map((m) => [Number(m.sold), m.id])
-  );
-  const out = moves.map((m) => ({ ...m, in: by.get(Number(m.out)) ?? m.in }));
-  const same = (a, b) => a.map((m) => Number(m.in)).sort().join() === b.map((m) => Number(m.in)).sort().join();
-  return same(out, moves) ? out : moves;
 }
 function inFor(P, w) {
   const out = {};
@@ -25865,7 +25979,7 @@ function baked(ctx2, extra = [], drop2 = [], P = plan(ctx2)) {
   const c = composePins([...P.pins.filter((p) => !drop2.includes(p.id)), ...extra], { from: P.A, to: P.end });
   return findRoad(P.base, c, P.gws);
 }
-var LONG_MS, SWIPE_PX, SWIPE_MS, GRIP_MS, TC_MS, EDGE_PX, SPENT_PX, MINUS4, afterPaint, num4, ids4, sum2, span3, ownWeeks, sameSet, clone2, capFirst, ownFirst, editable, lockedFrom, leftBehind, OFFLINE_EDIT, memOf, memPlan, RULES_ASK, FLASH, viewedGw, WHY_SHEET, whyAct, closedOf, setFlash, REMOVED, removedBy, removedAt, LU, rev, bump, luKey, laterGws, luWindow, WAIT_KEY, NIGHT_KEY, LEARN_KEY, baseOf, roadId, DRAFTS, BANKS, pairsOf, pairedMoves, sameList, lineupOf, frozenOf, isFrozen, memo2, SAME_SKIP, sameMemPlan, sameView, OPTIONS, valuesKey, specOk, weekOf, squadBefore, inTeamAt, placesTaken, INPUTS, inputs, compare2, ownCount, BASELINES, clubCounts, problemOf, problemShort, flatMoves, withMoves, sameMove, movedFrom, draftMove, dropDrafted, isPick, wishDrop, picksAt, valuesFor;
+var LONG_MS, SWIPE_PX, SWIPE_MS, GRIP_MS, TC_MS, EDGE_PX, SPENT_PX, MINUS4, afterPaint, num4, ids4, sum2, span3, ownWeeks, sameSet, clone2, capFirst, ownFirst, editable, lockedFrom, leftBehind, OFFLINE_EDIT, memOf, memPlan, RULES_ASK, FLASH, viewedGw, WHY_SHEET, whyAct, closedOf, setFlash, REMOVED, removedBy, removedAt, LU, rev, bump, luKey, laterGws, luWindow, WAIT_KEY, NIGHT_KEY, LEARN_KEY, baseOf, roadId, DRAFTS, BANKS, pairsOf, pairedMoves, sameList, lineupOf, frozenOf, isFrozen, memo2, SAME_SKIP, sameMemPlan, sameView, OPTIONS, valuesKey, specOk, weekOf, freeTransfersLeft, squadBefore, inTeamAt, placesTaken, INPUTS, inputs, compare2, ownCount, BASELINES, clubCounts, problemOf, problemShort, flatMoves, withMoves, sameMove, movedFrom, draftMove, dropDrafted, isPick, wishDrop, picksAt, valuesFor;
 var init_core = __esm({
   "js/m/ahead/core.js"() {
     init_engine();
@@ -25968,6 +26082,7 @@ var init_core = __esm({
     valuesKey = (I, values) => solvedKey(I.b.version, values);
     specOk = (ctx2, I) => !!ctx2.api?.solve && !leftBehind(ctx2, I);
     weekOf = (P, g) => P?.weeks?.find((w) => w.gw === Number(g)) ?? null;
+    freeTransfersLeft = (w) => w.ft == null ? null : Math.max(0, w.ft - (squadWeek(w) ? 0 : w.used ?? 0));
     squadBefore = (P, g) => squadInto((x) => weekOf(P, x), g, P.A, P.owned);
     inTeamAt = (P, g) => /* @__PURE__ */ new Set([...squadBefore(P, g), ...weekOf(P, g)?.squad ?? []]);
     placesTaken = (was, now, pos) => {
@@ -27396,7 +27511,7 @@ function geometry(m, W) {
     m.cups
   );
   const fut = futureColumns(
-    m.fut.map((f) => ({ ...f, value: f1(f.xp), codes: f.fx.map((o) => o.opp) })),
+    m.fut.map((f) => ({ ...f, value: fmt.pts(f.xp), codes: f.fx.map((o) => o.opp) })),
     m.cupNext,
     after ?? []
   ).cols;
@@ -27420,7 +27535,7 @@ function stripSums(m) {
     "span.ps-sums",
     null,
     m.past.length ? `${nb(`${pts2} pts in ${mins}\u2032`)} \xB7 ` : null,
-    h("span.ps-sum", null, `${nb(COPY.span(m.fut.map((f) => f.gw)))}\xA0`, xpNum(f1(next)))
+    h("span.ps-sum", null, `${nb(COPY.span(m.fut.map((f) => f.gw)))}\xA0`, xpNum(fmt.pts(next)))
   );
 }
 function stripSection(m, G, key) {
@@ -27516,7 +27631,7 @@ function pairView(m, _rows, W) {
     const x0 = GUT + i0 * cw + k * SEP, hi = Math.max(1, ...part.a.map((v) => v ?? 0), ...part.b.map((v) => v ?? 0));
     const y = (v) => top + PH2 - Math.max(v, 0) / hi * PH2;
     const cx = (i) => x0 + i * cw + cw / 2;
-    const say2 = (v) => part.xp ? f1(v) : String(v);
+    const say2 = (v) => part.xp ? fmt.pts(v) : String(v);
     out.push(
       T2(x0, 12, part.title, { anchor: "start" }),
       L(x0, top + PH2, x0 + part.gws.length * cw, top + PH2, "var(--border-2)")
@@ -27611,7 +27726,7 @@ function matchStrip(m, G, { low, peak } = scaleOf(m, G)) {
   const said = (c) => c.kind === "cup" ? cupWords(c) : `GW${c.gw} ${fixText(c.opp, c.home)} ${c.minutes ? `${c.points} pts in ${c.minutes} min` : c.minutes == null ? "not played yet" : "didn't play"}`;
   const past = cols.filter((c) => !c.ahead);
   const label = `${past.filter((c) => c.kind !== "slot").map(said).join(", ")}${avgText ? `; ${WORD[m.pos] ?? m.pos} averaged ${f1(avg)} a match in those rounds` : ""}; forecast ${cols.filter((c) => c.ahead).map(
-    (c) => c.kind === "cup" ? cupWords(c) : `GW${c.gw} ${c.fx.map((o) => fixText(o.opp, o.home)).join(" and ") || "no match"} ${f1(c.xp)}${c.rank ? `, ${rankWords(c, m.pos)}` : ""}`
+    (c) => c.kind === "cup" ? cupWords(c) : `GW${c.gw} ${c.fx.map((o) => fixText(o.opp, o.home)).join(" and ") || "no match"} ${fmt.pts(c.xp)}${c.rank ? `, ${rankWords(c, m.pos)}` : ""}`
   ).join("; ")}`;
   return svgEl(W, top - GAP, b.join(""), label, "ps-chart.ps-match");
   function drawLine({ cols: lc }, top2, more) {
@@ -27654,9 +27769,9 @@ function matchStrip(m, G, { low, peak } = scaleOf(m, G)) {
         const top22 = Math.max(c.xp ?? 0, ...c.runs, vs ?? 0);
         const opp = c.fx.map((o) => fixText(o.opp, o.home)).join(" + ") || "\u2013";
         const lo = c.runs.length ? Math.min(...c.runs) : null, hi = c.runs.length ? Math.max(...c.runs) : null;
-        const aria = `GW${c.gw}, ${opp}, ${f1(c.xp)} expected points${rankWords(c, m.pos) ? `, ${rankWords(c, m.pos)}` : ""}${c.runs.length ? `, forecasts range ${f1(lo)} to ${f1(hi)}` : ""}${c.inPlan ? "" : ", forecast only"}`;
+        const aria = `GW${c.gw}, ${opp}, ${fmt.pts(c.xp)} expected points${rankWords(c, m.pos) ? `, ${rankWords(c, m.pos)}` : ""}${c.runs.length ? `, forecasts range ${fmt.pts(lo)} to ${fmt.pts(hi)}` : ""}${c.inPlan ? "" : ", forecast only"}`;
         const bw = c.w * 0.5;
-        let g = `<g class="fc${c.inPlan ? "" : " edge"}" data-gw="${c.gw}" data-xp="${f1(c.xp)}" data-rank="${c.rank?.rank ?? ""}" data-n="${c.rank?.n ?? ""}"><title>${esc(aria)}</title>`;
+        let g = `<g class="fc${c.inPlan ? "" : " edge"}" data-gw="${c.gw}" data-xp="${fmt.pts(c.xp)}" data-rank="${c.rank?.rank ?? ""}" data-n="${c.rank?.n ?? ""}"><title>${esc(aria)}</title>`;
         if (c.xp != null) {
           g += R(
             c.cx - bw / 2,
@@ -27669,9 +27784,9 @@ function matchStrip(m, G, { low, peak } = scaleOf(m, G)) {
         }
         for (const r of c.runs)
           g += L(c.cx - bw / 2 - 3, sy(r), c.cx + bw / 2 + 3, sy(r), "var(--xp)", 0.6, 'opacity=".55" class="run"');
-        g += xpSvg(c.cx, sy(top22) - 6, f1(c.xp));
+        g += xpSvg(c.cx, sy(top22) - 6, fmt.pts(c.xp));
         if (vs != null)
-          g += `<circle class="vs" data-xp="${f1(vs)}" cx="${(c.cx + bw / 2 + 1).toFixed(1)}" cy="${sy(vs).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.2"/>`;
+          g += `<circle class="vs" data-xp="${fmt.pts(vs)}" cx="${(c.cx + bw / 2 + 1).toFixed(1)}" cy="${sy(vs).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.2"/>`;
         b.push(`${g}</g>`, T2(c.cx, yGw, c.gw));
         const k = c.fx.length;
         if (!k) b.push(T2(c.cx, yOpp(c), "\u2013", { fill: "var(--ink)", cls: "v" }));
@@ -28081,7 +28196,7 @@ var init_buylist = __esm({
         xp: true,
         name: (P, g) => `Predicted ${COPY.span(ownWeeks(P, g))}`,
         val: (P, r, g) => ownWeeks(P, g).reduce((t, x) => t + (P.L.xp(Number(r.id), x) ?? 0), 0),
-        num: (v) => fmt.num(v),
+        num: (v) => fmt.pts(v),
         unit: (P, g) => `xP ${COPY.span(ownWeeks(P, g))}`
       },
       {
@@ -28089,7 +28204,7 @@ var init_buylist = __esm({
         xp: true,
         name: (_P, g) => `GW${g}`,
         val: (P, r, g) => P.L.xp(Number(r.id), g) ?? 0,
-        num: (v) => fmt.num(v),
+        num: (v) => fmt.pts(v),
         unit: (_P, g) => `xP GW${g}`
       },
       {
@@ -28318,7 +28433,7 @@ function open4(ctx2, rawOut, rawGw) {
               h(
                 "span.rt.m-num",
                 null,
-                o.blocked && o.code !== "budget" ? h("small", null, o.blocked) : xpNum(fmt.num(xpOf2.val(P, o.row, st.g)))
+                o.blocked && o.code !== "budget" ? h("small", null, o.blocked) : xpNum(fmt.pts(xpOf2.val(P, o.row, st.g)))
               )
             );
             return rowEl;
@@ -30055,42 +30170,19 @@ function planSettings(ctx2, planSec, offs) {
     if (!P) {
       fill2(
         planSec,
-        ...reach?.length ? [h2("h3", null, "Plan"), ...weeksCtl(reach, true), ...gapCtl(), ...aheadCtl()] : []
+        ...reach?.length ? [h2("h3", null, "Plan"), weeksCtl(reach, true), ...gapCtl()] : [],
+        ...switches()
       );
       return;
     }
     const { at: at2, choices } = hitsChoices(P);
-    const i = choices.findIndex(([n]) => n === at2);
     fill2(
       planSec,
       h2("h3", null, "Plan"),
-      h2("div.ah-optl", { id: "y-hits-l" }, COPY.hitsHead),
-      ctx2.ui.roving(
-        h2(
-          "div.m-seg.y-hits",
-          { role: "radiogroup", "aria-labelledby": "y-hits-l", style: { "--n": choices.length, "--i": i } },
-          h2("span.m-seg-thumb"),
-          choices.map(
-            ([n, l]) => h2(
-              "button",
-              {
-                type: "button",
-                role: "radio",
-                "aria-checked": String(n === at2),
-                dataset: { hits: n },
-                disabled: !P.editable,
-                onClick: () => setHitsMaxWithUndo(ctx2, n)
-              },
-              l
-            )
-          )
-        ),
-        { pick: (b) => b.click() }
-      ),
-      h2("p.m-foot", null, COPY.hitsNote),
-      ...weeksCtl(reach, P.editable),
+      choiceCtl("hits", COPY.hitsHead, COPY.hitsNote, at2, choices, (n) => setHitsMaxWithUndo(ctx2, n), !P.editable),
+      weeksCtl(reach, P.editable),
       ...gapCtl(),
-      ...aheadCtl()
+      ...switches()
     );
     if (P.editable) {
       presolveTaps(
@@ -30104,111 +30196,96 @@ function planSettings(ctx2, planSec, offs) {
     const locked = ctx2.bundle?.meta?.locked || [];
     const ns = reach.map((_, k) => k + 1), at2 = ctx2.weeks();
     const off = (n) => n > 1 && locked.includes(horizonFeature(n));
-    return [
-      h2("div.ah-optl", { id: "y-weeks-l" }, COPY.aheadHead),
-      ctx2.ui.roving(
-        h2(
-          "div.m-seg.y-weeks",
-          {
-            role: "radiogroup",
-            "aria-labelledby": "y-weeks-l",
-            style: { "--n": ns.length, "--i": Math.max(0, ns.indexOf(at2)) }
-          },
-          h2("span.m-seg-thumb"),
-          ns.map(
-            (n) => h2(
-              "button",
-              {
-                type: "button",
-                role: "radio",
-                "aria-checked": String(n === at2),
-                dataset: { weeks: n },
-                disabled: !editable2 || off(n),
-                "aria-label": off(n) ? `${COPY.aheadSeg(n)}, locked` : null,
-                onClick: () => {
-                  if (n !== at2) {
-                    ctx2.setWeeks(n);
-                    paintPlan();
-                  }
-                }
-              },
-              off(n) ? ctx2.ui.icon("lock", { size: 12 }) : null,
-              COPY.aheadSeg(n)
-            )
-          )
-        ),
-        { pick: (b) => b.click() }
-      ),
-      ns.some(off) ? h2("p.m-foot.y-weeks-lock", null, COPY.aheadLocked) : null,
-      h2("p.m-foot", null, COPY.aheadNote)
-    ];
+    return choiceCtl(
+      "weeks",
+      `${COPY.aheadHead} (weeks)`,
+      [COPY.aheadNote, ns.some(off) ? h2("span.y-weeks-lock", null, " ", COPY.aheadLocked) : null],
+      at2,
+      ns.map((n) => [n, String(n), off(n), COPY.aheadSeg(n)]),
+      (n) => {
+        ctx2.setWeeks(n);
+        paintPlan();
+      },
+      !editable2
+    );
   }
   function gapCtl() {
     const at2 = ctx2.gap();
-    const row = (k) => {
-      const i = Math.max(0, GAPS.indexOf(at2[k])), id = `y-gap-${k}-l`;
-      return [
-        h2("div.ah-optl", { id }, COPY.gapHead(k === "later")),
-        ctx2.ui.roving(
-          h2(
-            `div.m-seg.y-gap.${k}`,
-            { role: "radiogroup", "aria-labelledby": id, style: { "--n": GAPS.length, "--i": i } },
-            h2("span.m-seg-thumb"),
-            GAPS.map(
-              (g) => h2(
-                "button",
-                {
-                  type: "button",
-                  role: "radio",
-                  "aria-checked": String(g === at2[k]),
-                  dataset: { gap: g },
-                  onClick: () => {
-                    if (g !== at2[k]) ctx2.setGap({ [k]: g });
-                  }
-                },
-                COPY.gapSeg(g)
-              )
-            )
-          ),
-          { pick: (b) => b.click() }
-        )
-      ];
-    };
-    return [...row("now"), ...row("later"), h2("p.m-foot", null, COPY.gapNote)];
+    return ["now", "later"].map(
+      (k) => choiceCtl(
+        `gap-${k}`,
+        k === "later" ? "Later GW gap" : "This GW gap",
+        `${COPY.gapHead(k === "later")}. ${COPY.gapNote}`,
+        GAPS.includes(at2[k]) ? at2[k] : GAPS[0],
+        GAPS.map((g) => [g, COPY.gapSeg(g)]),
+        (g) => ctx2.setGap({ [k]: g })
+      )
+    );
   }
-  function aheadCtl() {
-    const at2 = ctx2.presolveOn();
-    return [
-      h2("div.ah-optl", { id: "y-ahead-l" }, COPY.presolveHead),
-      ctx2.ui.roving(
-        h2(
-          "div.m-seg.y-presolve",
-          { role: "radiogroup", "aria-labelledby": "y-ahead-l", style: { "--n": 2, "--i": at2 ? 1 : 0 } },
-          h2("span.m-seg-thumb"),
-          [false, true].map(
-            (on) => h2(
-              "button",
-              {
-                type: "button",
-                role: "radio",
-                "aria-checked": String(on === at2),
-                dataset: { presolve: on ? "1" : "0" },
-                onClick: () => {
-                  if (on !== at2) {
-                    ctx2.setPresolve(on);
-                    if (!on) stopAhead();
-                    paintPlan();
-                  }
-                }
-              },
-              COPY.presolveSeg(on)
+  function choiceCtl(key, title, note, at2, choices, set, disabled = false) {
+    const id = `y-${key}-l`;
+    const control = ctx2.ui.roving(
+      h2(
+        `div.m-seg.y-${key}`,
+        {
+          role: "radiogroup",
+          "aria-labelledby": id,
+          style: {
+            "--n": choices.length,
+            "--i": Math.max(
+              0,
+              choices.findIndex(([value]) => value === at2)
             )
+          }
+        },
+        h2("span.m-seg-thumb"),
+        choices.map(
+          ([value, label, locked, name]) => h2(
+            "button",
+            {
+              type: "button",
+              role: "radio",
+              "aria-label": name && (locked ? `${name}, locked` : name),
+              "aria-checked": String(value === at2),
+              dataset: { [key.replace(/-.*/, "")]: String(Number(value)) },
+              disabled: disabled || locked,
+              onClick: () => {
+                if (value !== at2) set(value);
+              }
+            },
+            locked ? ctx2.ui.icon("lock", { size: 10 }) : null,
+            label
           )
-        ),
-        { pick: (b) => b.click() }
+        )
       ),
-      h2("p.m-foot", null, COPY.presolveNote)
+      { pick: (button) => button.click() }
+    );
+    return settingLabel("span.ah-optl", id, title, note, control);
+  }
+  function switches() {
+    return [
+      switchCtl("presolve", COPY.presolveHead, COPY.presolveNote, ctx2.presolveOn(), (on) => {
+        ctx2.setPresolve(on);
+        if (!on) stopAhead();
+      }),
+      switchCtl("scaling", "Scale predicted points", "Uses past FPL points when on.", ctx2.api.scalingOn(), (on) => {
+        if (ctx2.api.setScaling(on)) location.reload();
+      }),
+      ctx2.kits.kitSourceRow({ grouped: true })
     ];
+  }
+  function switchCtl(key, title, note, at2, set) {
+    return choiceCtl(
+      key,
+      title,
+      note,
+      at2,
+      [false, true].map((on) => [on, COPY.presolveSeg(on)]),
+      (on) => {
+        set(on);
+        paintPlan();
+      }
+    );
   }
   return paintPlan;
 }
@@ -30229,7 +30306,6 @@ function settingsSheet(ctx2) {
       body.append(planSec);
       const paintPlan = planSettings(ctx2, planSec, offs);
       paintPlan();
-      body.append(ctx2.kits.kitSourceRow());
       offs.push(ctx2.store.on("data", paintPlan), ctx2.store.on("memory", paintPlan));
     }
   });
@@ -30369,153 +30445,12 @@ function shareSheet(ctx2, acc) {
 var GAPS, teamName;
 var init_you = __esm({
   "js/m/sheets/you.js"() {
+    init_ui();
     init_calls();
     init_ahead();
     init_about();
     GAPS = [0, 1e-3, 2e-3, 5e-3, 0.01];
     teamName = (ctx2) => ctx2.bundle?.entry?.team_name || ctx2.api.recent.list().find((r) => String(r.entry_id) === String(ctx2.store.get("entry")))?.team_name || `Team ${ctx2.store.get("entry") ?? ""}`.trim();
-  }
-});
-
-// js/m/team-finder.js
-var team_finder_exports = {};
-__export(team_finder_exports, {
-  mountTeamFinder: () => mountTeamFinder
-});
-function mountTeamFinder(container, openTeam) {
-  container.innerHTML = `
-    <form data-team-finder>
-      <details>
-        <summary>Find a team from a screenshot</summary>
-        <label>Paste a screenshot with \u2318V or choose an image
-          <input type="file" accept="image/*">
-        </label>
-        <label>Gameweek <select><option value="">Automatic</option></select></label>
-        <small data-team-finder-weeks role="status"></small>
-        <label>Player names <textarea rows="7" placeholder="One player per line"></textarea></label>
-        <button type="submit">Find matches</button>
-      </details>
-      <p role="status"></p>
-      <ol aria-label="Matching FPL entries" style="list-style: none; padding-inline-start: 0"></ol>
-    </form>`;
-  const form = container.querySelector("form");
-  const input = container.querySelector("input");
-  const week = container.querySelector("select");
-  const weekStatus = container.querySelector("[data-team-finder-weeks]");
-  const names = container.querySelector("textarea");
-  const button = container.querySelector("button");
-  const status2 = container.querySelector("[role=status]");
-  const results = container.querySelector("ol");
-  if (!form || !input || !week || !weekStatus || !names || !button || !status2 || !results) return;
-  function showWeeks(weeks) {
-    const selected = week.value;
-    week.replaceChildren(new Option("Automatic", ""), ...weeks.map((gw) => new Option(`Gameweek ${gw}`, String(gw))));
-    if (weeks.includes(Number(selected))) week.value = selected;
-    weekStatus.textContent = "";
-  }
-  weekStatus.textContent = "Loading cached gameweeks\u2026";
-  void teamFinderWeeks().then(({ weeks }) => showWeeks(weeks)).catch(() => {
-    if (week.options.length === 1) weekStatus.textContent = "Could not load cached gameweeks.";
-  });
-  async function search(file) {
-    if (button.disabled) return;
-    button.disabled = true;
-    results.replaceChildren();
-    status2.textContent = file ? "Reading the screenshot\u2026" : "Searching published squads\u2026";
-    try {
-      const match = await findTeam({
-        ...week.value ? { week: Number(week.value) } : {},
-        ...file ? { image: await encode(file) } : { names: names.value }
-      });
-      showWeeks(match.weeks);
-      names.value = match.names.join("\n");
-      const count = match.names.length;
-      const matched = match.matches[0]?.matched ?? 0;
-      const filters = form.querySelector("details");
-      if (filters && (count !== 15 || !match.total)) filters.open = true;
-      status2.textContent = count < 8 || count > 15 ? `Recognized ${count} players. Edit the list to include 8\u201315 player names and search again.` : match.total ? (matched === count ? `GW${match.week}: ${match.total} ${match.total === 1 ? "entry matches" : "entries match"} all ${count} recognized players.` : `No exact GW${match.week} match. Closest squads have ${matched} of ${count} recognized players.`) + (match.total > match.matches.length ? ` Showing the first ${match.matches.length}.` : "") : `No GW${match.week} squad contains all ${count} recognized players. Check the names and gameweek.`;
-      if (match.screenshot_week && match.screenshot_week !== match.week) {
-        status2.textContent = `Screenshot shows GW${match.screenshot_week}. ${status2.textContent}`;
-      }
-      for (const row of match.matches) {
-        const li = document.createElement("li");
-        const line = document.createElement("div");
-        line.style.cssText = "display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.25rem; font-size: 0.75rem; letter-spacing: -0.015em;";
-        li.append(line);
-        const link = document.createElement("a");
-        link.href = `https://fantasy.premierleague.com/entry/${row.id}/event/${match.week}`;
-        const label = row.name ?? `Entry ${row.id}`;
-        if (openTeam) {
-          const open8 = document.createElement("button");
-          open8.type = "button";
-          open8.textContent = label;
-          open8.setAttribute("aria-label", `Open ${label} in Forkcast`);
-          open8.style.cssText = "font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer;";
-          open8.addEventListener("click", () => openTeam(row.id));
-          line.append(open8);
-          link.textContent = row.name ? `FPL ${row.id}` : "FPL";
-          link.setAttribute("aria-label", `View entry ${row.id} on FPL`);
-          link.target = "_blank";
-          link.rel = "noopener";
-        } else {
-          link.textContent = row.name ? `${label} (${row.id})` : label;
-        }
-        if (row.manager) appendText(line, row.manager);
-        line.append(link);
-        if (row.missing?.length) appendText(line, `\u2212 ${row.missing.join(", ")}`, "Missing");
-        if (row.extra?.length) appendText(line, `+ ${row.extra.join(", ")}`, "Extra");
-        results.append(li);
-      }
-    } catch (error) {
-      status2.textContent = error instanceof Error ? error.message : String(error);
-    } finally {
-      button.disabled = false;
-      input.value = "";
-    }
-  }
-  input.addEventListener("change", () => void search(input.files?.[0]));
-  finders.set(form, search);
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    void search();
-  });
-}
-function appendText(line, text, meaning) {
-  const item = document.createElement("span");
-  item.textContent = text;
-  if (meaning) {
-    item.title = meaning;
-    item.setAttribute("aria-label", `${meaning}: ${text.slice(2)}`);
-  }
-  line.append(item);
-}
-async function encode(file) {
-  const image = await createImageBitmap(file);
-  try {
-    const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.width * scale));
-    canvas.height = Math.max(1, Math.round(image.height * scale));
-    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.93).split(",")[1];
-  } finally {
-    image.close();
-  }
-}
-var finders, standalone;
-var init_team_finder = __esm({
-  "js/m/team-finder.js"() {
-    init_api();
-    finders = /* @__PURE__ */ new WeakMap();
-    document.addEventListener("paste", (event) => {
-      const search = finders.get(document.querySelector("[data-team-finder]"));
-      const file = [...event.clipboardData?.files ?? []].find((item) => item.type.startsWith("image/"));
-      if (!file || !search) return;
-      event.preventDefault();
-      void search(file);
-    });
-    standalone = document.querySelector("#team-finder");
-    if (standalone instanceof HTMLElement) mountTeamFinder(standalone);
   }
 });
 
@@ -31204,7 +31139,8 @@ function createSheets(app2, { landed = (_address) => {
     return sheet;
   }
   addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && stack.length && stack[stack.length - 1].dismissible) dismiss(stack[stack.length - 1]);
+    const sheet = stack.at(-1);
+    if (e.key === "Escape" && sheet?.dismissible && !sheet.el.querySelector(":popover-open")) dismiss(sheet);
   });
   addEventListener("resize", () => stack.forEach(place));
   return {
@@ -31338,6 +31274,273 @@ function derive(b, receivedAt) {
     data.seeds = null;
   }
   return data;
+}
+
+// js/m/team-finder.js
+init_api();
+var finders = /* @__PURE__ */ new WeakMap();
+var TRANSFER_LINK = "fc:finder-transfer";
+function takeFinderTransfer() {
+  const saved = sessionStorage.getItem(TRANSFER_LINK);
+  if (!saved) return null;
+  sessionStorage.removeItem(TRANSFER_LINK);
+  return JSON.parse(saved);
+}
+function mountTeamFinder(container, openTeam) {
+  container.innerHTML = `
+    <form data-team-finder>
+      <details>
+        <summary>Find a team from a screenshot</summary>
+        <label>Drop, paste, or choose a screenshot
+          <input type="file" accept="image/*">
+        </label>
+        <label>Free transfers remaining <input name="remaining_ft" type="number" min="0" step="1" placeholder="Optional"></label>
+        <label>Gameweek <select><option value="">Automatic</option></select></label>
+        <small data-team-finder-weeks role="status"></small>
+        <label>Player names <textarea rows="7" placeholder="One per line or separated by dashes"></textarea></label>
+        <button type="submit">Find matches</button>
+      </details>
+      <p data-team-finder-status role="status"></p>
+      <div data-team-finder-other hidden><label><input type="checkbox"> Show other candidates</label></div>
+      <ol aria-label="Matching FPL entries" style="list-style: none; padding-inline-start: 0"></ol>
+    </form>
+    <dialog aria-label="Squad after transfers">
+      <h2></h2>
+      <p></p>
+      <dl></dl>
+      <form method="dialog"><button>Close preview</button></form>
+    </dialog>`;
+  const form = container.querySelector("form");
+  const input = container.querySelector("input");
+  const remaining = container.querySelector('input[name="remaining_ft"]');
+  const week = container.querySelector("select");
+  const weekStatus = container.querySelector("[data-team-finder-weeks]");
+  const names = container.querySelector("textarea");
+  const button = container.querySelector("button");
+  const status2 = container.querySelector("[data-team-finder-status]");
+  const results = container.querySelector("ol");
+  const other2 = container.querySelector("[data-team-finder-other]");
+  const showOther = other2?.querySelector("input");
+  const preview = container.querySelector("dialog");
+  if (!form || !input || !(remaining instanceof HTMLInputElement) || !week || !weekStatus || !names || !button || !status2 || !results || !other2 || !showOther || !preview)
+    return;
+  showOther.addEventListener("change", () => {
+    for (const row of results.querySelectorAll("li[data-other]")) row.toggleAttribute("hidden", !showOther.checked);
+  });
+  function showWeeks(weeks) {
+    const selected = week.value;
+    week.replaceChildren(new Option("Automatic", ""), ...weeks.map((gw) => new Option(`Gameweek ${gw}`, String(gw))));
+    if (weeks.includes(Number(selected))) week.value = selected;
+    weekStatus.textContent = "";
+  }
+  weekStatus.textContent = "Loading cached gameweeks\u2026";
+  void teamFinderWeeks().then(({ weeks }) => showWeeks(weeks)).catch(() => {
+    if (week.options.length === 1) weekStatus.textContent = "Could not load cached gameweeks.";
+  });
+  async function search(file) {
+    if (button.disabled) return;
+    const enteredNames = names.value;
+    const remainingFt = remaining instanceof HTMLInputElement ? remaining.valueAsNumber : Number.NaN;
+    button.disabled = true;
+    results.replaceChildren();
+    showOther.checked = false;
+    other2.setAttribute("hidden", "");
+    status2.textContent = file ? "Reading the screenshot\u2026" : "Searching published squads\u2026";
+    try {
+      const match = await findTeam({
+        ...week.value ? { week: Number(week.value) } : {},
+        ...Number.isNaN(remainingFt) ? {} : { remaining_ft: remainingFt },
+        ...file ? { image: await encode(file) } : { names: enteredNames }
+      });
+      showWeeks(match.weeks);
+      const count = match.names.length;
+      const matched = match.matches[0]?.matched ?? 0;
+      if (names.value === enteredNames && (file || match.total > 0 && matched === count)) {
+        names.value = match.names.join("\n");
+      }
+      const filters = form.querySelector("details");
+      if (filters && (count !== 15 || !match.total || matched < count && match.remaining_ft == null))
+        filters.open = true;
+      status2.textContent = count < 8 || count > 15 ? `Recognized ${count} players. Edit the list to include 8\u201315 player names and search again.` : match.total ? (matched === count ? `GW${match.week}: ${match.total} ${match.total === 1 ? "entry matches" : "entries match"} all ${count} recognized players.` : `No exact GW${match.week} match. Closest squads have ${matched} of ${count} recognized players.`) + (match.total > match.matches.length ? ` Showing the first ${match.matches.length}.` : "") : `No GW${match.week} squad contains all ${count} recognized players. Check the names and gameweek.`;
+      if (match.remaining_ft != null) {
+        status2.textContent = match.total ? `${match.total} ${match.total === 1 ? "team fits" : "teams fit"} with ${match.remaining_ft} free ${match.remaining_ft === 1 ? "transfer" : "transfers"} remaining. Published GW${match.week} overlap: ${matched} of ${count}.` : `No affordable GW${match.week} candidates fit with ${match.remaining_ft} free ${match.remaining_ft === 1 ? "transfer" : "transfers"} remaining.`;
+      } else if (matched < count && match.total && count === 15) {
+        status2.append(" Enter free transfers remaining to check teams with fewer matching players.");
+      }
+      if (match.screenshot_week && match.screenshot_week !== match.week) {
+        status2.textContent = `Screenshot shows GW${match.screenshot_week}. ${status2.textContent}`;
+      }
+      const hasChecks = match.matches.some((row) => row.transfers);
+      if (hasChecks) {
+        const feasible = match.matches.filter(canOpenWithTransfers).length;
+        status2.append(
+          ` ${feasible} of ${match.matches.length} checked can make the moves within budget and free transfers.`
+        );
+        status2.append(
+          ` GW${match.week + 1} transfer estimates use cached prices and the bank and free transfers carried forward from GW${match.week}.`
+        );
+        other2.toggleAttribute("hidden", feasible === match.matches.length);
+      } else if (count === 15 && match.total && matched < count && match.week < 38) {
+        status2.append(" Transfer estimates require a complete squad with unambiguous players and available prices.");
+      }
+      for (const row of match.matches) {
+        const li = document.createElement("li");
+        const canPreview = canOpenWithTransfers(row);
+        if (hasChecks && !canPreview) {
+          li.dataset.other = "";
+          li.hidden = true;
+        }
+        const line = document.createElement("div");
+        line.style.cssText = "display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.25rem; font-size: 0.75rem; letter-spacing: -0.015em;";
+        li.append(line);
+        const link = document.createElement("a");
+        link.href = `https://fantasy.premierleague.com/entry/${row.id}/event/${match.week}`;
+        const label = row.name ?? `Entry ${row.id}`;
+        if (openTeam) {
+          const open8 = document.createElement("button");
+          open8.type = "button";
+          open8.textContent = label;
+          open8.setAttribute("aria-label", `Open ${label} in Forkcast`);
+          open8.style.cssText = "font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer;";
+          open8.addEventListener("click", () => openTeam(row.id));
+          line.append(open8);
+          link.textContent = row.name ? `FPL ${row.id}` : "FPL";
+          link.setAttribute("aria-label", `View entry ${row.id} on FPL`);
+          link.target = "_blank";
+          link.rel = "noopener";
+        } else {
+          link.textContent = row.name ? `${label} (${row.id})` : label;
+        }
+        if (row.manager) appendText(line, row.manager);
+        line.append(link);
+        const details = [
+          row.overall_rank == null ? "Rank unavailable" : `Overall rank #${row.overall_rank.toLocaleString()}`,
+          row.bank == null ? "ITB unavailable" : `\xA3${row.bank.toFixed(1)}m ITB`,
+          row.ft_next == null ? "FT unavailable" : `${row.ft_next} FT for GW${match.week + 1}`
+        ];
+        appendText(line, details.join(" \xB7 "));
+        if (row.transfers) {
+          const { moves, bank_after: balance, extra_ft_needed: extra } = row.transfers;
+          const budget = balance == null ? "affordability unavailable" : balance < 0 ? `\xA3${(-balance).toFixed(1)}m short` : `affordable \xB7 \xA3${balance.toFixed(1)}m left`;
+          const free = extra == null ? "FT coverage unavailable" : extra ? `${extra} beyond available FTs` : "covered by FTs";
+          appendText(line, `${moves} ${moves === 1 ? "move" : "moves"} \xB7 ${budget} \xB7 ${free}`);
+          appendText(line, `Buy ${row.missing.join(", ")}`);
+          appendText(line, `Sell ${row.extra.join(", ")}`);
+          if (canPreview) {
+            const openPreview = document.createElement("button");
+            openPreview.type = "button";
+            const source2 = row.transfers.source_ids;
+            if (source2) {
+              openPreview.textContent = "Open with transfers";
+              openPreview.setAttribute("aria-label", `Open ${label} with transfers`);
+              openPreview.addEventListener("click", () => {
+                const transfer = { gw: match.week + 1, source: source2, target: match.target_squad.map((player) => player.id) };
+                if (openTeam) openTeam(row.id, transfer);
+                else {
+                  sessionStorage.setItem(TRANSFER_LINK, JSON.stringify({ entry: row.id, transfer }));
+                  location.assign("/m/");
+                }
+              });
+            } else {
+              openPreview.textContent = "Preview transfers";
+              openPreview.addEventListener("click", () => showPreview(preview, label, match, row));
+            }
+            li.append(openPreview);
+          }
+        } else {
+          if (row.missing?.length) appendText(line, `\u2212 ${row.missing.join(", ")}`, "Missing");
+          if (row.extra?.length) appendText(line, `+ ${row.extra.join(", ")}`, "Extra");
+        }
+        results.append(li);
+      }
+    } catch (error) {
+      status2.textContent = error instanceof Error ? error.message : String(error);
+    } finally {
+      button.disabled = false;
+      input.value = "";
+    }
+  }
+  input.addEventListener("change", () => void search(input.files?.[0]));
+  finders.set(form, search);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void search();
+  });
+}
+function canOpenWithTransfers({ transfers }) {
+  return transfers?.bank_after != null && transfers.bank_after >= 0 && transfers.extra_ft_needed === 0;
+}
+function showPreview(dialog, label, match, row) {
+  const { moves, bank_after: balance } = row.transfers;
+  dialog.querySelector("h2").textContent = `${label} \xB7 GW${match.week + 1} squad`;
+  dialog.querySelector("p").textContent = `Preview after ${moves} ${moves === 1 ? "transfer" : "transfers"} \xB7 \xA3${balance.toFixed(1)}m left \xB7 ${row.ft_next - moves} FT left`;
+  const squad = dialog.querySelector("dl");
+  squad.replaceChildren();
+  for (const [index, name] of ["Goalkeepers", "Defenders", "Midfielders", "Forwards"].entries()) {
+    const heading = document.createElement("dt");
+    heading.textContent = name;
+    const players = document.createElement("dd");
+    players.textContent = match.target_squad.filter((player) => player.position === index + 1).map((player) => row.missing.includes(player.name) ? `${player.name} (in)` : player.name).join(", ");
+    squad.append(heading, players);
+  }
+  dialog.showModal();
+}
+function appendText(line, text, meaning) {
+  const item = document.createElement("span");
+  item.textContent = text;
+  if (meaning) {
+    item.title = meaning;
+    item.setAttribute("aria-label", `${meaning}: ${text.slice(2)}`);
+  }
+  line.append(item);
+}
+function screenshotFile(data) {
+  if (!data) return;
+  const file = [...data.files].find((item) => item.type.startsWith("image/"));
+  if (file) return file;
+  for (const type of ["text/uri-list", "text/plain"]) {
+    for (const line of data.getData(type).split(/\r?\n/)) {
+      const match = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/]+={0,2})$/i.exec(line.trim());
+      if (!match) continue;
+      try {
+        return new File([Uint8Array.from(atob(match[2]), (char) => char.charCodeAt(0))], "screenshot", {
+          type: match[1]
+        });
+      } catch {
+      }
+    }
+  }
+}
+var activeSearch = () => finders.get(document.querySelector("[data-team-finder]"));
+function searchScreenshot(event, data) {
+  const search = activeSearch();
+  if (!search) return;
+  const file = screenshotFile(data);
+  if (!file) return;
+  event.preventDefault();
+  void search(file);
+}
+document.addEventListener("paste", (event) => searchScreenshot(event, event.clipboardData));
+document.addEventListener("dragover", (event) => {
+  if (activeSearch() && event.dataTransfer?.types.some((type) => ["Files", "text/uri-list", "text/plain"].includes(type))) {
+    event.preventDefault();
+  }
+});
+document.addEventListener("drop", (event) => searchScreenshot(event, event.dataTransfer));
+var standalone = document.querySelector("#team-finder");
+if (standalone instanceof HTMLElement) mountTeamFinder(standalone);
+async function encode(file) {
+  const image = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.93).split(",")[1];
+  } finally {
+    image.close();
+  }
 }
 
 // js/m/app.js
@@ -31647,6 +31850,9 @@ function renderBanner() {
   } else if (c.state === "updating") {
     kind = "updating";
     text = COPY.updating;
+  } else if (store.get("finderMessage")) {
+    kind = "updating";
+    text = store.get("finderMessage");
   }
   banner.className = `m-banner ${kind || ""}`;
   banner.hidden = !kind;
@@ -31664,6 +31870,7 @@ store.on("conn", () => {
   renderBanner();
   notify("conn");
 });
+store.on("finderMessage", renderBanner);
 var POLL_MS = { updating: 5e3, "offline-data": 6e4, ready: 12e4 };
 var pollMs = (b) => POLL_MS[b.state] ?? POLL_MS.ready;
 var BACKOFF_MS = [5e3, 1e4, 2e4, 3e4];
@@ -31979,7 +32186,7 @@ function showConnect({ error = "", tone = "", retry = null, value = "" } = {}) {
   if (land2)
     Promise.resolve().then(() => (init_about(), about_exports)).then((m) => land2.replaceWith(m.landing(ctx, { start }))).catch(() => land2.remove());
   const finder = LOOPBACK.has(location.hostname) ? h("section.m-inline-finder") : null;
-  if (finder) Promise.resolve().then(() => (init_team_finder(), team_finder_exports)).then(({ mountTeamFinder: mountTeamFinder2 }) => mountTeamFinder2(finder, firstLoad));
+  if (finder) mountTeamFinder(finder, firstLoad);
   showGate(
     h("div.m-wordmark", null, h("h1", null, "Forkcast")),
     // an error sits right under its field
@@ -32001,7 +32208,7 @@ function signOut() {
   release(api_exports, entry);
   const keys = [
     .../* @__PURE__ */ new Set([
-      ...loadSnapshot(entry) ? ["fc:snapshot"] : [],
+      ...String(local.json("fc:snapshot")?.entry) === String(entry) ? ["fc:snapshot"] : [],
       ...[`fc:ahead:sugg:${entry}`, HORIZON_KEY(entry)],
       // its fc:mem mirror: memory forget's
       ...local.keys(`fc:ahead:lu:${entry}:`)
@@ -32089,8 +32296,10 @@ function factPanel(el, lines, one = lines?.at(-1)) {
   }
   return true;
 }
-async function firstLoad(entry) {
+async function firstLoad(entryId, transfer) {
+  const entry = String(entryId);
   const my = ++loading;
+  store.set("finderMessage", null);
   clearTimeout(loader.timer);
   const was = gate.hidden && store.get("bundle") ? store.get("entry") : null;
   if (gate.hidden) showConnect({ value: entry });
@@ -32115,7 +32324,7 @@ async function firstLoad(entry) {
   };
   const back = (e) => {
     if (my !== loading) return;
-    const retry = isDown(e) || e.status >= 500 ? () => firstLoad(entry) : null;
+    const retry = isDown(e) || e.status >= 500 ? () => firstLoad(entry, transfer) : null;
     if (was != null && String(was) !== String(entry) && store.get("entry") === was) {
       hideGate();
       loader.schedule(pollMs(store.get("bundle")));
@@ -32158,9 +32367,69 @@ async function firstLoad(entry) {
     }
     if (my !== loading) return;
   }
-  return enter(entry, b, { reveal: true });
+  return enter(entry, b, {
+    reveal: true,
+    beforeReveal: transfer ? () => applyFinderTransfers(transfer, () => my === loading) : null
+  });
 }
-async function enter(entry, b, { reveal = false } = {}) {
+async function applyFinderTransfers({ gw, source: source2, target }, current2) {
+  const data = ctx.data;
+  const before = new Set(data.base.squad.map((p) => p.id));
+  const wanted = new Set(target);
+  const fail3 = (message) => store.set("finderMessage", message);
+  if (data.gw !== gw || source2.length !== before.size || !source2.every((id) => before.has(id))) {
+    return fail3(
+      `The published team no longer matches the GW${gw} search result. Search again to check the latest squad.`
+    );
+  }
+  const moves = pairMoves(
+    [...before].filter((id) => !wanted.has(id)),
+    target.filter((id) => !before.has(id)),
+    playerLookup({ base: data.base, players: data.players })
+  );
+  if (moves.some((move) => move.out == null || move.in == null) || moves.length > data.base.ft) {
+    return fail3("The squad or free transfers have changed. Search again before applying the moves.");
+  }
+  const draft = moves.reduce((d, m) => applyMove(d, gw, m.out, m.in), createDraft());
+  const check = evaluate({ base: data.base, players: data.players, draft, horizon: [gw] });
+  if (!check.ok) return fail3("These transfers no longer fit the current squad and prices.");
+  const [ahead, { snapshot: snapshot2, restore: restore2 }] = await Promise.all([Promise.resolve().then(() => (init_ahead(), ahead_exports)), Promise.resolve().then(() => (init_say(), say_exports))]);
+  if (!current2()) return;
+  store.set("finderMessage", `Opening GW${gw} with transfers\u2026`);
+  const progress = $(".m-prog-t", gate);
+  if (progress) progress.textContent = `Applying GW${gw} transfers\u2026`;
+  const deadline = Date.now() + 3e4;
+  const settledPlan = async () => {
+    while (current2() && Date.now() < deadline) {
+      const plan3 = ahead.plan(ctx);
+      if (plan3 && !plan3.healing) return plan3;
+      await wait(150);
+    }
+    return null;
+  };
+  let plan2 = await settledPlan();
+  if (!current2()) return;
+  if (!plan2) return fail3("Forkcast is still loading this plan. Try opening the transfer result again.");
+  const original = snapshot2(ctx);
+  const expected = check.gws[0];
+  const confirmed = (week) => week?.squad.length === wanted.size && week.squad.every((id) => wanted.has(id)) && week.ft === expected.ft && week.used === expected.used && week.hits === expected.hits && week.bank === expected.bank;
+  let changed = false;
+  while (current2() && plan2) {
+    const week = ahead.weekOf(plan2, gw);
+    if (confirmed(week)) return store.set("finderMessage", null);
+    const next = moves.find(
+      (m) => !week?.moves.some(({ out, in: inn }) => out === m.out && inn === m.in) && !ahead.addYours(ctx, plan2, gw, m.out, m.in).problem
+    );
+    if (!next || !ahead.sellOut(ctx, gw, next.out, next.in)) break;
+    changed = true;
+    plan2 = await settledPlan();
+    if (!ahead.weekOf(plan2, gw)?.moves.some(({ out, in: inn }) => out === next.out && inn === next.in)) break;
+  }
+  if (!current2()) return;
+  if (changed) restore2(ctx, original);
+  fail3("Forkcast could not apply all the transfers with the expected bank and free transfers.");
+}
+async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   store.set("entry", entry);
   recent.add(entry, b.entry || {});
   drop();
@@ -32174,6 +32443,7 @@ async function enter(entry, b, { reveal = false } = {}) {
   loader.schedule(pollMs(b));
   showScreen();
   await ensureMounted();
+  await beforeReveal?.();
   hideGate();
 }
 var STUDIO_ROUTES = /^#\/(lab|planner|plan|dashboard|players|compare|fixtures|runs|backtests|preview|data|docs)(?:[/?]|$)/;
@@ -32186,6 +32456,11 @@ async function boot() {
   if (studioLink()) return;
   setToastsOff();
   applyTheme();
+  const finder = takeFinderTransfer();
+  if (finder) {
+    showConnect({ value: String(finder.entry) });
+    return firstLoad(finder.entry, finder.transfer);
+  }
   document.addEventListener("touchstart", () => {
   }, { passive: true });
   renderBanner();
