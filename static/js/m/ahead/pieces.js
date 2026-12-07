@@ -9,7 +9,7 @@ import { attach, pinChip, solveKept } from '../memory.js';
 import { chipRoads, keepChipRoad } from '../memory/chip-cache.js';
 import {
   asYours,
-  baked,
+  bump,
   compare,
   isFrozen,
   leftBehind,
@@ -95,7 +95,7 @@ export function weekFacts(P, w) {
 export const nextFts = (P, w) =>
   w.gw < P.end ? E.nextFt(w.ft ?? 1, w.used ?? 0, E.ftGrant(P.season, w.gw + 1)) : null;
 
-/** The GWs Chips… was opened on for the team on screen (app.js askChips): only their chips are solved (chipPreps;
+/** The GWs Chips… was opened on for the team on screen (app.js askChips): only their chip options are solved (chipPreps;
  *  owner, 2026-10-28). → [gw] */
 export const chipsAsked = (ctx) => {
   const v = ctx.store?.get('chipsAt');
@@ -193,10 +193,8 @@ export const chipsAvail = (P, g) => {
 /** A Free Hit or Wildcard week ('fh' | 'wc'), whose moves are the squad the chip makes, or null. */
 export const squadWeek = (w) => (w?.chip === 'fh' || w?.chip === 'wc' ? w.chip : null);
 /**
- * A Free Hit or Wildcard week's gain against the same plan without that chip, the chip toast's measure off the hold
- * (chipPlan): your plan against the bundle road that is your plan with that GW's chip pin taken off (baked; the
- * model's own chip there: a 'none' chip pin), your lineups on it (asYours) → {delta, label} | null while no such road
- * is in; then the gain the chip's own toast said (chipTold), as long as your rules stand. Once per plan view. Under
+ * A Free Hit or Wildcard week's gain against the shared no-chip plan (chipPreps), with the edit's previous plan
+ * (chipTold) available while the comparison is prepared and your rules stand. Under
  * your team as it is, against rolling instead (chipWeekGain; owner, 2026-10-22). Bench Boost and Triple Captain
  * compare the current lineup with the same lineup without that chip, using the shared points calculation. They
  * need neither a separate solve nor the temporary edit receipt, including after a reload or a lineup change.
@@ -247,22 +245,19 @@ export function chipCompare(ctx, P, g, candidate, reference) {
   return gws.length && a && b ? compare(ctx, a, b) : null;
 }
 export function chipGain(ctx, P, g) {
+  const w = weekOf(P, g);
+  if (squadWeek(w)) {
+    const ref = chipPreps(ctx, P).baseline?.(g);
+    return (ref?.state === 'ready' && chipCompare(ctx, P, g, P, ref.plan)) || toldOf(P, g);
+  }
+  if (w?.chip !== 'bb' && w?.chip !== 'tc') return null;
   let by = CHIP_GAINS.get(P);
   if (!by) {
     by = new Map();
     CHIP_GAINS.set(P, by);
   }
-  if (!by.has(g)) {
-    const w = weekOf(P, g);
-    if (w?.chip === 'bb' || w?.chip === 'tc') {
-      by.set(g, chipCompare(ctx, P, g, P, withoutScoringChip(P, g)));
-    } else {
-      const id = `chip:${g}`;
-      const ref = P.pins.some((p) => p.id === id) ? baked(ctx, [], [id], P) : baked(ctx, [pinChip(g, null)], [], P);
-      by.set(g, ref?.weeks ? chipCompare(ctx, P, g, P, asYours(ctx, ref)) : null);
-    }
-  }
-  return by.get(g) ?? (P.mem && typeof P.mem === 'object' ? toldOf(P, g) : null) ?? null;
+  if (!by.has(g)) by.set(g, chipCompare(ctx, P, g, P, withoutScoringChip(P, g)));
+  return by.get(g);
 }
 /** Your Wildcard or Free Hit week's number (the week line's, Chips…'s row; owner, 2026-10-22): under your team as it is
  *  your chip's plan against the week's roll plan, Forkcast's later moves on both sides (weekRollOf, weekGain; vsRollOf
@@ -551,8 +546,9 @@ function pumpPreps(ctx, P, items) {
   const viewed = Number(ctx.store.get('gw'));
   const order = (x) => (x.gw === viewed ? 0 : 4) + (x.reference ? 0 : x.taken ? 2 : 1);
   const asked = chipsAsked(ctx);
+  // The viewed card needs its no-chip reference even when Chips hasn't been opened.
   const next = items
-    .filter((x) => asked.includes(x.gw) && !PREPS.has(x.key))
+    .filter((x) => ((x.reference && x.gw === viewed) || asked.includes(x.gw)) && !PREPS.has(x.key))
     .sort((a, b) => order(a) - order(b) || a.gw - b.gw)[0];
   if (!next) return;
   // your plan's heal first; a Wish this browser is solving keeps the speculative slot (api.solve would
@@ -574,6 +570,7 @@ function pumpPreps(ctx, P, items) {
           prepKeep(next.key, res.road ?? 'error');
           if (res.road && res.version != null && res.version === P.b.version)
             keepChipRoad(ctx.api?.local, P.entry, next.key, res.road);
+          if (next.reference && ours() && attach()?.ctx === ctx) bump(ctx);
         } else if (ours()) PREP.until = Date.now() + PREP_TIMING.again; // superseded (a Wish took the slot) or cancelled (a full queue)
       },
       () => {

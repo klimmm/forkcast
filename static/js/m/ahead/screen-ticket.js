@@ -833,20 +833,18 @@ export function ticketPart(V) {
       offer(constrained);
     } else if (w.chip && (chipSquad ? w.moves.length : !asked && !showing)) {
       // Bench Boost and Triple Captain leave the same week's transfers available. Once asked, use the regular
-      // transfer suggestion flow. A Free Hit or Wildcard's squad changes stay in the Week sheet.
+      // transfer suggestion flow.
       const cmp = chipGain(ctx, P, g);
+      const changes = chipSquad ? lineRow(plural(w.moves.length, 'change')) : null;
+      const gain = cmp
+        ? moveLine(ctx, cmp.delta, false, cmp.gws.length, COPY.planVs(true), true, shownDelta(cmp), null, {
+            explanation:
+              `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` +
+              (cmp.gws.at(-1) > P.end ? ` After GW${P.end}, both plans keep their permanent squads.` : ''),
+          })
+        : null;
       title = withMine(chipName(w.chip));
-      line = withCompare(
-        cmp
-          ? moveLine(ctx, cmp.delta, false, cmp.gws.length, COPY.planVs(true), true, shownDelta(cmp), null, {
-              explanation:
-                `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` +
-                (cmp.gws.at(-1) > P.end ? ` After GW${P.end}, both plans keep their permanent squads.` : ''),
-            })
-          : M?.sq
-            ? plural(w.moves.length, 'change')
-            : null,
-      );
+      line = withCompare(changes && gain ? h('div', null, changes, gain) : (changes ?? gain));
       if (!chipSquad && P.editable && !inkAt(ctx, P, g)) left = askLeft();
       right = onward;
     } else if (M?.live) {
