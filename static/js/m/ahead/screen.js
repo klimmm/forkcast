@@ -1017,7 +1017,7 @@ export function mount(el, ctx) {
     railWrap.scrollLeft +=
       direction * Math.max(1, railWrap.clientWidth - (railWrap.querySelector('.ah-tick')?.offsetWidth ?? 0));
   };
-  const pageButton = (direction, label, glyph) =>
+  const pageButton = (direction, label) =>
     h(
       'button.ah-pageweeks',
       {
@@ -1025,10 +1025,10 @@ export function mount(el, ctx) {
         'aria-label': label,
         onClick: () => pageWeeks(direction),
       },
-      glyph,
+      icon('chevron'),
     );
-  const earlier = pageButton(-1, 'Show earlier gameweeks', '‹');
-  const later = pageButton(1, 'Show later gameweeks', '›');
+  const earlier = pageButton(-1, 'Show earlier gameweeks');
+  const later = pageButton(1, 'Show later gameweeks');
   function updateWeekArrows() {
     earlier.disabled = railWrap.scrollLeft <= 1;
     later.disabled = railWrap.scrollLeft + railWrap.clientWidth >= railWrap.scrollWidth - 1;

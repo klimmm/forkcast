@@ -1563,7 +1563,8 @@ back the next card rises over it */
 .m-screen.ah .ah-tkbody .ah-tkpad.l { display: none; }
 .m-screen.ah .ah-stack > .ah-blockhost { grid-row: 2; min-width: 0; }
 .m-screen.ah .ah-weekpicker { grid-row: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; border-radius: 12px; background: var(--track); }
-.m-screen.ah .ah-pageweeks { width: 1.65rem; height: 2.5rem; padding: 0; border: 0; background: transparent; color: var(--tk-ink); font-size: 1.25rem; cursor: pointer; }
+.m-screen.ah .ah-pageweeks { display: grid; place-items: center; width: 1.65rem; height: 2.5rem; padding: 0; border: 0; background: transparent; color: var(--tk-ink); cursor: pointer; }
+.m-screen.ah .ah-pageweeks:first-child .icon { transform: rotate(180deg); }
 .m-screen.ah .ah-pageweeks:disabled { visibility: hidden; }
 .m-screen.ah .ah-railwrap { display: flex; overflow-x: auto; border-radius: 12px; background: var(--track); }
 .m-screen.ah .ah-history { display: flex; align-items: center; }
