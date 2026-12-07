@@ -66,7 +66,7 @@ import * as ui from '../ui.js';
 import { fill, fmt, h } from '../ui.js';
 import * as api from './api.js';
 import * as calls from './calls.js';
-import { release as releaseMemory } from './memory.js';
+import { attach, release as releaseMemory } from './memory.js';
 import { COPY as PICK, readId, teamPicker } from './picker.js';
 import { $, createSheets } from './shell/sheets.js';
 import { createStore, derive, horizonOf, reachOf } from './shell/store.js';
@@ -93,6 +93,12 @@ const HORIZON_KEY = (entry) => `fc:horizon:${entry}`;
  *  '--later-gap=0.001' - remove it": TORPEDO's GW11-14 plan 1.00 → 0.68 s exact, every week's transfers the same; its
  *  GW12 card solve 1.64 s both ways; was 0.1% for the later rounds since 11-03), in localStorage for every team. */
 // (a new key, owner 2026-11-06: one browser's stored 1% against the default's 0.1% was two ways of solving one team)
+const HIT_COST_KEY = 'fc:hit-cost';
+const LOOKAHEAD_KEY = 'fc:lookahead';
+const numericOverride = (key) => {
+  const saved = api.local.get(key);
+  return saved == null ? null : Number(saved);
+};
 const GAP_KEY = 'fc:gap2';
 // Settings → Solve ahead (owner, 2026-11-11: "a switch so it makes no pre-solve and every solve is on request - by default
 // without pre-solve"): '1' on, else off
@@ -229,6 +235,27 @@ const ctx = {
     api.local.set(HORIZON_KEY(store.get('entry')), String(n));
     return ctx.refresh();
   },
+  resetSettings: () => {
+    ctx.setPresolve(false);
+    const mem = attach(ctx);
+    if (mem.getPlan()?.hitsMax != null) mem.setHitsMax(null);
+    const horizonKey = HORIZON_KEY(store.get('entry'));
+    const hadHorizon = api.local.get(horizonKey) != null;
+    api.local.set(horizonKey, null);
+    ctx.setSolverOption('hitCost', null);
+    ctx.setSolverOption('lookahead', null);
+    ctx.setGap(GAP_DEFAULT);
+    store.set('darkMode', null);
+    kits.setKitSource('drawn');
+    if (api.scalingOn() && api.setScaling(false)) location.reload();
+    else if (hadHorizon) void ctx.refresh();
+  },
+  setSolverOption: (option, value) => {
+    const key = { hitCost: HIT_COST_KEY, lookahead: LOOKAHEAD_KEY }[option];
+    api.local.set(key, value == null ? null : String(value));
+    const data = store.get('data');
+    if (data && (data[option] ?? null) !== value) store.set('data', { ...data, [option]: value });
+  },
   gap: () => gapOf(),
   // (the plan's data anew with it: every solve's values from it, so each is asked again under the new gap)
   setGap: (g) => {
@@ -261,7 +288,10 @@ function status() {
 
 // ================================================================ theme
 
-function applyTheme(dark) {
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme() {
+  const dark = store.get('darkMode') ?? systemDark.matches;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document
     .querySelector('meta[name="theme-color"]')
@@ -517,7 +547,7 @@ async function fetchBundle(entry, { refresh = false, prev = null } = {}) {
       key: null,
       at: 0,
     });
-  const w = weeksOf(entry, prev ?? undefined);
+  const w = weeksOf(entry, null);
   let b = await api.getBundle(entry, { refresh, have, hl, w, cl: true, fa: true });
   // the release this page runs, from the first bundle's reply: no HEAD of the page at boot (owner, 2026-11-12)
   if (!heard) reloadIfReleased(Promise.resolve(api.heardRelease()));
@@ -679,9 +709,19 @@ function accept(entry, b, { at = Date.now(), offline = false, snapshot = false }
   if (snapshot && !offline) api.waitBare();
   else api.holdBare(offline ? null : b.bare, b.version ?? null);
   if (changed) {
-    const data = { ...derive(b, at), gap: gapOf() };
+    const data = {
+      ...derive(b, at),
+      gap: gapOf(),
+      hitCost: numericOverride(HIT_COST_KEY),
+      lookahead: numericOverride(LOOKAHEAD_KEY),
+    };
     const gw = store.get('gw');
-    if (wantA || !Number.isFinite(gw) || !data.horizon.includes(gw)) store.set('gw', data.gw);
+    if (
+      wantA ||
+      !Number.isFinite(gw) ||
+      (!data.horizon.includes(gw) && !b.entry?.history?.some((week) => week.gw === gw && gw < data.gw))
+    )
+      store.set('gw', data.gw);
     wantA = false;
     store.set({ bundle: b, data });
     if (!offline && !snapshot) api.saveSnapshot(entry, b);
@@ -1217,7 +1257,9 @@ function studioLink() {
 async function boot() {
   if (studioLink()) return;
   ui.setToastsOff(); // no toasts on the phone (owner, 2026-11-12, "remove all pop up plates from above")
-  applyTheme(store.persist('darkMode', true));
+  store.persist('darkMode', null);
+  applyTheme();
+  systemDark.addEventListener('change', applyTheme);
   store.on('darkMode', applyTheme);
   const finder = takeFinderTransfer();
   if (finder) {

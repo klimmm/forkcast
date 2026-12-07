@@ -33,7 +33,7 @@ import {
   sayBuyProblem,
   presolveTaps,
 } from '../ahead.js';
-import { weekPills, sortsOf, orderOf, sortChips, barTop, bars, ownWeeks, who, found, SORTS } from './buylist.js';
+import { weekPills, sortsOf, orderOf, sortChips, barTop, bars, playerWeeks, who, found, SORTS } from './buylist.js';
 import { requestSaleSuggestion, saleSuggestionTap } from '../ahead/presolve.js';
 
 const CAP = 30;
@@ -57,6 +57,7 @@ export function open(ctx, rawOut, rawGw) {
     q: '',
     busy: false,
   };
+  const pickerWeeks = playerWeeks(P0, st.g, P0.gws);
   const cache = new Map();
   const pos = P0.L.pos(out);
   const word = POS_WORD[pos] || 'player';
@@ -172,7 +173,7 @@ export function open(ctx, rawOut, rawGw) {
         hitNote.hidden = !anyHit;
         weekPills(
           pills,
-          P.gws,
+          pickerWeeks,
           st.g,
           (g) => valid.includes(g),
           (g) => {
@@ -205,7 +206,7 @@ export function open(ctx, rawOut, rawGw) {
           .filter((o) => !q || found(o.row, q))
           .sort((a, b) => Number(last(a)) - Number(last(b)) || by(a, b))
           .filter((_o, i) => i < CAP);
-        const weeks = ownWeeks(P, st.g),
+        const weeks = playerWeeks(P, st.g),
           top = barTop(L, shown, weeks);
         fill(
           list,

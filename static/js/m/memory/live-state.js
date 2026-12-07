@@ -118,7 +118,11 @@ export function statePart(V) {
   const lockedNow = () => frozenNow().length > 0;
   const composeNow = (list = pinsNow()) => {
     const { S } = V;
-    return composePins(list, { from: S.A, to: endNow() });
+    return {
+      ...composePins(list, { from: S.A, to: endNow() }),
+      lookahead: V.ctx.data?.lookahead,
+      hitCost: V.ctx.data?.hitCost,
+    };
   };
   /** GW A's squad as the entry has it (the squad going into GW A: a Roll there keeps it). */
   const ownedNow = () => {

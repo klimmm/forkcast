@@ -507,6 +507,7 @@ function swapKept(ctx, P, g, pl, a) {
     road = got?.weeks?.[g]?.road,
     mem = memOf(ctx);
   if (!road || !a || DRY) return;
+  if (road.weeks?.length !== P.gws.length || !P.gws.every((gw, i) => road.weeks[i].gw === gw)) return;
   if (E.CHIPS.some((chip) => a.values[chip]?.some((gw) => Number(gw) > 0))) return;
   const after = P.gws.filter((x) => x > g),
     rolled = new Set(
@@ -1908,19 +1909,20 @@ export function removeMove(ctx, m) {
   });
 }
 
-/** Every transfer of yours in GW g taken back in one edit: the card's Undo, which names them all (owner, 2026-11-05, "why
- *  ... when i click undo it not undo it and keep silva transfer"). → bool */
-export function removeWeek(ctx, g) {
-  const P = plan(ctx),
-    own = (weekOf(P, g)?.moves || []).map((m) => ({ ...m, gw: g }));
+/** Undo the latest recorded transfer in this week, including a later buy-back that depends on its sale. */
+export function undoLastTransfer(ctx, g) {
+  const P = plan(ctx);
+  const move = movesInOrder(P, weekOf(P, g)).findLast((m) => pinOfMove(P, { ...m, gw: g }));
+  if (!move) return false;
   // …and a later week's swap that buys back a player this week sells: with this week's sale undone he is yours, the
   // buy can't stand, and the plan it asked for failed, the Undo taking nothing back (qa-tk110 j-moves-undo-earlier: GW11
   // Muharemović → Van Hecke, GW12 Gabriel → Muharemović, Undo in GW11 left both)
-  const sold = new Set(own.map((m) => Number(m.out)));
   const back = P.gws
     .filter((x) => x > g)
-    .flatMap((x) => (weekOf(P, x)?.moves || []).filter((m) => sold.has(Number(m.in))).map((m) => ({ ...m, gw: x })));
-  const moves = [...own, ...back];
+    .flatMap((x) =>
+      (weekOf(P, x)?.moves || []).filter((m) => Number(m.in) === Number(move.out)).map((m) => ({ ...m, gw: x })),
+    );
+  const moves = [{ ...move, gw: g }, ...back];
   if (g === P.A && isLive(ctx)) {
     toastOf(ctx)(COPY.live(P.A), 'warn');
     return false;

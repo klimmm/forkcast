@@ -294,7 +294,9 @@ export function healPart(V) {
       S.error = {
         code: 'http',
         plain: ctx.api?.plain ? ctx.api.plain(e) : COPY.unfinished,
-        detail: e?.message || String(e),
+        status: e?.status,
+        message: e?.message || String(e),
+        detail: e?.detail || e?.message || String(e),
       };
       emit('error');
       return { state: 'error', error: S.error };

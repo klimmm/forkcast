@@ -2,7 +2,7 @@
 
 import * as E from '../../plan/engine.js';
 import { fitFixtures } from '../../plan/pitch.js';
-import { flick, fmt, h, holdTouch, icon, reduceMotion, roving, statusInfo, svg } from '../../ui.js';
+import { fill, flick, fmt, h, holdTouch, icon, reduceMotion, roving, statusInfo, svg } from '../../ui.js';
 import { CHIPS_OFF, COPY, pricePlate } from '../calls.js';
 import { inkAt, isLive, pitchChoice } from './buys.js';
 import { GRIP_MS, LEARN_KEY, LONG_MS, memOf, plan, TC_MS, waitView } from './core.js';
@@ -308,6 +308,12 @@ export function mount(el, ctx) {
     get ctl() {
       return ctl;
     },
+    get renderHistory() {
+      return renderHistory;
+    },
+    get revealWeek() {
+      return revealWeek;
+    },
     get ctx() {
       return ctx;
     },
@@ -590,9 +596,6 @@ export function mount(el, ctx) {
     get atEdge() {
       return atEdge;
     },
-    get holdStack() {
-      return holdStack;
-    },
     get spanOf() {
       return spanOf;
     },
@@ -753,7 +756,7 @@ export function mount(el, ctx) {
     entryKey,
     topRow,
   } = linePart(V);
-  const { adviceOf, bindStack, firstCard, fitRows, holdStack, paintTicket, sizeTitle } = ticketPart(V);
+  const { adviceOf, bindStack, firstCard, fitRows, paintTicket, sizeTitle } = ticketPart(V);
   const { renderDecks, spanOf, statusLine, numParts, takeFrom, landMotion, openPlace, closePlace } = decksPart(V);
   const { drawPlace, weekSheet } = placePart(V);
   const {
@@ -917,10 +920,14 @@ export function mount(el, ctx) {
   // group's (ui.roving: one Tab stop, the viewed GW; arrows wrap, Home / End), a key moving the week as a tap on its
   // tile does
   const hint = h('div.ah-hint', { 'aria-hidden': 'true' });
-  const ticks = roving(h('div.ah-ticks', { role: 'radiogroup', 'aria-label': 'Gameweek' }), {
-    pick: (b) => setGw(Number(b.dataset.gw)),
-  });
-  const rail = h('div.ah-rail', null, h('span.ah-thumb', { 'aria-hidden': 'true' }), ticks);
+  const ticks = roving(
+    h('div.ah-ticks', { role: 'radiogroup', 'aria-label': 'Gameweek', 'aria-orientation': 'horizontal' }),
+    {
+      pick: (b) => setGw(Number(b.dataset.gw)),
+    },
+  );
+  const thumb = h('span.ah-thumb', { 'aria-hidden': 'true' });
+  const rail = h('div.ah-rail', null, ticks);
   const totalEl = h('span.ah-total.sr-only'); // the window's total, the switcher's accessible summary
   // the total's change as it shows (renderTotal), said politely: the line drawing it is hidden from assistive tech, and
   // an edit that lands at once says no number in its toast (B24)
@@ -929,9 +936,12 @@ export function mount(el, ctx) {
   // paintWait), never its every second
   const waitSaid = h('span.sr-only', { role: 'status' }),
     waitV = waitView();
+  const historyTiles = h('div.ah-history');
   const railWrap = h(
     'nav.ah-railwrap',
     { 'aria-label': 'Gameweeks', dataset: { nopull: '' } },
+    thumb,
+    historyTiles,
     rail,
     totalEl,
     totSaid,
@@ -975,7 +985,72 @@ export function mount(el, ctx) {
   const HINTS = [[chipsHint, 'chips']];
   // the line every GW under the status bar, over the GW tiles' top (sayCheer: for as long as it plans, else once a GW)
   const cheerEl = h('div.ah-cheer.m-facts', { role: 'status', hidden: true });
-  const ctl = h('div.ah-ctl', null, railWrap, hint, cheerEl);
+  let historyRows, historyStart, historyEntry, visibleWeek;
+  function renderHistory() {
+    const { entry } = ctx.bundle;
+    const start = ctx.data?.gw;
+    if (historyRows === entry.history && historyStart === start && historyEntry === entry.id) return;
+    if (historyStart !== start || historyEntry !== entry.id || !historyTiles.childElementCount) visibleWeek = null;
+    historyRows = entry.history;
+    historyStart = start;
+    historyEntry = entry.id;
+    fill(
+      historyTiles,
+      (entry.history ?? [])
+        .filter((week) => week.gw < start)
+        .map((week) =>
+          h(
+            'button.ah-tick',
+            {
+              dataset: { gw: week.gw },
+              type: 'button',
+              onClick: () => setGw(week.gw),
+              'aria-label': `GW${week.gw}, ${week.points == null ? 'score pending' : `${week.points} points`}. View lineup`,
+            },
+            h('span.g', null, `GW${week.gw}`),
+            h('span.p.m-num', null, week.points == null ? 'Pending' : `${week.points} pts`),
+          ),
+        ),
+    );
+  }
+  const pageWeeks = (direction) => {
+    railWrap.scrollLeft +=
+      direction * Math.max(1, railWrap.clientWidth - (railWrap.querySelector('.ah-tick')?.offsetWidth ?? 0));
+  };
+  const pageButton = (direction, label, glyph) =>
+    h(
+      'button.ah-pageweeks',
+      {
+        type: 'button',
+        'aria-label': label,
+        onClick: () => pageWeeks(direction),
+      },
+      glyph,
+    );
+  const earlier = pageButton(-1, 'Show earlier gameweeks', '‹');
+  const later = pageButton(1, 'Show later gameweeks', '›');
+  function updateWeekArrows() {
+    earlier.disabled = railWrap.scrollLeft <= 1;
+    later.disabled = railWrap.scrollLeft + railWrap.clientWidth >= railWrap.scrollWidth - 1;
+  }
+  railWrap.addEventListener('scroll', updateWeekArrows);
+  function revealWeek(g) {
+    if (!railWrap.clientWidth) return;
+    const tile = railWrap.querySelector(`.ah-tick[data-gw="${g}"]`);
+    if (!tile) return;
+    const box = tile.getBoundingClientRect();
+    const view = railWrap.getBoundingClientRect();
+    thumb.style.width = `${box.width}px`;
+    thumb.style.transform = `translateX(${box.left - view.left + railWrap.scrollLeft}px)`;
+    updateWeekArrows();
+    if (visibleWeek === g) return;
+    const earlierSlots = Math.max(0, Math.floor((view.width / box.width - 1) / 2));
+    railWrap.scrollLeft += box.left - view.left - earlierSlots * box.width;
+    updateWeekArrows();
+    visibleWeek = g;
+  }
+  const picker = h('div.ah-weekpicker', null, earlier, railWrap, later);
+  const ctl = h('div.ah-ctl', null, picker, hint, cheerEl);
   // the week line (renderWeek: the viewed GW's plan in one row, its Week sheet behind it); the preseason line takes its
   // place
   const strip = h('div.ah-blockhost');
@@ -1029,13 +1104,15 @@ export function mount(el, ctx) {
         if (pm) fitFixtures(pm);
         fitRail();
         fitRows(strip);
-        redeck();
+        revealWeek(ctx.store.get('gw'));
+        if (!pitchHost.classList.contains('historical')) redeck();
       })
     : null;
   refitPitch?.observe(el);
-  refitPitch?.observe(pitchHost);
+  refitPitch?.observe(pitchHost.parentElement);
   refitPitch?.observe(remProbe);
   refitPitch?.observe(slot);
+  refitPitch?.observe(strip);
   // the header's height (its GW line wrapping or not: a new countdown, deadline or re-plan status) refits the pitch
   // (fitPitch's key) and places the switcher under it
   refitPitch?.observe(head);
@@ -1166,22 +1243,30 @@ export function mount(el, ctx) {
   /** The last gesture whose pointerup acted (spend: its point), while its click may still come: that click is swallowed
    *  (spentClick, below). */
   const spent = { on: false, x: 0, y: 0 };
-  rail.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    S.drag = { rail: { x: e.clientX, y: e.clientY, dragging: false, pid: e.pointerId, edge: atEdge(e), end: railEnd } };
+  railWrap.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || (historyTiles.childElementCount && e.pointerType === 'touch')) return;
+    S.drag = {
+      rail: {
+        x: e.clientX,
+        y: e.clientY,
+        dragging: false,
+        pid: e.pointerId,
+        edge: atEdge(e),
+        scrollStart: railWrap.scrollLeft,
+        end: railEnd,
+      },
+    };
   });
-  rail.addEventListener('pointermove', (e) => {
+  railWrap.addEventListener('pointermove', (e) => {
     const st = S.drag?.rail;
     if (!st || st.pid !== e.pointerId) return;
     const dx = e.clientX - st.x,
       dy = e.clientY - st.y;
-    // a scrub once the finger goes sideways (over 10 px, more than up or down); one that goes up or down first is the
-    // page's scroll (the switcher is pan-y: pointercancel ends it), never a pick of the week under it
-    if (!st.dragging && !st.edge && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+    if (!st.dragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
       st.dragging = true;
       rail.classList.add('dragging');
       try {
-        rail.setPointerCapture(e.pointerId);
+        railWrap.setPointerCapture(e.pointerId);
       } catch {
         /* synthetic pointer */
       }
@@ -1190,13 +1275,21 @@ export function mount(el, ctx) {
       return;
     }
     if (!st.dragging) return;
+    if (historyTiles.childElementCount) {
+      railWrap.scrollLeft = st.scrollStart - dx;
+      return;
+    }
+    if (railWrap.scrollWidth > railWrap.clientWidth) {
+      const bounds = railWrap.getBoundingClientRect();
+      if (e.clientX > bounds.right - 20 || e.clientX < bounds.left + 20) railWrap.scrollLeft += e.movementX;
+    }
     // a GW past the plan (edgeTicks) is passed over: its word comes from a tap, not from every scrub across it
     const tk = tickAt(e.clientX, e.clientY);
     const gg = tk && !tk.classList.contains('edge') ? Number(tk.dataset.gw) : NaN;
     if (Number.isFinite(gg) && gg !== Number(ctx.store.get('gw'))) setGw(gg);
   });
-  rail.addEventListener('pointerup', railEnd);
-  rail.addEventListener('pointercancel', railEnd);
+  railWrap.addEventListener('pointerup', railEnd);
+  railWrap.addEventListener('pointercancel', railEnd);
   rail.addEventListener('contextmenu', (e) => e.preventDefault());
   // the keys: the tiles' radio group (ui.roving, where ticks is made)
 
@@ -1209,7 +1302,7 @@ export function mount(el, ctx) {
     // is a plate; owner, 2026-10-25); a card's mark (cardMarks: its 44 px target over the card, review 7 B13) still
     // starts the pitch's swipe, its tap its own
     if (e.button > 0 || e.target.closest('.ah-place, .ah-decks button:not(.ah-cm:not(.tno))')) return;
-    const P = plan(ctx);
+    const P = pitchHost.classList.contains('historical') ? null : plan(ctx);
     // the C's armband or the V's
     const badge = e.target.closest('.pm-badge[data-badge="c"], .pm-badge[data-badge="v"]');
     const bare = benchBare(e);

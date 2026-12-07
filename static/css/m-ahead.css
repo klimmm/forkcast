@@ -128,7 +128,7 @@ in"; never a blank line, never a Wildcard's "WC" twice), then its points (.p). T
 its marks never */
 .ah-tick .g { display: flex; align-items: baseline; justify-content: center; gap: 0; min-width: 0; }
 .ah-tick .gn, .ah-tick .dots { flex: none; }
-.ah-tick :is(.g, .p) { height: 1.3em; }
+.ah-tick .p { height: 1.3em; }
 .ah-tick .c { flex: 0 1 auto; min-width: 0; margin-left: 4px; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ah-tick .p { flex: none; font: 600 var(--t-sub)/1.3 var(--f-text); white-space: nowrap; color: var(--ink); }
 .ah-tick.pencil .c { color: var(--muted); }
@@ -1364,7 +1364,7 @@ card is under "Keep" */
   --tk-night: #103f26; --tk-paper: #fff; --tk-paper2: #e6e9ee; --tk-ink: #14171a; --tk-mute: #5f6670; --tk-go: #01FC7A; --tk-out: #d8342b; --tk-wait: #475D50;
   --tk-xp: #2B5BB8; --tk-xp-d: #9CC0FF;
   --tk1: calc(22rem / 17); --tk2: calc(18rem / 17); --tk3: calc(15rem / 17); --tk4: calc(13rem / 17);
-  --ah-tab-h: calc(27rem / 17); --ah-ticket-h: calc(208rem / 17); --ah-stack-gap: 8px;
+  --ah-card-height: calc(var(--ah-ticket-h) + clamp(3.25rem, 100svh - 610px, 6rem)); --ah-tab-h: calc(27rem / 17); --ah-ticket-h: calc(208rem / 17); --ah-stack-gap: 8px;
   /* the pitch never under its rows, at any text size: the page scrolls instead */
   --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 34px) + 40px);
   display: flex; flex-direction: column; background: var(--tk-night); padding-bottom: 10px; font-family: var(--f-text); font-weight: 500;
@@ -1387,14 +1387,15 @@ card is under "Keep" */
 greene pitch and perspective and fdr/ others ratings / price changes steichs dissapeared fix"); the name and data plates
 FPL's, no shirt tiles */
 .m-screen.ah .ah-pitchwrap { position: relative; flex: none; }
-.m-screen.ah .ah-pitch { flex: none; height: max(var(--ah-pitch-floor), var(--ah-pitch-fit, 300px)); margin: 0; border-radius: 0; container-type: size; }
+/* The reference pitch, including its bench, measures 688 by 748. */
+.m-screen.ah .ah-pitch { flex: none; aspect-ratio: 688 / 748; height: auto; min-height: var(--ah-pitch-floor); margin: 0; border-radius: 0; container-type: size; }
 .m-screen.ah .ah-pitch.band { --ah-band: 0px !important; margin-top: 0; }
 .m-screen.ah .ah-pitch .pm { --pm-x2: 0px; --pm-plate: max(calc(var(--tk4) * 1.1), 13px); --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 34px); --pm-kh: calc(var(--pm-h) - var(--tk4) * 1.1 - var(--tk4) * 1.2); --pm-bl: 0px; --pm-bl-gap: 0px; --pm-bench-pad: 3px; --pm-foot: 4px;
   /* The compact header has no second line. Lift the turf's former 2.69% top inset into that freed space while keeping
      the goal and player rows at their established positions. */
   --pm-turf-clip: polygon(8.59% 1.97%, 9.23% 1.01%, 10.26% .36%, 11.92% 0%, 88.08% 0%, 89.74% .36%, 90.77% 1.01%, 91.41% 1.97%, 100% 20.81%, 100% 100%, 0 100%, 0 20.81%);
 }
-.m-screen.ah .ah-decks > :not(.ah-unkeep), .m-screen.ah .ah-cheer, .m-screen.ah .ah-hint, .m-screen.ah .ah-thumb, .m-screen.ah .pm-bl { display: none !important; }
+.m-screen.ah .ah-decks > :not(.ah-unkeep), .m-screen.ah .ah-cheer, .m-screen.ah .ah-hint, .m-screen.ah .pm-bl { display: none !important; }
 .m-screen.ah .pm-card .pm-kit { width: 100%; height: var(--pm-kh); background: none; box-shadow: none; }
 .m-screen.ah .pm-card .pm-flip { overflow: visible; }
 .m-screen.ah .pm-card .pm-face { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--pm-h) - 2px); display: flex; justify-content: center; transform: none; }
@@ -1412,6 +1413,13 @@ wider; owner, 2026-11-11, "why such small shirts: bigger, partly hidden behind t
   background-position: center calc(var(--pm-plate) - 1px);
   background-repeat: no-repeat;
 }
+.m-screen.ah .ah-pitch.historical .pm-plate {
+  --plate: #fff;
+  --plate-ink: #37003c;
+  --plate-2: var(--plate-ink);
+  --plate-2-ink: #fff;
+}
+.m-screen.ah .ah-pitch.historical .pm-pf .pm-px { color: var(--plate-2-ink); }
 .m-screen.ah .pm-card .pm-badge { position: absolute; left: calc(50% - 30px); top: 1px; z-index: 2; width: 14px; height: 14px; margin: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: #fff; color: var(--tk-ink); font: 700 9px/14px var(--f-text); text-align: center; }
 .m-screen.ah .pm-card .pm-keep {
   display: grid;
@@ -1530,14 +1538,14 @@ bench never grey out only pitch", "the top panel must also grey out"; .ah-pitch.
 .m-screen.ah .ah-pitch .pm .pm-card.ah-sold::before, .m-screen.ah .ah-pitch .pm .pm-card.ah-sold::after { content: none; }
 /* the stack: one list top to bottom, GW13 to GW10: later weeks above the ticket, earlier ones under it, the nearest widest
    (order: renderRail) */
-.m-screen.ah .ah-stack { flex: 1 1 auto; position: relative; display: flex; flex-direction: column; margin: var(--ah-stack-gap) 12px 0; touch-action: none; }
+.m-screen.ah .ah-stack { flex: 1 1 auto; position: relative; display: flex; flex-direction: column; margin: var(--ah-stack-gap) 12px 0; }
 /* the card a change of week leaves, for its 180 ms (screen-ticket.js holdStack): going on it drops over the stack, going
 back the next card rises over it */
 .m-screen.ah .ah-tkghost { position: fixed; z-index: 1; margin: 0; pointer-events: none; }
 .m-screen.ah .ah-tkghost.over { z-index: 5; }
 .m-screen.ah .ah-ctl, .m-screen.ah .ah-railwrap, .m-screen.ah .ah-rail, .m-screen.ah .ah-ticks { display: contents; }
 .m-screen.ah .ah-ctl[hidden] { display: none; }
-.m-screen.ah .ah-railwrap > :not(.ah-rail) { display: none; }
+.m-screen.ah .ah-railwrap > :not(.ah-rail, .ah-history, .ah-thumb) { display: none; }
 /* (the old rail's tap strip, .ah-rail::before, sat over the whole stack once the rail is display: contents: every tab's
    tap met the rail, not the tab; QA qa-tk2, 2026-11-05) */
 .m-screen.ah .ah-rail::before { content: none; }
@@ -1547,9 +1555,30 @@ back the next card rises over it */
 .m-screen.ah .ah-tick.down { border-radius: 0 0 6px 6px; border-bottom: 0; border-top: 1px solid rgb(0 0 0 / .12); }
 .m-screen.ah .ah-tick .g { display: flex; gap: 4px; font: 700 var(--tk3)/1 var(--f-text); color: var(--tk-ink); }
 .m-screen.ah .ah-tick .g .c { display: none; }
+.m-screen.ah .ah-stack { display: grid; grid-template: max-content var(--ah-card-height) / minmax(0, 1fr); row-gap: var(--ah-stack-gap); }
+/* With a proportional pitch, the switcher and card share the remaining column height. */
+@media (min-height: 721px) {
+  .m-screen.ah .ah-stack { flex: 1 1 0; min-height: 0; grid-template-rows: max-content minmax(0, 1fr); }
+}
+.m-screen.ah .ah-tkbody .ah-tkpad.l { display: none; }
+.m-screen.ah .ah-stack > .ah-blockhost { grid-row: 2; min-width: 0; }
+.m-screen.ah .ah-weekpicker { grid-row: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; border-radius: 12px; background: var(--track); }
+.m-screen.ah .ah-pageweeks { width: 1.65rem; height: 2.5rem; padding: 0; border: 0; background: transparent; color: var(--tk-ink); font-size: 1.25rem; cursor: pointer; }
+.m-screen.ah .ah-pageweeks:disabled { visibility: hidden; }
+.m-screen.ah .ah-railwrap { display: flex; overflow-x: auto; border-radius: 12px; background: var(--track); }
+.m-screen.ah .ah-history { display: flex; align-items: center; }
+.m-screen.ah .ah-history .ah-tick { min-width: 4.75rem; text-decoration: none; }
+.m-screen.ah .ah-rail { flex: 1 0 100%; display: block; min-width: calc(var(--n) * 4.75rem + 4px); padding: 2px; touch-action: none; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-rail { touch-action: pan-x; }
+.m-screen.ah .ah-ticks { display: grid; }
+.m-screen.ah .ah-tick[data-gw] { display: grid; place-content: center; grid-template-columns: auto; order: 0 !important; height: 2.5rem; width: auto; margin: 0; padding: 0 2px; row-gap: 2px; justify-items: center; background: transparent; border: 0; }
+.m-screen.ah .ah-railwrap > .ah-thumb { display: block; left: 0; pointer-events: none; }
+.m-screen.ah .ah-railwrap .ah-rail { background: transparent; }
+.m-screen.ah .ah-rail .ah-tick > .a, .m-screen.ah .ah-rail .ah-tick .dots { display: none; }
+.m-screen.ah .ah-rail .ah-tick.sel .g { color: var(--ink); }
+.m-screen.ah .ah-rail .ah-tick:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 /* the week's points without your transfers, struck before its own: its tab and its card alike */
 .m-screen.ah .ah-was { margin-right: 5px; font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); text-decoration: line-through 1px; }
-.m-screen.ah .ah-tkrow.nowas .ah-was { display: none; }  /* (no room on one line: screen-ticket.js fitRows) */
 .m-screen.ah .ah-tick .a { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
 /* (the week's bank, before its points: quiet, as the struck number) */
 .m-screen.ah .ah-tick .b { font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); white-space: nowrap; }
@@ -1565,7 +1594,7 @@ back the next card rises over it */
 .m-screen.ah .ah-tick.pencil .p, .m-screen.ah .ah-tick.pencil .p .xp { font-weight: 500; }
 /* (--ah-ticket-h: one line more since 2026-11-08, the card's two numbers on a line of their own: the card outgrew it
    and pushed the week before's tab off a 702 px screen) */
-.m-screen.ah .ah-blockhost { flex: 1 0 auto; position: relative; z-index: 2; display: flex; min-height: var(--ah-ticket-h); margin: 0; --ah-bar-h: 0px; }
+.m-screen.ah .ah-blockhost { flex: 1 0 auto; position: relative; z-index: 2; display: flex; min-height: 0; margin: 0; --ah-bar-h: 0px; }
 .m-screen.ah :is(.ah-ticket, .ah-tkghost) { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding: 0; background: var(--tk-paper); border-radius: 6px; box-shadow: none; color: var(--tk-ink); overflow: hidden; }
 .m-screen.ah .ah-ticket > .ah-pbar { display: none; }
 /* (the week bar inside the card only while the first plan solves (firstCard's .ah-pbake): never its words on a card
@@ -1581,10 +1610,11 @@ back the next card rises over it */
 .m-screen.ah .ah-gwline .m-skel { background: rgb(255 255 255 / .18); }
 .m-screen.ah .ah-tkrow .ah-dl::before { content: ", "; color: inherit; }
 .m-screen.ah .ah-tkrow .ah-dl:empty::before { content: none; }
-.m-screen.ah .ah-tkg { font-weight: 700; color: var(--tk-ink); }
+.m-screen.ah .ah-tkg { display: none; } /* The selected tab already labels the week. */
 .m-screen.ah .ah-tkx { margin-left: auto; white-space: nowrap; }
 /* (the week's bank before its points, as on its tab; owner, 2026-11-11) */
 .m-screen.ah :is(.ah-tkf, .ah-tkb) { margin-right: 8px; font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); }
+.m-screen.ah .ah-tkrow.nowas .ah-was { display: none; }  /* (no room on one line: screen-ticket.js fitRows) */
 .m-screen.ah :is(.ah-tkb, .ah-tick .b).neg { color: var(--loss); }
 .m-screen.ah .ah-tkx .xp, .m-screen.ah .ah-tkx .xp-u { color: var(--tk-xp); font-weight: 600; }
 /* (the card's numbers at the text's one size, their "xP" too: two sizes on the card, design_1109a slip) */
@@ -1595,6 +1625,7 @@ back the next card rises over it */
    this crap too") */
 .m-screen.ah .ah-tktitle { display: flex; align-items: center; gap: 8px; margin: 5px 0 3px; }
 .m-screen.ah .ah-tkhead { flex: 1 1 auto; min-width: 0; margin: 0; font: 700 var(--tk1)/1.15 var(--f-text); letter-spacing: -.01em; color: var(--tk-ink); }
+@media (min-height: 641px) { .m-screen.ah .ah-tkhead { min-height: 2lh; } }
 .m-screen.ah .ah-tkhead.long { font-size: var(--tk3); line-height: 1.33; letter-spacing: 0; }
 /* your transfers of the week: the small green line above the title */
 .m-screen.ah .ah-tkmine { display: block; font: 600 var(--tk3)/1.33 var(--f-text); letter-spacing: 0; color: #1f8a4c; }  /* your transfers above a suggestion on top of them (screen-ticket.js) */
@@ -1608,6 +1639,9 @@ back the next card rises over it */
   gap: 2px;
   max-width: 100%;
 }
+.m-screen.ah .ah-tktitle:has(.ah-tkarrival) { margin-inline-end: -8px; }
+.m-screen.ah .ah-tkarrival { display: inline-flex; align-items: baseline; gap: 3px; max-width: 100%; vertical-align: baseline; }
+.m-screen.ah .ah-tkarrival .ah-offergain { flex: none; }
 .m-screen.ah .ah-tkrule {
   z-index: 3;
 }
@@ -1620,6 +1654,7 @@ back the next card rises over it */
 .m-screen.ah .ah-tkline .ah-tkl { flex: 1 1 auto; min-width: 0; }
 .m-screen.ah .ah-tkline .ah-tkr { flex: none; white-space: nowrap; color: var(--tk-ink); }
 .m-screen.ah .ah-tkline.ah-tkone { display: flex; align-items: center; gap: 5px; overflow: hidden; margin-right: 0; padding-right: 3px; white-space: nowrap; font-size: var(--tk3); letter-spacing: -.02em; color: var(--tk-ink); }
+.m-screen.ah .ah-tkline.ah-offergain { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; vertical-align: baseline; }
 .m-screen.ah .ah-tkcompare { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .m-screen.ah .ah-tkpoints { flex: none; margin-left: auto; }
 .ah-tkobjective {
@@ -1670,7 +1705,7 @@ back the next card rises over it */
 /* (each row's shirt 7 px lower up to 720 px of height, 6 px up to 620: the card's second pair of buttons and its links row
    fit 375 × 667 and 320 × 568, 31 and 27 px past the bottom with the pitch at its floor; owner, 2026-11-11, "pitch a bit
    smaller"); 3 px less a row since the made card's five rows, 14 px past 375 × 667: qa-tk125 fit) */
-@media (max-height: 720px) { .m-screen.ah { --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px) + 24px); --ah-ticket-h: calc(204rem / 17); } .m-screen.ah .ah-pitch .pm { --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px); } }
+@media (max-height: 720px) { .m-screen.ah .ah-pitch { max-height: var(--ah-pitch-fit); } .m-screen.ah { --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px) + 24px); --ah-ticket-h: calc(204rem / 17); } .m-screen.ah .ah-pitch .pm { --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px); } }
 /* up to 720 px of height (the card's 204 px, above): the card's line at the "Or…" line's size and 1.25, the body's, the
 "Or…" line's and the buttons' spacing the 640 px screen's: its three-row line ("Worse than saving your free transfer.
 −1.0xP vs saving, …") had the page scroll 22 px at 375 × 667, 14 px at 390 × 712 (qa-tk79/80 fit; owner, 2026-11-09:
@@ -1705,7 +1740,7 @@ back the next card rises over it */
 /* (Compare players and Bring in a player side by side, the links row's spacing) */
 .m-screen.ah .ah-tksug { display: flex; flex-wrap: wrap; column-gap: 14px; }
 /* (…under the buttons, the card's sides: screen-ticket.js paintTicket; owner, 2026-11-11) */
-.m-screen.ah .ah-ticket > .ah-tksug { margin: auto 0; padding: 12px 14px; border-top: 0; }  /* (the room left halved above and below it, never pressed to the line under it) */  /* (the buttons' own, above the links row's line) */
+.m-screen.ah .ah-ticket > .ah-tksug { margin: auto 0; padding: 6px 14px; border-top: 0; }  /* (the room left halved above and below it, never pressed to the line under it) */  /* (the buttons' own, above the links row's line) */
 /* (the buttons where Compare players stood: 12 px under the line, the body's 8 px foot and 4 px; the room it left, above
    the links instead; owner, 2026-11-11, "why the space under '2 free transfers' grew") */
 .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) { margin-top: 0; padding-top: 4px; }
@@ -1729,23 +1764,17 @@ back the next card rises over it */
   .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) { padding-top: 0; }
   /* (…and the card's height that content's: 164 px with the pitch at its floor, three tabs and the head ran 11 px past
      568) */
-  .m-screen.ah { --ah-ticket-h: calc(153rem / 17); }
+  .m-screen.ah { --ah-ticket-h: calc(162rem / 17); --ah-stack-gap: 4px; }
   /* (a short screen's card under its height: the two pairs lower, the links row closer, and gone where it holds
      nothing; at 320 × 568 the card ran 55 px past the bottom with the pitch at its floor; owner, 2026-11-11, "fit it") */
   .m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door) { height: calc(30rem / 17); }
   .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) :is(.ah-alt, .ah-go, .ah-tkpad) { height: calc(36rem / 17); }
   .m-screen.ah .ah-ticket > .ah-tklinks { padding: 2px 12px 4px; }
-  /* (its line two lines high on every card: "Next 4 weeks, vs saving a free transfer" wraps at 320 wide, a save card's
-     line doesn't, and the taller card moved the pitch 6 px between weeks; qa-tk127 ticket, 383130 at 320 × 568) */
-  .m-screen.ah :is(.ah-tkline, .ah-tkpad.l) { min-height: calc(2 * 1.33 * var(--tk3)); }
+  .m-screen.ah .ah-weekpicker :is(.ah-tick[data-gw], .ah-pageweeks) { height: 2rem; }
+  .m-screen.ah .ah-rail, .m-screen.ah .ah-ticks { min-height: 0; }
 }
 /* (a row this state of the card has none of, its height kept: screen-ticket.js cardRows) */
 .m-screen.ah .ah-tkpad { visibility: hidden; }
-/* (the title two lines high whatever it says, so the card is one size: the stand's one line and a move's names on two;
-   names still take a third where they need it, never cut nor smaller; owner, 2026-11-09, "why different sizes"; not
-   at 640 px tall or less: the card then 48 px past the bottom at 320 × 568, the pitch at its floor; local ticket run; 640 so
-   the iPhone 13 mini's 629 is in it: GW A's card 24 px past the bottom there, three tabs above it, 2026-11-12) */
-@media (min-height: 641px) { .m-screen.ah .ah-tkhead { min-height: 2lh; } }
 /* (a transfer's Compare players link under its line, v1.3.217: the card 2.8 px past the bottom at 320 × 568; qa-tk116 ticket) */
 @media (max-height: 640px) { .m-screen.ah :is(.ah-tksug, .ah-tkpad.s) { margin-top: 6px; } }
 
@@ -1766,3 +1795,44 @@ back the next card rises over it */
   .ah-diagnostics:not(.expanded) { display: none; }
 }
 .ah-diagnostics header button { border: 0; padding: 0; background: none; text-align: left; color: inherit; }
+
+.m-screen.ah .ah-history .ah-tick .g { color: var(--tk-mute); font-weight: 500; }
+.m-screen.ah .ah-history .ah-tick:last-child { border-inline-end: 1px solid var(--hair); }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) { container-type: inline-size; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-tick[data-gw] { min-width: 0; width: max(3rem, calc((100cqw - 4px) / 6)); border-radius: 10px; }
+.m-screen.ah .ah-railwrap .ah-tick[data-gw] > :not(.g) { display: none; }
+.m-screen.ah .ah-history:not(:empty) { padding-inline-start: 2px; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-rail { flex: none; min-width: 0; padding-inline: 0 2px; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-ticks { grid-auto-columns: auto; }
+
+.m-screen.ah .ah-historyfacts { min-width: 0; font-variant-numeric: tabular-nums; }
+.m-screen.ah .ah-recapstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; margin: auto 0 0; padding: 8px 14px 10px; border-top: 1px solid var(--hair); font: 500 var(--tk3)/1.33 var(--f-text); }
+.m-screen.ah .ah-recapstats dt { color: var(--tk-mute); font-size: var(--tk4); }
+.m-screen.ah .ah-recapstats dd { margin: 0; }
+.m-screen.ah .ah-recaprank { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4em; }
+.m-screen.ah .ah-recaprank > span { white-space: nowrap; font-size: var(--tk4); }
+.m-screen.ah .ah-recaprank .gain { color: var(--gain); }
+.m-screen.ah .ah-recaprank .loss { color: var(--loss); }
+.m-screen.ah .ah-recapstats:empty { display: none; }
+
+.m-screen.ah .ah-blockhost > .ah-ticket { overflow-y: auto; touch-action: pan-y; }
+.m-screen.ah .ah-blockhost > .ah-ticket > * { flex-shrink: 0; }
+
+/* An empty action row uses only the space left after the decision. */
+.m-screen.ah .ah-blockhost > .ah-ticket > .ah-tkacts:has(> .ah-tkpad:only-child) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+@media (max-height: 640px) { .m-screen.ah .ah-tkhead:has(.ah-tkmine) { font-size: var(--tk3); line-height: 1.33; } }
+
+/* Anchor the action rows for both the opening card and its suggestion. */
+.m-screen.ah .ah-ticket:has(> .ah-tkacts > button):has(> .ah-tksug) {
+  display: grid;
+  grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr);
+  & > .ah-tkbody { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding-block: 4px; }
+  & .ah-tkbody > :not(.ah-tktitle), & .ah-tkdecision { flex: none; }
+  & .ah-tktitle { min-height: 0; align-items: stretch; margin-block: 2px; }
+  & .ah-tktitle:has(.ah-tkplayer) { margin-block: auto; }
+  & .ah-tkhead { min-height: 0; }
+  & .ah-tkhead:has(.ah-tkmine) { display: flex; flex-direction: column; }
+  & .ah-tkmine { min-height: 1lh; line-height: 1.15; overflow-y: auto; }
+  & > :is(.ah-tkacts, .ah-tksug) { margin-block: 0; padding-block: clamp(2px, 1svh - 4px, 6px); }
+  & > .ah-tklinks { padding-block: clamp(2px, 1svh - 4px, 6px); }
+}

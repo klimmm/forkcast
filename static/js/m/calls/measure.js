@@ -29,6 +29,8 @@ export function planInputs(bundle, data, model = null) {
       noise: num(model?.noise) ?? num(data.noise) ?? E.noiseFloor(meta, A) ?? 0,
       // (Settings → Solver gap: app.js gapOf, every solve's values; memory.planValues)
       gap: data.gap ?? null,
+      lookahead: data.lookahead ?? null,
+      hitCost: data.hitCost ?? null,
     };
   }
   const cols = shownPlayers(bundle) || {};

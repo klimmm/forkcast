@@ -65,13 +65,17 @@ export function modelPart(V) {
    * kept on this device (keepModel), the memory's view re-made (onData's drift and sync). → {key, road, error, since
    * (ms: asked, while it solves), values} for the bundle on screen
    */
-  function model() {
+  function model({ retry = false } = {}) {
     const { S, ctx } = V;
     const ask = modelAsk();
     if (!ask) return { key: null, road: null, error: null, since: null, values: null };
     if (S.model?.key !== ask.key)
       S.model = { key: ask.key, road: keptModel(ask.key), error: null, since: null, p: null };
     const m = S.model;
+    if (retry) {
+      m.want = true;
+      m.error = null;
+    }
     // (a request that never reached the plan service, the page off line or the service restarting: asked again on a
     // read AGAIN_MS later)
     if (m.error?.code === 'unreachable' && Date.now() - m.error.at > AGAIN_MS) m.error = null;
@@ -79,7 +83,8 @@ export function modelPart(V) {
     // (Settings → Solve ahead Off: asked on a tap alone, wantModel; Ahead draws your team meanwhile; owner, 2026-11-11,
     // "fix the bug so the plan is only on request")
     const want = ctx.presolveOn?.() !== false || m.want;
-    if (want && !m.road && !m.p && !m.error && ctx.api?.solve && conn?.state !== 'offline' && !conn?.snapshot) {
+    const canAsk = retry || (conn?.state !== 'offline' && !conn?.snapshot);
+    if (want && canAsk && !m.road && !m.p && !m.error && ctx.api?.solve) {
       m.since = Date.now();
       // (`swap`: what Transfer on the card it suggests makes, brought back with this solve (memory/values.js SWAPS); owner,
       // 2026-11-12, "fix so lineups are provided by solve suggested this transfer")
@@ -97,10 +102,16 @@ export function modelPart(V) {
           else return; // cancelled (sign-out, a new team): asked again by the next read
           V.landed();
         },
-        () => {
+        (e) => {
           if (S.model === m) {
             m.p = null;
-            m.error = { code: 'unreachable', at: Date.now() };
+            m.error = {
+              code: e?.code ?? 'unreachable',
+              at: Date.now(),
+              status: e?.status,
+              message: e?.message,
+              detail: e?.detail,
+            };
             V.landed();
           }
         },
@@ -117,9 +128,7 @@ export function modelPart(V) {
   }
   /** Ask the model's plan again after it failed (renderBaking's Try again). */
   function retryModel() {
-    const { S } = V;
-    if (S.model?.error) S.model = null;
-    model();
+    return model({ retry: true });
   }
 
   return { model, wantModel, retryModel, modelOn };

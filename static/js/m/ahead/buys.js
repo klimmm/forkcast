@@ -298,7 +298,7 @@ export function bringIn(ctx, id, g, bp) {
 }
 
 /** Pin p with the rules of yours its bring-in took back (`took`, as they were), so the card's Undo transfer (presolve.js
- *  removeWeek) puts them back as the toast's Undo does (qa-tk125 f15-onetap: "Not Steele" lost by Undo transfer). */
+ *  undoLastTransfer) puts them back as the toast's Undo does (qa-tk125 f15-onetap: "Not Steele" lost by Undo transfer). */
 const tookBy = (p, taken) => (taken.length ? { ...p, took: taken.map((q) => structuredClone(q)) } : p);
 /** Bring in a player's second step (owner, 2026-11-05): he is chosen and the pitch of GW g asks who he replaces, nothing
  *  solved till he is on it; or a sub's (kind 'sub', chooseSub): who he swaps with. → {id, g, team, kind?} while it asks

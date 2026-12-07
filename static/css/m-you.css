@@ -28,9 +28,11 @@
 .m-seg + .setting-label, .setting-label + .setting-label { margin-top: 12px; }
 .setting-title:has(> .m-seg) > :is(.ah-optl, .setting-info) { flex: none; }
 .setting-title > .m-seg { flex: 0 1 112px; min-width: 64px; margin: 0 0 0 auto; }
+.setting-title > .y-theme { flex-basis: 12rem; }
 .setting-title > .kit-src-seg { flex-basis: 8.5rem; }
-.setting-title > :is(.y-hits, .y-weeks, .y-gap-now, .y-gap-later) { flex: 1 1 auto; max-width: 22rem; }
-.setting-title > :is(.y-hits, .y-weeks, .y-gap-now, .y-gap-later) > button { padding-inline: 1px; font-size: var(--t-cap); }
+.setting-title:has(> .y-numeric) > .ah-optl { flex: 0 1 auto; min-width: 0; }
+.setting-title > .y-numeric { flex: 0 0 min(56%, 22rem); }
+.setting-title > .y-numeric > button { padding-inline: 1px; font-size: var(--t-cap); }
 
 .y-center { text-align: center; margin-top: 8px; }
 

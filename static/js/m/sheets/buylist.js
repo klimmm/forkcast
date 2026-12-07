@@ -4,9 +4,12 @@
 import { h, fill, fmt, norm, roving } from '../../ui.js';
 import { COPY } from '../calls.js';
 import { shirtOf } from '../ahead.js';
-import { ownWeeks } from '../ahead/core.js';
+import { LAST_ROUND } from '../../plan/engine.js';
 
-export { ownWeeks };
+export function playerWeeks(P, from, weeks = P.d.players.horizon) {
+  const lookahead = P.d.lookahead ?? P.b.meta?.lookahead ?? 4;
+  return weeks.filter((gw) => gw >= from && gw <= LAST_ROUND).slice(0, lookahead);
+}
 const two = (v) => Number(v).toFixed(2);
 /** The lists' sorts as chips (owner, 2026-10-10, 2026-10-28): key, chip name, his value (P, row, g), its number and
  *  small line, low first (xGC: fewer conceded; Price: cheapest), the bundle field it needs. */
@@ -14,10 +17,10 @@ export const SORTS = [
   {
     key: 'pts',
     xp: true,
-    name: (P, g) => `Predicted ${COPY.span(ownWeeks(P, g))}`,
-    val: (P, r, g) => ownWeeks(P, g).reduce((t, x) => t + (P.L.xp(Number(r.id), x) ?? 0), 0),
+    name: (P, g) => `Predicted ${COPY.span(playerWeeks(P, g))}`,
+    val: (P, r, g) => playerWeeks(P, g).reduce((t, x) => t + (P.L.xp(Number(r.id), x) ?? 0), 0),
     num: (v) => fmt.pts(v),
-    unit: (P, g) => `xP ${COPY.span(ownWeeks(P, g))}`,
+    unit: (P, g) => `xP ${COPY.span(playerWeeks(P, g))}`,
   },
   {
     key: 'week',

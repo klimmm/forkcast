@@ -13,7 +13,7 @@ export const HIT_COST = 4; // rules.py:49 hit_cost_actual: what a hit REALLY cos
 export const MAX_PER_CLUB = 3; // rules.py:93 max_per_team
 export const HALF = 19; // chips.py:48: chips refill after GW19
 export const CHIPS = ['wc', 'fh', 'bb', 'tc']; // chips.py:47 (that tuple's order is wc, bb, fh, tc)
-export const MAX_HORIZON = 5; // api/data.py:38 HORIZON: the pools forecast h0..h4
+export const MAX_HORIZON = 7; // api/data_load.py HORIZON: the pools forecast h0..h6
 const SEASON_LONG = { 2024: ['fh', 'bb', 'tc'] }; // chips.py:50 _SEASON_LONG
 /** {pos: [squad count, XI min, XI max]}: rules.py:103-108 pos_limits. */
 export const POS_LIMITS = { GK: [2, 1, 1], DEF: [5, 3, 5], MID: [5, 2, 5], FWD: [3, 1, 3] };

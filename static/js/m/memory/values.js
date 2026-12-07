@@ -266,6 +266,8 @@ export function planValues(cctx, list) {
   if (c.cash !== null) values.cash = c.cash;
   // Settings → Solver gap: this GW's and later GWs', where not exact (planInputs' gap); the solve's own one is picked when
   // it is asked, its `to` known (api.js solveGap)
+  if (cctx.lookahead != null) values.lookahead = cctx.lookahead;
+  if (cctx.hitCost != null) values.hit_cost = cctx.hitCost;
   if (cctx.gap?.now > 0) values.gap = cctx.gap.now;
   if (cctx.gap?.later > 0) values.later_gap = cctx.gap.later;
   return values;
@@ -737,6 +739,8 @@ const MODEL_FIT = new WeakMap();
 /** Whether a road was solved (values v) for the same GWs and the same options as composed pins c: hit caps per GW,
  *  chips, cash (what a plan may do, as against the windows that hold it in). */
 function sameOptions(v, c, gws, road = null) {
+  if ((v.lookahead ?? null) !== (c.lookahead ?? null)) return false;
+  if ((v.hit_cost ?? null) !== (c.hitCost ?? null)) return false;
   if (num(v.from_r) !== gws[0] || num(v.w) !== gws.length) return false;
   const { caps, chips } = solvedFor(v, gws);
   // the same cap per GW: a rule's, or none (the solver's default) on both sides; or a tighter cap of yours the road's

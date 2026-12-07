@@ -576,7 +576,7 @@ function card(id, P, o, { flipFrom = null, order = null } = {}) {
   // with `inFor` every buy of the week, one of your FPL team bought back too: his name plate ink (`is-in`: no badge, no
   // green; owner, 2026-10-25), the player he replaces in his spoken label and his Why sheet
   const by = o.inFor?.[id]; // the player he replaces, or true in a squad week (a Wildcard or Free Hit)
-  const tagIn = by != null || (bought != null && bought === o.gw) ? 'IN' : null;
+  const tagIn = p?.transferred_in || by != null || (bought != null && bought === o.gw) ? 'IN' : null;
   // where the plan differs from your FPL team (fplMarks, GW A only): your FPL captain, a sub or a start are spoken on
   // the card, not drawn
   const mk = o.marks?.get(id) ?? null;
@@ -595,7 +595,13 @@ function card(id, P, o, { flipFrom = null, order = null } = {}) {
         : `${approx ? 'about ' : ''}${mult > 1 ? `${fmt.pts(xp)} times ${mult}` : pts} expected points${dgw ? ', double gameweek' : ''}`,
       oppSpoken(fx),
       availabilityWords(availability, o.first),
-      bought != null ? fplBuySaid(bought, tagIn && by !== true ? by : null) : by != null ? buyBackSaid(o.gw, by) : null,
+      p?.transferred_in
+        ? `transferred in for GW${o.gw}`
+        : bought != null
+          ? fplBuySaid(bought, tagIn && by !== true ? by : null)
+          : by != null
+            ? buyBackSaid(o.gw, by)
+            : null,
       sold != null ? `sold in GW${sold}` : null,
       said,
     ]
@@ -911,8 +917,11 @@ export function mountPitch(
   const posOf = (id) => posName(P(id)?.pos) || 'other';
   const benchIds = (bench || []).map(Number);
   // the first mount takes this browser's last order (no flips then: nothing on the page changed)
-  const { rows, flips } = arrangeRows(flip ? (st.rows ?? storedOrder()) : null, (xi || []).map(Number), posOf);
-  if (!st.rows) flips.clear();
+  const previous = host.classList.contains('historical')
+    ? (st.parked?.rows ?? storedOrder())
+    : flip && (st.rows ?? storedOrder());
+  const { rows, flips } = arrangeRows(previous, (xi || []).map(Number), posOf);
+  if (!flip || !st.rows) flips.clear();
   const old = host.querySelector(':scope > .pm');
   const hop =
     old && !reduceMotion() && st.cap != null && o.captain != null && st.cap !== o.captain
@@ -933,19 +942,22 @@ export function mountPitch(
       ),
     ),
   );
-  const field = h(
-    'div.pm-field',
-    { role: 'group', 'aria-label': label ?? `Starting eleven${fin(gw) ? `, GW${gw}` : ''}` },
-    turf(),
-    rowsEl,
-  );
-  const root = h(
-    'div.pm',
-    { dataset: { chip: chipKey || '', ...(gapRows ? { rows: 'gap' } : {}) } },
-    field,
-    benchRow && benchIds.length ? benchPanel(benchIds, P, o, posOf, chipKey) : null,
-  );
-  host.replaceChildren(root);
+  const root = old ?? h('div.pm');
+  const field = root.querySelector(':scope > .pm-field') ?? h('div.pm-field', { role: 'group' }, turf());
+  field.setAttribute('aria-label', label ?? `Starting eleven${fin(gw) ? `, GW${gw}` : ''}`);
+  for (const child of [...field.children]) {
+    if (!child.matches('.pm-turf, .pm-goal')) child.remove();
+  }
+  field.append(rowsEl);
+  for (const child of [...root.children]) {
+    if (child !== field) child.remove();
+  }
+  if (!field.parentNode) root.append(field);
+  root.dataset.chip = chipKey || '';
+  if (gapRows) root.dataset.rows = 'gap';
+  else delete root.dataset.rows;
+  if (benchRow && benchIds.length) root.append(benchPanel(benchIds, P, o, posOf, chipKey));
+  if (!old) host.replaceChildren(root);
   // a fixture's fit is the card's width and the text's size: the pitch's width and a plate's height (--pm-plate grows
   // with the text size)
   const fitKey = (r) => `${host.clientWidth}|${r.querySelector('.pm-plate')?.offsetHeight}`;
@@ -982,6 +994,54 @@ export function mountPitch(
   st.cap = o.captain;
   if (flip) storeOrder(rows);
   return host;
+}
+
+/** Exchange the lineup and its controls while the field, goal and turf stay on screen. */
+export function switchPitchLineup(host, historical) {
+  host.inert = false;
+  if (host.classList.contains('historical') === historical) return;
+  host.classList.toggle('historical', historical);
+  const root = host.querySelector(':scope > .pm');
+  const field = root?.querySelector(':scope > .pm-field');
+  if (!field) return;
+  const st = host._pm;
+  const returning = st.parked;
+  const take = (nodes) => {
+    const fragment = document.createDocumentFragment();
+    fragment.append(...nodes);
+    return fragment;
+  };
+  st.parked = {
+    players: take(field.querySelectorAll(':scope > :not(.pm-turf, .pm-goal)')),
+    controls: take([...root.children].filter((child) => child !== field)),
+    label: field.getAttribute('aria-label'),
+    chip: root.dataset.chip,
+    cap: st.cap,
+    rows: st.rows,
+  };
+  if (st.plate) st.ro?.unobserve(st.plate);
+  st.rows = returning?.rows ?? null;
+  st.cap = returning?.cap ?? null;
+  if (!returning) return;
+  if (historical) {
+    const cards = new Map([...returning.players.querySelectorAll('.pm-pl')].map((el) => [Number(el.dataset.id), el]));
+    const { rows } = arrangeRows(
+      st.parked.rows ?? storedOrder(),
+      [...cards.keys()],
+      (id) => cards.get(id).closest('.pm-row').dataset.pos,
+    );
+    for (const row of returning.players.querySelectorAll('.pm-row')) {
+      row.append(...rows[row.dataset.pos].map((id) => cards.get(id)));
+    }
+    st.rows = rows;
+  }
+  field.append(returning.players);
+  root.append(returning.controls);
+  root.dataset.chip = returning.chip;
+  field.setAttribute('aria-label', returning.label);
+  st.plate = root.querySelector('.pm-plate');
+  if (st.plate) st.ro?.observe(st.plate);
+  fitFixtures(root);
 }
 
 /**

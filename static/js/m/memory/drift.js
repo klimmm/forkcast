@@ -387,7 +387,10 @@ export const madeOn = (acc) => acc?.roads_version ?? acc?.data_version ?? null;
 // (the values as sent: the one gap the solve gets (api.solveGap), never the page's two; owner, 2026-11-11, a stored later
 // GWs' 0.5% kept GW11's No transfer and the week's plan from being answered by the plan they equal)
 export const solvedKey = (version, values) => {
-  const v = solveGap(values);
+  const sent = solveGap(values);
+  // An explicit stop fixes the committed weeks. argv_of uses lookahead for --w.
+  // Keep the plan length for a global hit cap: a live anchor expands it into weekly caps.
+  const v = sent.to != null && sent.max_hits == null ? { ...sent, w: sent.lookahead ?? 4 } : sent;
   return `${version}|${JSON.stringify(
     Object.keys(v)
       .sort()
@@ -395,7 +398,7 @@ export const solvedKey = (version, values) => {
   )}`;
 };
 export const sigOf = (c) =>
-  `${c.must_have}|${c.exclude}|${JSON.stringify(c.hits)}|${JSON.stringify(c.chips)}|${c.cash}${c.not_for ? `|notfor:${c.not_for}` : ''}${c.rolls.length ? `|roll:${c.rolls.join(',')}` : ''}${Object.keys(c.caps ?? {}).length ? `|cap:${JSON.stringify(c.caps)}` : ''}`;
+  `${c.must_have}|${c.exclude}|${JSON.stringify(c.hits)}|${JSON.stringify(c.chips)}|${c.cash}${c.lookahead != null ? `|lookahead:${c.lookahead}` : ''}${c.hitCost != null ? `|hitCost:${c.hitCost}` : ''}${c.not_for ? `|notfor:${c.not_for}` : ''}${c.rolls.length ? `|roll:${c.rolls.join(',')}` : ''}${Object.keys(c.caps ?? {}).length ? `|cap:${JSON.stringify(c.caps)}` : ''}`;
 /** A road as the stored plan: its weeks, the values it was solved for, its objective (the planner's own count:
  *  calls.plannerOf), its weeks' own windows (calls.windowGap), the scale by horizon those are on (k_h, api/scale.py
  *  road; engine.objectiveOf atAnchor puts it back on GW A's scale) and its planner's own hits per GW (road.planner:

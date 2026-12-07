@@ -20,7 +20,13 @@ export const decisionReason = (t) =>
       'Independent moves and minimal feasible groups from the week plan are compared with the best single transfer by projected gain.',
   })[t?.reason] ?? 'No decision trace is available for this card.';
 export function showDiagnostics(ctx, P, w, data) {
-  views.set(ctx, { P, w, data, trace: data.playerChoice ? null : decisionOf(P, w.gw) });
+  showView(ctx, { kind: 'card', P, w, data, trace: data.playerChoice ? null : decisionOf(P, w.gw) });
+}
+export function showPlanningDiagnostics(ctx, gw, error) {
+  showView(ctx, { kind: 'planning', gw, error });
+}
+function showView(ctx, view) {
+  views.set(ctx, view);
   listeners.get(ctx)?.();
 }
 export function mountDiagnostics(ctx) {
@@ -31,6 +37,41 @@ export function mountDiagnostics(ctx) {
   const paint = () => {
     const v = views.get(ctx);
     if (!panel || !v) return;
+    const header = h(
+      'header',
+      null,
+      h(
+        'button',
+        {
+          type: 'button',
+          onClick: () => {
+            panel.classList.toggle('expanded');
+            paint();
+          },
+          'aria-expanded': String(panel.classList.contains('expanded')),
+        },
+        h('h2', null, 'Suggestion logic'),
+        h('span', null, `Dev mode · GW${v.kind === 'card' ? v.w.gw : v.gw}`),
+      ),
+    );
+    if (v.kind === 'planning') {
+      const { error } = v;
+      fill(
+        panel,
+        header,
+        error
+          ? h(
+              'section',
+              { role: 'status' },
+              h('h3', null, error.status ? `Plan request failed (HTTP ${error.status})` : 'Plan request failed'),
+              h('p', null, error.message || error.plain || 'The planner could not load a plan.'),
+              error.detail && error.detail !== (error.message || error.plain) ? h('pre', null, error.detail) : null,
+            )
+          : h('p', null, 'Waiting for the current plan…'),
+        history,
+      );
+      return;
+    }
     const { P, w, data: d, trace: t } = v;
     const moves = (ms) => (ms ?? []).map((m) => `${P.L.name(m.out)} → ${P.L.name(m.in)}`).join('; ') || 'None';
     const section = (title, ...body) => h('section', null, h('h3', null, title), ...body);
@@ -50,23 +91,7 @@ export function mountDiagnostics(ctx) {
     );
     fill(
       panel,
-      h(
-        'header',
-        null,
-        h(
-          'button',
-          {
-            type: 'button',
-            onClick: () => {
-              panel.classList.toggle('expanded');
-              paint();
-            },
-            'aria-expanded': String(panel.classList.contains('expanded')),
-          },
-          h('h2', null, 'Suggestion logic'),
-          h('span', null, `Dev mode · GW${w.gw}`),
-        ),
-      ),
+      header,
       section(
         'Current card',
         row('State', d.status),

@@ -954,7 +954,7 @@ export const COPY = Object.freeze({
   showATransfer: 'Show a transfer',
   /** The card's take-backs, each saying what it takes back (owner, 2026-11-05, "fix undo / reset buttions signs and theier
    *  meaning and wording"): this week's transfers, or the card before your Show another. */
-  undoSwaps: (n) => (n === 1 ? 'Undo transfer' : `Undo ${n} transfers`),
+  undoSwaps: (n) => (n === 1 ? 'Undo transfer' : 'Undo last transfer'),
   previous: 'Previous',
   undoLast: 'Undo',
   onToWeek: (g) => `On to GW${g}`,

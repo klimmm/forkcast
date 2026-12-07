@@ -486,9 +486,19 @@ export function apiPart(V) {
 
   /** On new roads, a plan made of pins finds its road again (pencil weeks re-plan freely, §7.7); a stored plan
    *  with no rule left under it (GW A unlocked, its last rule gone) is the model's again. */
+  let lastOptions;
   function syncPlan() {
     const { S, accNow, baseNow, holdNow, lockedNow, pinsNow, replan, versionNow } = V;
     const acc = accNow();
+    const values = (acc?.plan ?? baseNow())?.values;
+    const options = JSON.stringify([V.ctx.data?.hitCost, V.ctx.data?.lookahead]);
+    const current = JSON.stringify([values?.hit_cost, values?.lookahead]);
+    const changed = options !== (lastOptions ?? current);
+    lastOptions = options;
+    if (changed || (!S.pending && !S.error && options !== current)) {
+      replan('sync');
+      return;
+    }
     if (S.pending) return;
     // under the hold with no plan the solver returned for your rules yet (a team you only look at, Reset plan, an older
     // app's phone-made plan: normalizeAccepted), or one on older roads: asked (replan)

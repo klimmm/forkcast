@@ -120,7 +120,7 @@ export function canUseChip(
 
 // ---------------------------------------------------------------- evaluation
 
-/** The GWs a plan covers: `horizon` GWs from base.gw (1..5, never past GW38), or the GW list given. */
+/** The GWs a plan covers: `horizon` GWs from base.gw (up to MAX_HORIZON, never past GW38), or the GW list given. */
 /** @param {object} base @param {number|number[]} [horizon] */
 export function planGws(base, horizon = 4) {
   if (Array.isArray(horizon)) return ids(horizon).sort((a, b) => a - b);

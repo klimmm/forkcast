@@ -12,7 +12,7 @@ import {
   stopChoosing,
   suggestPurchase,
 } from './buys.js';
-import { freeTransfersLeft, MINUS, plan, viewOfRoadWeek, weekOf } from './core.js';
+import { adjacentWeek, freeTransfersLeft, MINUS, plan, viewOfRoadWeek, weekOf } from './core.js';
 import { showDiagnostics } from './diagnostics.js';
 import { cardUndo, keep, removeRule, takingBack, tickWas, veto } from './edits.js';
 import { chipGain, squadWeek } from './pieces.js';
@@ -27,7 +27,8 @@ import {
   owedRoad,
   presolveSwap,
   refusalRoads,
-  removeWeek,
+  pinOfMove,
+  undoLastTransfer,
   requestSaleSuggestion,
   sameWindow,
   showingAt,
@@ -104,36 +105,44 @@ function moveLine(
   decision = false,
   points = null,
   alternatives = null,
-  { explanation = null, objective = null } = {},
+  { explanation = null, objective = null, besideTransfer = false } = {},
 ) {
   // (a loss in the muted ink, never the gain's blue: books review 2026-11-08; "−0.0" and "0.0" are no loss)
   const signed = fmt.signed(gain),
     cls = `span.ah-tkcount${signed.startsWith(MINUS) ? '.neg' : ''}`;
-  if (decision)
-    return h('p.ah-tkline.ah-tkone', { dataset: { ...(forced ? { forced: '' } : {}), score: gain } }, [
-      h('span.ah-tkcompare', null, `${rounds === 1 ? 'Next week' : `Next ${rounds} weeks`} vs ${vs}`),
-      points == null
-        ? null
-        : h(
-            'span.ah-tkpoints',
-            null,
-            ' · ',
-            objective == null ? null : [h('span.ah-tkobjective', null, fmt.signed(scoreTotal(objective))), ' · '],
-            cardGainNumber(points),
-          ),
-      points == null
-        ? null
-        : h(
-            'button.ah-scoreinfo',
-            {
-              type: 'button',
-              'aria-label': 'Explain xP',
-              'aria-haspopup': 'dialog',
-              onClick: () => comparisonInfo(ctx, rounds, vs, points, alternatives, { explanation, objective }),
-            },
-            'i',
-          ),
-    ]);
+  if (decision || besideTransfer)
+    return h(
+      besideTransfer ? 'span.ah-tkline.ah-offergain' : 'p.ah-tkline.ah-tkone',
+      { dataset: { ...(forced ? { forced: '' } : {}), score: gain } },
+      [
+        besideTransfer
+          ? null
+          : h('span.ah-tkcompare', null, `${rounds === 1 ? 'Next week' : `Next ${rounds} weeks`} vs ${vs}`),
+        points == null
+          ? null
+          : h(
+              'span.ah-tkpoints',
+              null,
+              besideTransfer ? null : ' · ',
+              besideTransfer || objective == null
+                ? null
+                : [h('span.ah-tkobjective', null, fmt.signed(scoreTotal(objective))), ' · '],
+              cardGainNumber(points),
+            ),
+        points == null
+          ? null
+          : h(
+              'button.ah-scoreinfo',
+              {
+                type: 'button',
+                'aria-label': 'Explain xP',
+                'aria-haspopup': 'dialog',
+                onClick: () => comparisonInfo(ctx, rounds, vs, points, alternatives, { explanation, objective }),
+              },
+              'i',
+            ),
+      ],
+    );
   return lineRow(COPY.vsNext(rounds, vs), cardGainNumber(gain, cls), forced ? { forced: '' } : null);
 }
 
@@ -154,7 +163,7 @@ const movesWords = (P, ms) =>
 /** …as the card's title: each name a door to his own card, no other player on it (owner, 2026-11-04: "make players
  *  clickable in tickets so they can be opened"; 2026-11-09: "remove konsa from vuskovic card"). The → is text: the two
  *  side by side are the Compare players link under the line, one control for one thing (card audit 2026-11-10). */
-const movesTitle = (ctx, P, g, ms, editable) => {
+const movesTitle = (ctx, P, g, ms, editable, gain = null) => {
   const door = (id) =>
     h(
       'button.ah-tkname',
@@ -195,7 +204,16 @@ const movesTitle = (ctx, P, g, ms, editable) => {
     player(out, 'keep', 'lock', COPY.keepIn(P.L.name(out), g), (options) => keep(ctx, Number(out), options));
   const buyer = (m) =>
     player(m.in, 'veto', 'ban', COPY.notBuySaid(P.L.name(m.in), g), (options) => veto(ctx, { ...m, gw: g }, options));
-  return [...list(ms.map(seller)), ' → ', ...list(ms.map(buyer))];
+  return [
+    ...list(ms.map(seller)),
+    gain ? '\u2009→\u2009' : ' → ',
+    ...list(
+      ms.map((move, i) => {
+        const name = buyer(move);
+        return gain && i === ms.length - 1 ? h('span.ah-tkarrival', null, name, gain) : name;
+      }),
+    ),
+  ];
 };
 /** GW w's team with transfers `ms` made, each buy in his seller's place: the pitch while their solve is out (owner,
  *  2026-11-08: "suggestions not highlighting on pitch"), and a bring-in landing (placedAt). */
@@ -238,87 +256,15 @@ export function ticketPart(V) {
    *  by name, more as their count ("2 transfers"; owner, 2026-11-11: three names ran out of room). */
   const adviceOf = (P, w) =>
     w.moves.length > 1 ? plural(w.moves.length, 'transfer') : w.moves.length ? movesWords(P, w.moves) : '';
-  /** A week about to change (setGw, before its draw): the front card's picture and each tab's place, for playStack. */
-  function holdStack(from, to) {
-    const { S, el, strip, ticks } = V;
-    const card = strip.querySelector(':scope > .ah-ticket');
-    S.stackWas?.ghost.remove();
-    S.stackWas = null;
-    if (!card?.offsetHeight || reduceMotion()) return;
-    const r = card.getBoundingClientRect(),
-      ghost = card.cloneNode(true),
-      tabs = {};
-    for (const t of ticks.querySelectorAll('.ah-tick[data-gw]:not(.sel)'))
-      tabs[t.dataset.gw] = t.getBoundingClientRect().top;
-    ghost.className = `ah-tkghost${to > from ? ' over' : ''}`;
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.inert = true;
-    ghost.querySelector(':scope > .ah-pbar')?.remove();
-    for (const x of ghost.querySelectorAll('[data-row]')) x.removeAttribute('data-row');
-    Object.assign(ghost.style, {
-      left: `${r.left}px`,
-      top: `${r.top}px`,
-      width: `${r.width}px`,
-      height: `${r.height}px`,
-    });
-    el.append(ghost);
-    S.stackWas = { from, to, top: r.top, tabs, ghost };
-    // (a week whose ticket isn't drawn: the picture never stays)
-    setTimeout(() => {
-      if (S.stackWas?.ghost === ghost) {
-        ghost.remove();
-        S.stackWas = null;
-      }
-    }, 2 * STACK_MOTION.duration);
-  }
-  /** The week drawn after holdStack: going on, the front card drops into the stack under it; going back, it rises out of
-   *  the stack over the later week (design_1105f's go). */
-  function playStack(g) {
-    const { S, strip, ticks } = V;
-    const m = S.stackWas;
-    if (m?.to !== g) return;
-    S.stackWas = null;
-    const tabTop = (t) => t.getBoundingClientRect().top;
-    for (const t of ticks.querySelectorAll('.ah-tick[data-gw]:not(.sel)')) {
-      const was = m.tabs[t.dataset.gw],
-        top = tabTop(t);
-      t.animate(
-        was != null
-          ? [{ transform: `translateY(${was - top}px)` }, { transform: 'none' }]
-          : [
-              { transform: `translateY(${(m.top - top) / 2}px)`, opacity: 0 },
-              { transform: 'none', opacity: 1 },
-            ],
-        STACK_MOTION,
-      );
-    }
-    const card = strip.querySelector(':scope > .ah-ticket');
-    if (m.to < m.from && m.tabs[g] != null)
-      card?.animate(
-        [{ transform: `translateY(${m.tabs[g] - card.getBoundingClientRect().top}px)` }, { transform: 'none' }],
-        STACK_MOTION,
-      );
-    const land = ticks.querySelector(`.ah-tick[data-gw="${m.from}"]`);
-    m.ghost.animate(
-      [
-        { transform: 'none', opacity: 1 },
-        { transform: `translateY(${land ? tabTop(land) - m.top : 0}px)`, opacity: 0 },
-      ],
-      STACK_MOTION,
-    ).onfinish = () => m.ghost.remove();
-  }
   /** Swipes on the stack, cards and tabs alike: down or left the next week, up or right the one before. Left and right
    *  on a tab are the switcher's own scrub (rail). Up and down the card follows the finger, the tabs staying (owner,
    *  2026-11-06: "only full stack moving randomly"), on any screen: a short one scrolls from the pitch. Let go short of a
    *  swipe it goes back, past one holdStack takes the card from where the finger left it. The finger is let go at once: the
    *  week drawn at the release, not LIFT_MS on, when the card's picture has gone. */
   function bindStack() {
-    const { atEdge, ctx, gwNow, letGo, setGw, spend, stack, strip } = V;
+    const { atEdge, ctx, letGo, setGw, spend, stack, strip } = V;
     let at = null;
-    const weekBy = (step) => {
-      const P = plan(ctx);
-      return P?.gws[P.gws.indexOf(gwNow(P)) + step] ?? null;
-    };
+    const weekBy = (step) => adjacentWeek(ctx, step);
     const card = () => strip.querySelector(':scope > .ah-ticket');
     const pull = (px, axis) => {
       const c = card();
@@ -334,14 +280,18 @@ export function ticketPart(V) {
       return Math.sign(d) * Math.min(far, Math.abs(d) * (far === STACK_PULL.far ? 1 : 0.25));
     };
     stack.addEventListener('pointerdown', (e) => {
-      if (at?.px != null) return;
+      if (at?.px != null || e.target.closest('.ah-weekpicker')) return;
+      for (const selector of ['.ah-tkmine', '.ah-tkbody', '.ah-ticket']) {
+        const area = e.target.closest(selector);
+        if (area && area.scrollHeight > area.clientHeight + 1 && getComputedStyle(area).overflowY === 'auto') return;
+      }
       at =
         e.isPrimary && e.button < 1
           ? {
               id: e.pointerId,
               x: e.clientX,
               y: e.clientY,
-              sideways: !atEdge(e) && !e.target.closest('.ah-rail'),
+              sideways: !atEdge(e) && !e.target.closest('.ah-railwrap'),
               px: null,
             }
           : null;
@@ -447,7 +397,7 @@ export function ticketPart(V) {
           setGw(next);
         })
       : null;
-    // the card's take-back, whatever it offers: this week's swaps all back ("Undo 2 swaps"), your last Show another
+    // the card's take-back, whatever it offers: the latest transfer this week, your last Show another
     // ("Previous"), else your last edit of any kind, a chip, a lineup, Hits ("Undo"), each exactly as the black tab's Undo
     // did; the left button where the card has nothing else there, a word beside Reset all weeks where it does (owner,
     // 2026-11-05, "why no undo button")
@@ -456,7 +406,7 @@ export function ticketPart(V) {
     let after = null;
     const asked = tappedSuggestion(P, g);
     const refused = P.pins.findLast((p) => Number(p.gw) === g && (p.kind === 'notfor' || (asked && p.fromSuggestion)));
-    const swaps = M?.sq ? 0 : w.moves.length,
+    const swaps = M?.sq ? 0 : w.moves.filter((m) => pinOfMove(P, { ...m, gw: g })).length,
       last = cardUndo(ctx, g);
     // (a transfer Show a transfer drew: its Previous back to the plan's card)
     const best = tk.find((t) => t.matches('.mv.lead')),
@@ -506,7 +456,7 @@ export function ticketPart(V) {
     const undo = onTop
       ? takingBack(() => removeRule(ctx, refused.id))
       : swaps
-        ? takingBack(() => removeWeek(ctx, g))
+        ? takingBack(() => undoLastTransfer(ctx, g))
         : (last ??
           (refused
             ? takingBack(() => removeRule(ctx, refused.id))
@@ -561,7 +511,10 @@ export function ticketPart(V) {
     // 2026-11-09, "whe de cyper-uskovic designed differerntly on different cardss", "remove this 'made' crap")
     const withMine = (t) =>
       yours.length
-        ? [h('span.ah-tkmine', null, yours.map((m) => `${P.L.name(m.out)} → ${P.L.name(m.in)}`).join(', ')), t]
+        ? [
+            h('span.ah-tkmine', null, yours.map((m) => `${P.L.name(m.out)} → ${P.L.name(m.in)}`).join(', ')),
+            h('span.ah-tkdecision', null, t),
+          ]
         : t;
     // (any two players compared, the one look in the body under the line: the card's one transfer's two, else any two
     // you pick (comparePick); owner, 2026-11-09, "fix so show suggestion and compare players switch places", "fix missing
@@ -754,7 +707,6 @@ export function ticketPart(V) {
       const moves = e.adds,
         own = pl.road?.weeks?.find((x) => Number(x.gw) === g);
       after = result.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
-      title = withMine(moves.length ? movesTitle(ctx, P, g, moves, !off && !inkAt(ctx, P, g)) : fallback);
       diagnosticComparison = { gain: pts, rounds, vs };
       const alternatives =
         moves.length < 2 || (who && !sale)
@@ -784,6 +736,8 @@ export function ticketPart(V) {
                   ),
                 ];
               });
+      const points = result.decision ? displayPts : pts;
+      const besideTransfer = moves.length > 0 && pts != null && points != null;
       const gain =
         pts == null
           ? lineRow(COPY.vsNext(rounds, vs), '…')
@@ -794,12 +748,16 @@ export function ticketPart(V) {
               rounds,
               vs,
               !!result.decision,
-              displayPts,
+              points,
               alternatives,
-              { objective: objectiveScore(pl.cmp) },
+              { objective: objectiveScore(pl.cmp), besideTransfer },
             );
-      line = withCompare(gain, moves.length === 1 ? moves[0] : null);
-      if (notice) gain.after(h('p.ah-tkline', { role: 'status' }, h('span.ah-tkl', null, notice)));
+      title = withMine(
+        moves.length ? movesTitle(ctx, P, g, moves, !off && !inkAt(ctx, P, g), besideTransfer ? gain : null) : fallback,
+      );
+      const status = notice ? h('p.ah-tkline', { role: 'status' }, h('span.ah-tkl', null, notice)) : null;
+      line = withCompare(besideTransfer ? status : gain, moves.length === 1 ? moves[0] : null);
+      if (!besideTransfer && status) gain.after(status);
       left = another ? btn('alt', COPY.showAnother, `tok:not:${g}`, another) : null;
       if (left && exhausted) left.disabled = true;
       right = btn('go', COPY.swap, `tok:best:${g}`, take);
@@ -1060,7 +1018,6 @@ export function ticketPart(V) {
     );
     if (held) rsBtn.focus({ preventScroll: true });
     V.paintBoard(P, w, after, offerState.current?.candidate.e.adds);
-    playStack(g);
     // (the pitch fitted again to the card as now drawn (fitPitch: keyed by its height, nothing when it is the same): a card
     // that grew with no render after it, a wait card, ran 35 px past the screen; owner, 2026-11-11, "why not fit the screen")
     V.fitPitch();
@@ -1068,7 +1025,7 @@ export function ticketPart(V) {
     // sat at the card's foot; owner, 2026-11-12, "why progress bar not at same place where 'planning..' is")
     V.paintWait();
   }
-  return { adviceOf, bindStack, firstCard, fitRows, holdStack, paintTicket, sizeTitle };
+  return { adviceOf, bindStack, firstCard, fitRows, paintTicket, sizeTitle };
 }
 
 /** The card's two buttons as a repaint draws them, each the button this card drew before for the same thing (its row,

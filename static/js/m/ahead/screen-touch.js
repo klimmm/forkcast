@@ -1,6 +1,17 @@
 // screen.js mount: swipes, drags, the armband and subs
 
-import { EDGE_PX, SPENT_PX, SWIPE_MS, SWIPE_PX, editable, inputs, plan, squadBefore, weekOf } from './core.js';
+import {
+  EDGE_PX,
+  SPENT_PX,
+  SWIPE_MS,
+  SWIPE_PX,
+  adjacentWeek,
+  editable,
+  inputs,
+  plan,
+  squadBefore,
+  weekOf,
+} from './core.js';
 import { h, fmt, fill, append, reduceMotion, holdTouch, flick, xpNum } from '../../ui.js';
 import { COPY, captainGap } from '../calls.js';
 import { captain, sub, useChip, veto, vice } from './edits.js';
@@ -79,11 +90,7 @@ export function touchPart(V) {
     );
   };
   /** The week a swipe of dx px goes to (left: the next, right: the one before), null past the window's last or first. */
-  const swipeGw = (dx) => {
-    const { ctx, gwNow } = V;
-    const P = plan(ctx);
-    return P?.gws[P.gws.indexOf(gwNow(P)) + (dx < 0 ? 1 : -1)] ?? null;
-  };
+  const swipeGw = (dx) => adjacentWeek(V.ctx, dx < 0 ? 1 : -1);
   const pitchEnd = (e) => {
     const { S, pitchHost, setGw } = V;
     const st = S.drag?.pitch;

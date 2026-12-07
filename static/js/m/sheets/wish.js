@@ -8,7 +8,7 @@
 // the rule ("Not Groß · all weeks", ahead.barringRule; owner, 2026-11-02: "why players disappear from 'bring in' list when
 // added to exclude this gw list"); bringing him in lifts the veto (a one-GW veto of another GW stays).
 // The list (owner, 2026-10-10): Replace's rows (buylist.js), All / GK / DEF / MID / FWD, forecast bars, one row of sorts
-// (Predicted GW6–9 = his points over that week's own weeks: buylist.js ownWeeks, GW6, Price, Owned, Form, xGI, xGC, DefCon:
+// (Predicted GW6–9 = his points over that week's own weeks: buylist.js playerWeeks, GW6, Price, Owned, Form, xGI, xGC, DefCon:
 // season-to-date per-90 rates, shown only while the bundle has them), each row's number the sort's, a second tap turns it
 // round. Every player you could buy of the position (All: every position; owner, 2026-10-15), in the sort's order, with
 // your squad of that week where it ranks (greyed, "In your team", a ⋯ in the +'s place opening his card).
@@ -39,7 +39,7 @@ import {
   tabs,
   barTop,
   bars,
-  ownWeeks,
+  playerWeeks,
   shirt,
   found,
   SORTS,
@@ -156,7 +156,7 @@ export function open(ctx, preId = null, { gw = null, pos = null, out = null, com
                     .join(' · '),
               ),
             ),
-            sub2 ? null : bars(P.L, id, ownWeeks(P, st.g), st.g, top, x.key),
+            sub2 ? null : bars(P.L, id, playerWeeks(P, st.g), st.g, top, x.key),
             // (a forecast sort's number in the forecast's blue, its unit under it naming the weeks: ui.js xpNum; owner,
             // 2026-10-22)
             sub2
@@ -230,9 +230,8 @@ export function open(ctx, preId = null, { gw = null, pos = null, out = null, com
         // (opened from a player's place, st.lock: of his position, found or not)
         const at = (r) =>
           (!q || found(r, q)) && ((q && !st.lock) || st.pos === 'all' || P.L.pos(Number(r.id)) === st.pos);
-        const ok = (r) => mine(r) || r.buyable;
         return ctx.data.rows
-          .filter((r) => Number(r.id) !== Number(compare?.exclude) && at(r) && ok(r))
+          .filter((r) => Number(r.id) !== Number(compare?.exclude) && at(r))
           .sort(orderOf(sortOf(), st.flip, P, g))
           .map((r) => ({ row: r, mine: mine(r) }));
       }
@@ -244,7 +243,7 @@ export function open(ctx, preId = null, { gw = null, pos = null, out = null, com
         const L = P.L,
           g = st.g,
           q = norm(st.q.trim());
-        weekPills(pillsEl, P.gws, g, live, (x) => {
+        weekPills(pillsEl, playerWeeks(P, G, P.gws), g, live, (x) => {
           st.g = x;
           draw();
         });
@@ -262,7 +261,7 @@ export function open(ctx, preId = null, { gw = null, pos = null, out = null, com
         // the sorts as chips in one sideways row (buylist.sortChips)
         sortChips(sortEl, sorts(), st, P, g, draw);
         const items = players(P).map((o) => ({ ...o, id: Number(o.row.id) }));
-        const top = barTop(L, items, ownWeeks(P, st.g));
+        const top = barTop(L, items, playerWeeks(P, st.g));
         const later = P.weeks
           .filter((w) => w.gw > g)
           .flatMap((w) => w.in.map((id) => ({ id, gw: w.gw })))

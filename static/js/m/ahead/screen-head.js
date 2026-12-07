@@ -1,6 +1,20 @@
 // screen.js mount: the head, the status, the bake's wait and the week line's model
 
-import { h, fill, append, toast, icon, roving, reduceMotion, focusKey, refocus } from '../../ui.js';
+import {
+  h,
+  fill,
+  append,
+  toast,
+  chipName,
+  fmt,
+  plural,
+  icon,
+  roving,
+  reduceMotion,
+  focusKey,
+  refocus,
+} from '../../ui.js';
+import { showPlanningDiagnostics } from './diagnostics.js';
 import {
   aboutRules,
   clashLine,
@@ -133,16 +147,16 @@ export function headPart(V) {
   const setGw = (g) => {
     const { ctx } = V;
     const P = plan(ctx);
-    if (!P) return;
-    if (!P.gws.includes(g)) {
+    const known =
+      ctx.bundle?.entry?.history?.some((week) => week.gw === g && g < ctx.data.gw) || ctx.data?.horizon.includes(g);
+    if (!known) {
+      if (!P) return;
       // a GW past your plan (Settings → Plan ahead): how to plan it, or that every plan reaching it is locked (edgeTicks)
       const n = P.reach.indexOf(g) + 1;
       if (n > 0 && g > P.end) toast(lockedFrom(P, n) ? COPY.weekLocked(g) : COPY.weekOff(g, P.gws.length), 'info');
       else if (g > P.end) toast(`${COPY.forecastEdge(g)} Plans cover ${span(P.gws)}.`, 'info');
       return;
     }
-    const from = gwNow(P);
-    if (g !== from) V.holdStack(from, g);
     const b = ctx.store.get('bringing');
     if (b && b.g !== g) stopChoosing(ctx);
     ctx.store.set('gw', g);
@@ -151,16 +165,6 @@ export function headPart(V) {
     const s = getComputedStyle(x);
     return x.getBoundingClientRect().height + parseFloat(s.marginTop) + parseFloat(s.marginBottom);
   };
-  /** A ticket's height its rows take (each row's own height, never its margins: the buttons' margin-top auto is the
-   *  space the stack gave the card, and counting it grew the reserve on every fit, the pitch 478 -> 360 px), whatever
-   *  height the stack gave it; nor one out of its flow (the wait's bar, m-ahead.css .ah-waiting > .m-wlb: counted, the
-   *  pitch 4 px shorter while a week planned and the stack moved when it landed, a tap on a tab meeting the card's row;
-   *  qa-tk150 bought). */
-  const rowsH = (card) =>
-    [...card.children].reduce(
-      (t, c) => (/^(absolute|fixed)$/.test(getComputedStyle(c).position) ? t : t + c.getBoundingClientRect().height),
-      0,
-    );
   /** The week line as it renders at its width: one strip (the status is on the pitch: statusTok), doors at its right
    *  end, the week's facts (fitFacts), the checks, then "Out: …" or GW A's lineup notice (renderLine). Each is probed,
    *  so the pitch is fitted for the tallest week line and every week keeps that height (--ah-bar-h, m-ahead.css): the
@@ -232,26 +236,19 @@ export function headPart(V) {
       rem = remProbe.getBoundingClientRect().height;
     const drawn = !!strip.querySelector(':scope > .ah-block > .ah-pbar:not(.ah-pbake)');
     const pm = pitchHost.querySelector(':scope > .pm');
-    // (the ticket's own height, its rows as drawn: cardRows keeps every state of it one height)
-    const card = strip.querySelector(':scope > .ah-ticket:not(.ah-tkghost)'),
-      own = card ? Math.ceil(rowsH(card)) : 0;
-    const key = `${W}x${H}@${rem}|${head.offsetHeight}|${slot.offsetHeight}|${drawn}|${!!pm}|${getComputedStyle(pitchHost).marginTop}|${own}`;
-    if (!W || !H || ctl.hidden || key === V.fitKey) return;
+    if (!W || !H || ctl.hidden) return;
+    const viewport = `${W}x${H}@${rem}`;
+    const ticket = strip.offsetHeight + V.rail.parentElement.offsetHeight;
+    const key = `${viewport}|${ticket}|${head.offsetHeight}|${slot.offsetHeight}|${drawn}|${!!pm}|${getComputedStyle(pitchHost).marginTop}`;
+    if (key === V.fitKey) return;
     V.fitKey = key;
     V.fitDrawn = drawn && !!pm;
     const s = getComputedStyle(el);
-    // (under the pitch the weeks' stack, its tabs always the window's less the front one, and the ticket: one height in
-    // every week, so the pitch never moves)
-    // (…and the ticket never less than its rows: under the reserve alone, 208 px for 224 px of card, a tight screen (the
-    // ?solves=1 panel) cut its bottom row off; owner, 2026-11-09, "why different sizes")
-    const [tab, least, gap] = cssPx(el, 'var(--ah-tab-h)', 'var(--ah-ticket-h)', 'var(--ah-stack-gap)'),
-      ticket = Math.max(least, own);
-    const tabs = (V.ctx.data?.horizon?.length ?? 4) - 1;
+    const [gap] = cssPx(el, 'var(--ah-stack-gap)');
     const above =
       parseFloat(s.paddingTop) +
       fitHead() +
       outerH(slot) +
-      tabs * tab +
       ticket +
       2 * gap +
       parseFloat(getComputedStyle(pitchHost).marginTop) +
@@ -317,6 +314,7 @@ export function headPart(V) {
   function renderHead() {
     const { avatar, ctx, head, setBtn } = V;
     const team = ctx.bundle?.entry?.team_name ?? '';
+    if (head.querySelector('.ah-team')?.textContent === team) return;
     if (globalThis.document) document.title = team ? `${team} · Forkcast` : 'Forkcast';
     // (the team's name alone: the window's total and the week's free transfers and bank went, the card's row has the
     // week's; owner, 2026-11-12, "remove 'gw11-14 229.6xp' and '1 free transfer …' from all phones")
@@ -469,6 +467,7 @@ export function headPart(V) {
     paintAvatar();
     renderHead();
     if (b.state === 'offline-data' || !b.entry) {
+      showPitch(false);
       fill(strip, h('p.m-para.ah-pre', null, COPY.preseason));
       closePlace(false);
       [dlEl, totLine, asksHost, pitchHost, decks, ticks, totalEl, totSaid, noticeSaid].forEach((x) => {
@@ -479,7 +478,15 @@ export function headPart(V) {
       return;
     }
     ctl.hidden = false;
+    V.renderHistory();
+    const selected = ctx.store.get('gw');
+    const historical = b.entry.history?.find((week) => week.gw === selected && selected < ctx.data.gw);
+    if (!historical) showPitch(false);
+    for (const tile of V.rail.parentElement.querySelectorAll('.ah-history button')) {
+      tile.setAttribute('aria-pressed', String(!!historical && Number(tile.dataset.gw) === selected));
+    }
     const P = plan(ctx);
+    if (historical) return showHistorical(historical, P);
     if (!P) return renderBaking();
     const g = gwNow(P);
     const w = weekOf(P, g);
@@ -526,6 +533,188 @@ export function headPart(V) {
     }
   }
 
+  function pendingRail(selected) {
+    const { ctx, rail, edgeTicks, tabAt, ticks } = V;
+    const d = ctx.data;
+    const past = edgeTicks({ reach: d.reach ?? d.horizon, gws: d.horizon }, d.gw);
+    rail.style.setProperty('--n', d.horizon.length + past.length);
+    fill(
+      ticks,
+      d.horizon.map((x) => {
+        const { style, ...at } = tabAt(x, selected);
+        return h(
+          'button.ah-tick',
+          { type: 'button', onClick: () => setGw(x), dataset: { gw: x }, style, class: { ...at, pencil: x > d.gw } },
+          h('span.g', null, `GW${x}`),
+          h('span.a'),
+          h('span.b'),
+          h('span.p', null, h('span.m-skel')),
+        );
+      }),
+      past,
+    );
+    V.revealWeek(selected);
+  }
+
+  const pastLineups = new Map();
+  function showPitch(historical) {
+    V.strip.inert = false;
+    V.pitchHost.removeAttribute('aria-busy');
+    V.ctx.pitch.switchPitchLineup(V.pitchHost, historical);
+  }
+  let mountedHistory, recap;
+  function showHistorical(week, P) {
+    const { S, ctx, pitchHost, strip } = V;
+    const g = week.gw;
+    S.M = S.reset = S.wait = S.slide = null;
+    V.closePlace(false);
+    pitchHost.classList.remove('band', 'ah-choosing');
+    if (P) V.renderRail(P, g);
+    else pendingRail(g);
+    const previous = ctx.bundle.entry.history.find((row) => row.gw === g - 1);
+    const key = `${ctx.bundle.meta.season}/${ctx.bundle.entry.id}/${g}`;
+    if (recap?.key === key && recap.week === week && recap.previous === previous && recap.card.isConnected) return;
+    const change =
+      week.overall_rank != null && previous?.overall_rank > 0 ? previous.overall_rank - week.overall_rank : null;
+    const transferTitle = h('div.ah-tktitle');
+    const chip = chipName(week.chip);
+    const transferChip = chip === 'Free Hit' || chip === 'Wildcard';
+    function showTransfers(lineup) {
+      const moves = lineup?.transfers;
+      const changes = lineup?.squad_changes;
+      const count = moves?.length || week.transfers;
+      const label = transferChip
+        ? changes
+          ? `${chip} · ${plural(changes.in.length, 'squad change')}`
+          : chip
+        : count
+          ? plural(count, 'transfer')
+          : count == null && moves == null
+            ? 'Transfers pending'
+            : 'No transfer made';
+      const details = transferChip
+        ? changes?.in.length
+          ? [`In: ${changes.in.join(', ')}`, h('br'), `Out: ${changes.out.join(', ')}`]
+          : []
+        : (moves ?? []).map((move) => `${move.out} → ${move.in}`).join(', ');
+      const deduction = week.transfers > 0 && week.hit_cost > 0 ? ` (−${week.hit_cost} pts)` : '';
+      fill(transferTitle, h('h2.ah-tkhead', null, label, deduction, h('span.ah-tkmine', null, details)));
+    }
+    const stat = (label, value) => (value == null ? null : h('div', null, h('dt', null, label), h('dd', null, value)));
+    const card = h(
+      'section.ah-block.ah-ticket.ah-historyfacts',
+      { 'aria-label': `Gameweek ${g} recap` },
+      h(
+        'div.ah-tkbody',
+        null,
+        h(
+          'div.ah-tkrow.ah-recaphead',
+          null,
+          h(
+            'span.ah-recaprank',
+            null,
+            h(
+              'b',
+              { title: 'Overall rank' },
+              'Rank ',
+              week.overall_rank == null ? 'Pending' : fmt.int(week.overall_rank),
+            ),
+            change == null
+              ? null
+              : h(
+                  'span',
+                  { class: { gain: change > 0, loss: change < 0 } },
+                  change === 0 ? 'Unchanged' : `${change > 0 ? '↑' : '↓'} ${fmt.int(Math.abs(change))}`,
+                  ` (${fmt.pct((Math.abs(change) / previous.overall_rank) * 100)})`,
+                ),
+          ),
+          h(
+            'span.ah-tkx.m-num',
+            null,
+            week.bank == null ? null : h('span.ah-tkb', { title: 'Bank' }, fmt.money(week.bank)),
+            h('b', null, week.points == null ? 'Points pending' : `${week.points} pts`),
+          ),
+        ),
+        transferTitle,
+      ),
+      h(
+        'dl.ah-recapstats',
+        null,
+        stat('Gameweek rank', week.rank == null ? null : fmt.int(week.rank)),
+        stat('Season points', week.total_points == null ? null : fmt.int(week.total_points)),
+        stat('Bench points', week.points_on_bench),
+        stat('Chip played', transferChip ? null : chip),
+      ),
+    );
+    recap = { key, week, previous, card };
+    const mount = (lineup) => {
+      fill(strip, card);
+      showTransfers(lineup);
+      showPitch(true);
+      if (mountedHistory === lineup && pitchHost.dataset.historyChip === (week.chip ?? '')) return fitPitch();
+      mountedHistory = lineup;
+      pitchHost.dataset.historyChip = week.chip ?? '';
+      ctx.pitch.mountPitch(pitchHost, {
+        ...lineup,
+        gw: g,
+        horizon: [g],
+        first: true,
+        benchRow: true,
+        gapRows: true,
+        chip: week.chip,
+        flip: false,
+        second: { label: 'Points', text: (_, player) => player?.points ?? '—' },
+      });
+      fitPitch();
+    };
+    let result = pastLineups.get(key);
+    if (result?.players) return mount(result);
+    const selected = () =>
+      recap?.card === card && strip.isConnected && ctx.store.get('gw') === g && ctx.bundle?.entry?.id === entryId;
+    const entryId = ctx.bundle.entry.id;
+    strip.inert = true;
+    pitchHost.setAttribute('aria-busy', 'true');
+    pitchHost.inert = true;
+    if (!result) {
+      result = ctx.api.getHistoricalLineup(ctx.bundle.entry.id, g);
+      pastLineups.set(key, result);
+    }
+    result.then(
+      (lineup) => {
+        pastLineups.set(key, lineup);
+        if (selected()) mount(lineup);
+      },
+      () => {
+        if (pastLineups.get(key) === result) pastLineups.delete(key);
+        if (selected()) {
+          strip.inert = false;
+          pitchHost.removeAttribute('aria-busy');
+          showTransfers(null);
+          fill(strip, card);
+          card.append(
+            h(
+              'p.m-para',
+              { role: 'status' },
+              'Lineup unavailable. ',
+              h(
+                'button',
+                {
+                  type: 'button',
+                  onClick: () => {
+                    recap = null;
+                    render();
+                  },
+                },
+                'Retry',
+              ),
+            ),
+          );
+        }
+      },
+    );
+    fitPitch();
+  }
+
   function renderBaking() {
     const {
       COPY_FPL_TEAM,
@@ -533,17 +722,13 @@ export function headPart(V) {
       asksHost,
       ctx,
       decks,
-      edgeTicks,
       firstCard,
       mountHere,
       plateOf,
-      rail,
       renderPdBtn,
       rsBtn,
       sizeTitle,
       strip,
-      tabAt,
-      ticks,
       totLine,
       totalEl,
     } = V;
@@ -558,14 +743,19 @@ export function headPart(V) {
       m = planWait(),
       held = !!gp?.hold && !!gp.error && !gp.pending,
       failed = held || !!m?.error;
+    showPlanningDiagnostics(ctx, d.gw, held ? gp.error : m?.error);
     // …where your rules are what no plan keeps (an older app's phone-made plan dropped on load): the clash row with a
     // Remove on each rule it names, each said with its Undo, never silently
     const FV = held
       ? { ...info(ctx), mem: gp, pins: gp.pins, weeks: [], healing: false, editable: editable(ctx) }
       : null;
     const c = FV && aboutRules(gp.error) ? clashParts(FV, null) : null;
-    const why = (held ? gp.error.plain : null) || COPY.unfinished,
-      again = () => (held ? memOf(ctx).heal({ now: true }) : memOf(ctx).retryModel());
+    const why = (held ? gp.error.plain : null) || COPY.unfinished;
+    const again = () => {
+      if (held) return memOf(ctx).heal({ now: true });
+      memOf(ctx).retryModel();
+      renderBaking();
+    };
     const off = (p) => {
       const said = COPY.removed(rowName(FV, p)),
         r = memOf(ctx).removePin(p.id);
@@ -620,24 +810,7 @@ export function headPart(V) {
       onPlayer: (id) => ctx.openSheet('player', id, { gw: d.gw }),
     });
     fill(asksHost);
-    const past = edgeTicks({ reach: d.reach ?? d.horizon, gws: d.horizon }, d.gw);
-    rail.style.setProperty('--n', d.horizon.length + past.length);
-    rail.style.setProperty('--i', 0);
-    fill(
-      ticks,
-      d.horizon.map((x) => {
-        const { style, ...at } = tabAt(x, d.gw);
-        return h(
-          'div.ah-tick',
-          { dataset: { gw: x }, style, class: { ...at, pencil: x > d.gw } },
-          h('span.g', null, `GW${x}`),
-          h('span.a'),
-          h('span.b'),
-          h('span.p', null, h('span.m-skel')),
-        );
-      }),
-      past,
-    );
+    pendingRail(d.gw);
     strip.style.order = -d.gw;
     fill(totLine, h('span.k', null, `${span(d.horizon)} `), h('span.m-skel'));
     fill(totalEl, span(d.horizon), ' ', h('span.m-skel'));

@@ -22,8 +22,11 @@ export function mountTeamFinder(container, openTeam) {
         <label>Drop, paste, or choose a screenshot
           <input type="file" accept="image/*">
         </label>
-        <label>Free transfers remaining <input name="remaining_ft" type="number" min="0" step="1" placeholder="Optional"></label>
-        <label>Gameweek <select><option value="">Automatic</option></select></label>
+        <div class="team-finder-filters">
+          <label>Free transfers remaining <input name="remaining_ft" type="number" min="0" step="1" placeholder="Optional"></label>
+          <label>ITB remaining (£m) <input name="remaining_itb" type="number" min="0" step="0.1" placeholder="Optional"></label>
+          <label>Gameweek <select><option value="">Automatic</option></select></label>
+        </div>
         <small data-team-finder-weeks role="status"></small>
         <label>Player names <textarea rows="7" placeholder="One per line or separated by dashes"></textarea></label>
         <button type="submit">Find matches</button>
@@ -41,6 +44,7 @@ export function mountTeamFinder(container, openTeam) {
   const form = container.querySelector('form');
   const input = container.querySelector('input');
   const remaining = container.querySelector('input[name="remaining_ft"]');
+  const bank = container.querySelector('input[name="remaining_itb"]');
   const week = container.querySelector('select');
   const weekStatus = container.querySelector('[data-team-finder-weeks]');
   const names = container.querySelector('textarea');
@@ -54,6 +58,7 @@ export function mountTeamFinder(container, openTeam) {
     !form ||
     !input ||
     !(remaining instanceof HTMLInputElement) ||
+    !(bank instanceof HTMLInputElement) ||
     !week ||
     !weekStatus ||
     !names ||
@@ -70,26 +75,31 @@ export function mountTeamFinder(container, openTeam) {
     for (const row of results.querySelectorAll('li[data-other]')) row.toggleAttribute('hidden', !showOther.checked);
   });
 
-  /** @param {number[]} weeks */
-  function showWeeks(weeks) {
+  /** @param {number[]} weeks @param {number} [automaticWeek] */
+  function showWeeks(weeks, automaticWeek = weeks.at(-1)) {
     const selected = week.value;
-    week.replaceChildren(new Option('Automatic', ''), ...weeks.map((gw) => new Option(`Gameweek ${gw}`, String(gw))));
+    const label = automaticWeek == null ? 'Automatic' : `${automaticWeek} (auto)`;
+    week.replaceChildren(new Option(label, ''), ...weeks.map((gw) => new Option(String(gw), String(gw))));
     if (weeks.includes(Number(selected))) week.value = selected;
     weekStatus.textContent = '';
   }
 
   weekStatus.textContent = 'Loading cached gameweeks…';
   void teamFinderWeeks()
-    .then(({ weeks }) => showWeeks(weeks))
+    .then(({ weeks }) => {
+      if (week.options.length === 1) showWeeks(weeks);
+    })
     .catch(() => {
       if (week.options.length === 1) weekStatus.textContent = 'Could not load cached gameweeks.';
     });
 
   /** @param {File | undefined} [file] */
   async function search(file) {
-    if (button.disabled) return;
+    if (button.disabled || !form.reportValidity()) return;
+    const selectedWeek = week.value;
     const enteredNames = names.value;
     const remainingFt = remaining instanceof HTMLInputElement ? remaining.valueAsNumber : Number.NaN;
+    const remainingItb = bank instanceof HTMLInputElement ? bank.valueAsNumber : Number.NaN;
     button.disabled = true;
     results.replaceChildren();
     showOther.checked = false;
@@ -97,18 +107,22 @@ export function mountTeamFinder(container, openTeam) {
     status.textContent = file ? 'Reading the screenshot…' : 'Searching published squads…';
     try {
       const match = await findTeam({
-        ...(week.value ? { week: Number(week.value) } : {}),
+        ...(selectedWeek ? { week: Number(selectedWeek) } : {}),
         ...(Number.isNaN(remainingFt) ? {} : { remaining_ft: remainingFt }),
+        ...(Number.isNaN(remainingItb) ? {} : { remaining_itb: remainingItb }),
         ...(file ? { image: await encode(file) } : { names: enteredNames }),
       });
-      showWeeks(match.weeks);
+      showWeeks(match.weeks, selectedWeek ? undefined : match.week);
       const count = match.names.length;
       const matched = match.matches[0]?.matched ?? 0;
       if (names.value === enteredNames && (file || (match.total > 0 && matched === count))) {
         names.value = match.names.join('\n');
       }
       const filters = form.querySelector('details');
-      if (filters && (count !== 15 || !match.total || (matched < count && match.remaining_ft == null)))
+      if (
+        filters &&
+        (count !== 15 || !match.total || (matched < count && match.remaining_ft == null && match.remaining_itb == null))
+      )
         filters.open = true;
       status.textContent =
         count < 8 || count > 15
@@ -119,12 +133,17 @@ export function mountTeamFinder(container, openTeam) {
                 : `No exact GW${match.week} match. Closest squads have ${matched} of ${count} recognized players.`) +
               (match.total > match.matches.length ? ` Showing the first ${match.matches.length}.` : '')
             : `No GW${match.week} squad contains all ${count} recognized players. Check the names and gameweek.`;
-      if (match.remaining_ft != null) {
+      const constraints = [];
+      if (match.remaining_ft != null)
+        constraints.push(`${match.remaining_ft} free ${match.remaining_ft === 1 ? 'transfer' : 'transfers'} remaining`);
+      if (match.remaining_itb != null) constraints.push(`£${match.remaining_itb.toFixed(1)}m ITB`);
+      if (constraints.length) {
+        const funds = constraints.join(' and ');
         status.textContent = match.total
-          ? `${match.total} ${match.total === 1 ? 'team fits' : 'teams fit'} with ${match.remaining_ft} free ${match.remaining_ft === 1 ? 'transfer' : 'transfers'} remaining. Published GW${match.week} overlap: ${matched} of ${count}.`
-          : `No affordable GW${match.week} candidates fit with ${match.remaining_ft} free ${match.remaining_ft === 1 ? 'transfer' : 'transfers'} remaining.`;
+          ? `${match.total} ${match.total === 1 ? 'team fits' : 'teams fit'} with ${funds}. Published GW${match.week} overlap: ${matched} of ${count}.`
+          : `No affordable GW${match.week} candidates fit with ${funds}.`;
       } else if (matched < count && match.total && count === 15) {
-        status.append(' Enter free transfers remaining to check teams with fewer matching players.');
+        status.append(' Enter remaining free transfers or ITB to check teams with fewer matching players.');
       }
       if (match.screenshot_week && match.screenshot_week !== match.week) {
         status.textContent = `Screenshot shows GW${match.screenshot_week}. ${status.textContent}`;

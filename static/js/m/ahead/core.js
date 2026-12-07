@@ -154,6 +154,14 @@ export function takeRulesAsk(g) {
  *  rows ({gw: [`${out}>${in}`]}: transfers made), cards ({gw: [id]}: players brought in or moved, changedCards), chg
  *  (weeks keeping a mark until shown), undo (an Undo brought it)}. */
 export let FLASH = null;
+export function adjacentWeek(ctx, step) {
+  const d = ctx.data;
+  if (!d) return null;
+  const weeks = [...(ctx.bundle?.entry?.history ?? []).filter((w) => w.gw < d.gw).map((w) => w.gw), ...d.horizon];
+  const i = weeks.indexOf(ctx.store.get('gw') ?? d.gw);
+  return i < 0 ? null : (weeks[i + step] ?? null);
+}
+
 /** The week the screen shows of plan view P: the address's GW when the plan has it, else GW A (mount's gwNow). */
 export const viewedGw = (ctx, P) => {
   const g = Number(ctx.store?.get?.('gw'));
@@ -908,5 +916,5 @@ export function solveFor(ctx, extra, purpose, drop = []) {
  *  (memory.findRoad), else null. */
 export function baked(ctx, extra = [], drop = [], P = plan(ctx)) {
   const c = composePins([...P.pins.filter((p) => !drop.includes(p.id)), ...extra], { from: P.A, to: P.end });
-  return findRoad(P.base, c, P.gws);
+  return findRoad(P.base, { ...c, lookahead: ctx.data?.lookahead, hitCost: ctx.data?.hitCost }, P.gws);
 }

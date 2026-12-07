@@ -307,7 +307,9 @@ function planSettings(ctx, planSec, offs) {
     if (!P) {
       fill(
         planSec,
-        ...(reach?.length ? [h('h3', null, 'Plan'), weeksCtl(reach, true), ...gapCtl()] : []),
+        ...(reach?.length
+          ? [h('h3', null, 'Plan'), hitCostCtl(), weeksCtl(reach, true), lookaheadCtl(), ...gapCtl()]
+          : []),
         ...switches(),
       );
       return;
@@ -317,7 +319,9 @@ function planSettings(ctx, planSec, offs) {
       planSec,
       h('h3', null, 'Plan'),
       choiceCtl('hits', COPY.hitsHead, COPY.hitsNote, at, choices, (n) => setHitsMaxWithUndo(ctx, n), !P.editable),
+      hitCostCtl(),
       weeksCtl(reach, P.editable),
+      lookaheadCtl(),
       ...gapCtl(),
       ...switches(),
     );
@@ -351,6 +355,29 @@ function planSettings(ctx, planSec, offs) {
       !editable,
     );
   }
+  function lookaheadCtl() {
+    const standard = ctx.bundle?.meta?.lookahead ?? 4;
+    return choiceCtl(
+      'lookahead',
+      'Solver lookahead (--w)',
+      'Weeks the solver considers for each decision. Plan ahead sets how many gameweeks you can browse.',
+      ctx.data?.lookahead ?? standard,
+      [1, 2, 3, 4, 5, 6, 7].map((n) => [n, String(n)]),
+      (n) => ctx.setSolverOption('lookahead', n === standard ? null : n),
+    );
+  }
+  function hitCostCtl() {
+    const standard = ctx.bundle?.meta?.hit_cost ?? ctx.engine.HIT_COST;
+    const choices = [...new Set([0, 2, standard, 6, 8])].sort((a, b) => a - b);
+    return choiceCtl(
+      'hit-cost',
+      'Hit cost',
+      'Points the solver charges for each transfer hit (--hit-cost). FPL deducts 4 points per hit.',
+      ctx.data?.hitCost ?? standard,
+      choices.map((n) => [n, String(n)]),
+      (n) => ctx.setSolverOption('hitCost', n === standard ? null : n),
+    );
+  }
   function gapCtl() {
     const at = ctx.gap();
     return ['now', 'later'].map((k) =>
@@ -371,6 +398,7 @@ function planSettings(ctx, planSec, offs) {
         `div.m-seg.y-${key}`,
         {
           role: 'radiogroup',
+          class: { 'y-numeric': typeof at === 'number' },
           'aria-labelledby': id,
           style: {
             '--n': choices.length,
@@ -389,7 +417,7 @@ function planSettings(ctx, planSec, offs) {
               role: 'radio',
               'aria-label': name && (locked ? `${name}, locked` : name),
               'aria-checked': String(value === at),
-              dataset: { [key.replace(/-.*/, '')]: String(Number(value)) },
+              dataset: { [key.replace(/-.*/, '')]: value == null ? 'system' : String(Number(value)) },
               disabled: disabled || locked,
               onClick: () => {
                 if (value !== at) set(value);
@@ -416,9 +444,10 @@ function planSettings(ctx, planSec, offs) {
       choiceCtl(
         'theme',
         'Theme',
-        'Saved on this device.',
-        ctx.store.get('darkMode') === true,
+        'System follows the light or dark appearance on this device.',
+        ctx.store.get('darkMode') ?? null,
         [
+          [null, 'System'],
           [false, 'Light'],
           [true, 'Dark'],
         ],
@@ -464,8 +493,23 @@ function settingsSheet(ctx) {
     },
     build(body) {
       const planSec = ctx.ui.h('div.m-sec');
-      body.append(planSec);
       const paintPlan = planSettings(ctx, planSec, offs);
+      body.append(
+        planSec,
+        ctx.ui.h(
+          'button.m-secondary',
+          {
+            type: 'button',
+            onClick: () => {
+              ctx.resetSettings();
+              stopAhead();
+              paintPlan();
+              ctx.ui.toast('Settings reset to defaults');
+            },
+          },
+          'Reset to defaults',
+        ),
+      );
       paintPlan();
       offs.push(ctx.store.on('data', paintPlan), ctx.store.on('memory', paintPlan));
     },

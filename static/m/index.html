@@ -20,10 +20,12 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3C!--%20Forkcast%3A%20your%20plan's%20path%20(solid%2C%20chosen)%20forking%20from%20the%20alternative%20(faint)%2C%20on%20the%20app's%20turf%20green%20--%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%2302A24F%22%2F%3E%0A%20%20%3Crect%20y%3D%22128%22%20width%3D%22512%22%20height%3D%22128%22%20fill%3D%22%23009B4B%22%2F%3E%0A%20%20%3Crect%20y%3D%22384%22%20width%3D%22512%22%20height%3D%22128%22%20fill%3D%22%23009B4B%22%2F%3E%0A%20%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%2244%22%20stroke-linecap%3D%22round%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M256%20268%20C256%20196%20172%20188%20160%20136%22%20stroke-opacity%3D%22.42%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M256%20268%20C256%20196%20340%20188%20352%20136%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M256%20268%20V420%22%2F%3E%0A%20%20%3C%2Fg%3E%0A%20%20%3Ccircle%20cx%3D%22160%22%20cy%3D%22124%22%20r%3D%2230%22%20fill%3D%22%2302A24F%22%20stroke%3D%22%23FFFFFF%22%20stroke-opacity%3D%22.42%22%20stroke-width%3D%2216%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22352%22%20cy%3D%22124%22%20r%3D%2238%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%3C%2Fsvg%3E%0A">
 <link rel="icon" type="image/png" sizes="180x180" href="/m/icon-180.png">
 <script>
+  let savedTheme;
   try {
-    document.documentElement.dataset.theme = localStorage.getItem('fc:s:darkMode') === 'false' ? 'light' : 'dark';
-  } catch {
-    document.documentElement.dataset.theme = 'dark';
+    savedTheme = localStorage.getItem('fc:s:darkMode');
+  } catch {}
+  if (savedTheme === 'true' || savedTheme === 'false') {
+    document.documentElement.dataset.theme = savedTheme === 'true' ? 'dark' : 'light';
   }
 </script>
 <style>
@@ -829,6 +831,19 @@ dialog.modal::backdrop { background: rgb(6 10 22 / .6); backdrop-filter: blur(2p
   .pl-meta { font-size: 10px; padding: 1px 3px; }
   .bench { flex-direction: column; align-items: stretch; gap: 6px; }
   .xfer-pair { gap: 6px; }
+}
+
+.team-finder-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.65fr);
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.team-finder-filters input, .team-finder-filters select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
 }
 
 /* Planner pitch (static/js/plan/pitch.js) and kit shirts (plan/kits.js). renderPitch (pp-*): pitch and bench as one
@@ -2088,9 +2103,11 @@ stays (m-tint fades a see-through background: on a plate the turf showed through
 .m-seg + .setting-label, .setting-label + .setting-label { margin-top: 12px; }
 .setting-title:has(> .m-seg) > :is(.ah-optl, .setting-info) { flex: none; }
 .setting-title > .m-seg { flex: 0 1 112px; min-width: 64px; margin: 0 0 0 auto; }
+.setting-title > .y-theme { flex-basis: 12rem; }
 .setting-title > .kit-src-seg { flex-basis: 8.5rem; }
-.setting-title > :is(.y-hits, .y-weeks, .y-gap-now, .y-gap-later) { flex: 1 1 auto; max-width: 22rem; }
-.setting-title > :is(.y-hits, .y-weeks, .y-gap-now, .y-gap-later) > button { padding-inline: 1px; font-size: var(--t-cap); }
+.setting-title:has(> .y-numeric) > .ah-optl { flex: 0 1 auto; min-width: 0; }
+.setting-title > .y-numeric { flex: 0 0 min(56%, 22rem); }
+.setting-title > .y-numeric > button { padding-inline: 1px; font-size: var(--t-cap); }
 
 .y-center { text-align: center; margin-top: 8px; }
 
@@ -2321,7 +2338,7 @@ in"; never a blank line, never a Wildcard's "WC" twice), then its points (.p). T
 its marks never */
 .ah-tick .g { display: flex; align-items: baseline; justify-content: center; gap: 0; min-width: 0; }
 .ah-tick .gn, .ah-tick .dots { flex: none; }
-.ah-tick :is(.g, .p) { height: 1.3em; }
+.ah-tick .p { height: 1.3em; }
 .ah-tick .c { flex: 0 1 auto; min-width: 0; margin-left: 4px; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ah-tick .p { flex: none; font: 600 var(--t-sub)/1.3 var(--f-text); white-space: nowrap; color: var(--ink); }
 .ah-tick.pencil .c { color: var(--muted); }
@@ -3557,7 +3574,7 @@ card is under "Keep" */
   --tk-night: #103f26; --tk-paper: #fff; --tk-paper2: #e6e9ee; --tk-ink: #14171a; --tk-mute: #5f6670; --tk-go: #01FC7A; --tk-out: #d8342b; --tk-wait: #475D50;
   --tk-xp: #2B5BB8; --tk-xp-d: #9CC0FF;
   --tk1: calc(22rem / 17); --tk2: calc(18rem / 17); --tk3: calc(15rem / 17); --tk4: calc(13rem / 17);
-  --ah-tab-h: calc(27rem / 17); --ah-ticket-h: calc(208rem / 17); --ah-stack-gap: 8px;
+  --ah-card-height: calc(var(--ah-ticket-h) + clamp(3.25rem, 100svh - 610px, 6rem)); --ah-tab-h: calc(27rem / 17); --ah-ticket-h: calc(208rem / 17); --ah-stack-gap: 8px;
   /* the pitch never under its rows, at any text size: the page scrolls instead */
   --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 34px) + 40px);
   display: flex; flex-direction: column; background: var(--tk-night); padding-bottom: 10px; font-family: var(--f-text); font-weight: 500;
@@ -3580,14 +3597,15 @@ card is under "Keep" */
 greene pitch and perspective and fdr/ others ratings / price changes steichs dissapeared fix"); the name and data plates
 FPL's, no shirt tiles */
 .m-screen.ah .ah-pitchwrap { position: relative; flex: none; }
-.m-screen.ah .ah-pitch { flex: none; height: max(var(--ah-pitch-floor), var(--ah-pitch-fit, 300px)); margin: 0; border-radius: 0; container-type: size; }
+/* The reference pitch, including its bench, measures 688 by 748. */
+.m-screen.ah .ah-pitch { flex: none; aspect-ratio: 688 / 748; height: auto; min-height: var(--ah-pitch-floor); margin: 0; border-radius: 0; container-type: size; }
 .m-screen.ah .ah-pitch.band { --ah-band: 0px !important; margin-top: 0; }
 .m-screen.ah .ah-pitch .pm { --pm-x2: 0px; --pm-plate: max(calc(var(--tk4) * 1.1), 13px); --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 34px); --pm-kh: calc(var(--pm-h) - var(--tk4) * 1.1 - var(--tk4) * 1.2); --pm-bl: 0px; --pm-bl-gap: 0px; --pm-bench-pad: 3px; --pm-foot: 4px;
   /* The compact header has no second line. Lift the turf's former 2.69% top inset into that freed space while keeping
      the goal and player rows at their established positions. */
   --pm-turf-clip: polygon(8.59% 1.97%, 9.23% 1.01%, 10.26% .36%, 11.92% 0%, 88.08% 0%, 89.74% .36%, 90.77% 1.01%, 91.41% 1.97%, 100% 20.81%, 100% 100%, 0 100%, 0 20.81%);
 }
-.m-screen.ah .ah-decks > :not(.ah-unkeep), .m-screen.ah .ah-cheer, .m-screen.ah .ah-hint, .m-screen.ah .ah-thumb, .m-screen.ah .pm-bl { display: none !important; }
+.m-screen.ah .ah-decks > :not(.ah-unkeep), .m-screen.ah .ah-cheer, .m-screen.ah .ah-hint, .m-screen.ah .pm-bl { display: none !important; }
 .m-screen.ah .pm-card .pm-kit { width: 100%; height: var(--pm-kh); background: none; box-shadow: none; }
 .m-screen.ah .pm-card .pm-flip { overflow: visible; }
 .m-screen.ah .pm-card .pm-face { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--pm-h) - 2px); display: flex; justify-content: center; transform: none; }
@@ -3605,6 +3623,13 @@ wider; owner, 2026-11-11, "why such small shirts: bigger, partly hidden behind t
   background-position: center calc(var(--pm-plate) - 1px);
   background-repeat: no-repeat;
 }
+.m-screen.ah .ah-pitch.historical .pm-plate {
+  --plate: #fff;
+  --plate-ink: #37003c;
+  --plate-2: var(--plate-ink);
+  --plate-2-ink: #fff;
+}
+.m-screen.ah .ah-pitch.historical .pm-pf .pm-px { color: var(--plate-2-ink); }
 .m-screen.ah .pm-card .pm-badge { position: absolute; left: calc(50% - 30px); top: 1px; z-index: 2; width: 14px; height: 14px; margin: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: #fff; color: var(--tk-ink); font: 700 9px/14px var(--f-text); text-align: center; }
 .m-screen.ah .pm-card .pm-keep {
   display: grid;
@@ -3723,14 +3748,14 @@ bench never grey out only pitch", "the top panel must also grey out"; .ah-pitch.
 .m-screen.ah .ah-pitch .pm .pm-card.ah-sold::before, .m-screen.ah .ah-pitch .pm .pm-card.ah-sold::after { content: none; }
 /* the stack: one list top to bottom, GW13 to GW10: later weeks above the ticket, earlier ones under it, the nearest widest
    (order: renderRail) */
-.m-screen.ah .ah-stack { flex: 1 1 auto; position: relative; display: flex; flex-direction: column; margin: var(--ah-stack-gap) 12px 0; touch-action: none; }
+.m-screen.ah .ah-stack { flex: 1 1 auto; position: relative; display: flex; flex-direction: column; margin: var(--ah-stack-gap) 12px 0; }
 /* the card a change of week leaves, for its 180 ms (screen-ticket.js holdStack): going on it drops over the stack, going
 back the next card rises over it */
 .m-screen.ah .ah-tkghost { position: fixed; z-index: 1; margin: 0; pointer-events: none; }
 .m-screen.ah .ah-tkghost.over { z-index: 5; }
 .m-screen.ah .ah-ctl, .m-screen.ah .ah-railwrap, .m-screen.ah .ah-rail, .m-screen.ah .ah-ticks { display: contents; }
 .m-screen.ah .ah-ctl[hidden] { display: none; }
-.m-screen.ah .ah-railwrap > :not(.ah-rail) { display: none; }
+.m-screen.ah .ah-railwrap > :not(.ah-rail, .ah-history, .ah-thumb) { display: none; }
 /* (the old rail's tap strip, .ah-rail::before, sat over the whole stack once the rail is display: contents: every tab's
    tap met the rail, not the tab; QA qa-tk2, 2026-11-05) */
 .m-screen.ah .ah-rail::before { content: none; }
@@ -3740,9 +3765,30 @@ back the next card rises over it */
 .m-screen.ah .ah-tick.down { border-radius: 0 0 6px 6px; border-bottom: 0; border-top: 1px solid rgb(0 0 0 / .12); }
 .m-screen.ah .ah-tick .g { display: flex; gap: 4px; font: 700 var(--tk3)/1 var(--f-text); color: var(--tk-ink); }
 .m-screen.ah .ah-tick .g .c { display: none; }
+.m-screen.ah .ah-stack { display: grid; grid-template: max-content var(--ah-card-height) / minmax(0, 1fr); row-gap: var(--ah-stack-gap); }
+/* With a proportional pitch, the switcher and card share the remaining column height. */
+@media (min-height: 721px) {
+  .m-screen.ah .ah-stack { flex: 1 1 0; min-height: 0; grid-template-rows: max-content minmax(0, 1fr); }
+}
+.m-screen.ah .ah-tkbody .ah-tkpad.l { display: none; }
+.m-screen.ah .ah-stack > .ah-blockhost { grid-row: 2; min-width: 0; }
+.m-screen.ah .ah-weekpicker { grid-row: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; border-radius: 12px; background: var(--track); }
+.m-screen.ah .ah-pageweeks { width: 1.65rem; height: 2.5rem; padding: 0; border: 0; background: transparent; color: var(--tk-ink); font-size: 1.25rem; cursor: pointer; }
+.m-screen.ah .ah-pageweeks:disabled { visibility: hidden; }
+.m-screen.ah .ah-railwrap { display: flex; overflow-x: auto; border-radius: 12px; background: var(--track); }
+.m-screen.ah .ah-history { display: flex; align-items: center; }
+.m-screen.ah .ah-history .ah-tick { min-width: 4.75rem; text-decoration: none; }
+.m-screen.ah .ah-rail { flex: 1 0 100%; display: block; min-width: calc(var(--n) * 4.75rem + 4px); padding: 2px; touch-action: none; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-rail { touch-action: pan-x; }
+.m-screen.ah .ah-ticks { display: grid; }
+.m-screen.ah .ah-tick[data-gw] { display: grid; place-content: center; grid-template-columns: auto; order: 0 !important; height: 2.5rem; width: auto; margin: 0; padding: 0 2px; row-gap: 2px; justify-items: center; background: transparent; border: 0; }
+.m-screen.ah .ah-railwrap > .ah-thumb { display: block; left: 0; pointer-events: none; }
+.m-screen.ah .ah-railwrap .ah-rail { background: transparent; }
+.m-screen.ah .ah-rail .ah-tick > .a, .m-screen.ah .ah-rail .ah-tick .dots { display: none; }
+.m-screen.ah .ah-rail .ah-tick.sel .g { color: var(--ink); }
+.m-screen.ah .ah-rail .ah-tick:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 /* the week's points without your transfers, struck before its own: its tab and its card alike */
 .m-screen.ah .ah-was { margin-right: 5px; font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); text-decoration: line-through 1px; }
-.m-screen.ah .ah-tkrow.nowas .ah-was { display: none; }  /* (no room on one line: screen-ticket.js fitRows) */
 .m-screen.ah .ah-tick .a { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
 /* (the week's bank, before its points: quiet, as the struck number) */
 .m-screen.ah .ah-tick .b { font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); white-space: nowrap; }
@@ -3758,7 +3804,7 @@ back the next card rises over it */
 .m-screen.ah .ah-tick.pencil .p, .m-screen.ah .ah-tick.pencil .p .xp { font-weight: 500; }
 /* (--ah-ticket-h: one line more since 2026-11-08, the card's two numbers on a line of their own: the card outgrew it
    and pushed the week before's tab off a 702 px screen) */
-.m-screen.ah .ah-blockhost { flex: 1 0 auto; position: relative; z-index: 2; display: flex; min-height: var(--ah-ticket-h); margin: 0; --ah-bar-h: 0px; }
+.m-screen.ah .ah-blockhost { flex: 1 0 auto; position: relative; z-index: 2; display: flex; min-height: 0; margin: 0; --ah-bar-h: 0px; }
 .m-screen.ah :is(.ah-ticket, .ah-tkghost) { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding: 0; background: var(--tk-paper); border-radius: 6px; box-shadow: none; color: var(--tk-ink); overflow: hidden; }
 .m-screen.ah .ah-ticket > .ah-pbar { display: none; }
 /* (the week bar inside the card only while the first plan solves (firstCard's .ah-pbake): never its words on a card
@@ -3774,10 +3820,11 @@ back the next card rises over it */
 .m-screen.ah .ah-gwline .m-skel { background: rgb(255 255 255 / .18); }
 .m-screen.ah .ah-tkrow .ah-dl::before { content: ", "; color: inherit; }
 .m-screen.ah .ah-tkrow .ah-dl:empty::before { content: none; }
-.m-screen.ah .ah-tkg { font-weight: 700; color: var(--tk-ink); }
+.m-screen.ah .ah-tkg { display: none; } /* The selected tab already labels the week. */
 .m-screen.ah .ah-tkx { margin-left: auto; white-space: nowrap; }
 /* (the week's bank before its points, as on its tab; owner, 2026-11-11) */
 .m-screen.ah :is(.ah-tkf, .ah-tkb) { margin-right: 8px; font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); }
+.m-screen.ah .ah-tkrow.nowas .ah-was { display: none; }  /* (no room on one line: screen-ticket.js fitRows) */
 .m-screen.ah :is(.ah-tkb, .ah-tick .b).neg { color: var(--loss); }
 .m-screen.ah .ah-tkx .xp, .m-screen.ah .ah-tkx .xp-u { color: var(--tk-xp); font-weight: 600; }
 /* (the card's numbers at the text's one size, their "xP" too: two sizes on the card, design_1109a slip) */
@@ -3788,6 +3835,7 @@ back the next card rises over it */
    this crap too") */
 .m-screen.ah .ah-tktitle { display: flex; align-items: center; gap: 8px; margin: 5px 0 3px; }
 .m-screen.ah .ah-tkhead { flex: 1 1 auto; min-width: 0; margin: 0; font: 700 var(--tk1)/1.15 var(--f-text); letter-spacing: -.01em; color: var(--tk-ink); }
+@media (min-height: 641px) { .m-screen.ah .ah-tkhead { min-height: 2lh; } }
 .m-screen.ah .ah-tkhead.long { font-size: var(--tk3); line-height: 1.33; letter-spacing: 0; }
 /* your transfers of the week: the small green line above the title */
 .m-screen.ah .ah-tkmine { display: block; font: 600 var(--tk3)/1.33 var(--f-text); letter-spacing: 0; color: #1f8a4c; }  /* your transfers above a suggestion on top of them (screen-ticket.js) */
@@ -3801,6 +3849,9 @@ back the next card rises over it */
   gap: 2px;
   max-width: 100%;
 }
+.m-screen.ah .ah-tktitle:has(.ah-tkarrival) { margin-inline-end: -8px; }
+.m-screen.ah .ah-tkarrival { display: inline-flex; align-items: baseline; gap: 3px; max-width: 100%; vertical-align: baseline; }
+.m-screen.ah .ah-tkarrival .ah-offergain { flex: none; }
 .m-screen.ah .ah-tkrule {
   z-index: 3;
 }
@@ -3813,6 +3864,7 @@ back the next card rises over it */
 .m-screen.ah .ah-tkline .ah-tkl { flex: 1 1 auto; min-width: 0; }
 .m-screen.ah .ah-tkline .ah-tkr { flex: none; white-space: nowrap; color: var(--tk-ink); }
 .m-screen.ah .ah-tkline.ah-tkone { display: flex; align-items: center; gap: 5px; overflow: hidden; margin-right: 0; padding-right: 3px; white-space: nowrap; font-size: var(--tk3); letter-spacing: -.02em; color: var(--tk-ink); }
+.m-screen.ah .ah-tkline.ah-offergain { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; vertical-align: baseline; }
 .m-screen.ah .ah-tkcompare { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .m-screen.ah .ah-tkpoints { flex: none; margin-left: auto; }
 .ah-tkobjective {
@@ -3863,7 +3915,7 @@ back the next card rises over it */
 /* (each row's shirt 7 px lower up to 720 px of height, 6 px up to 620: the card's second pair of buttons and its links row
    fit 375 × 667 and 320 × 568, 31 and 27 px past the bottom with the pitch at its floor; owner, 2026-11-11, "pitch a bit
    smaller"); 3 px less a row since the made card's five rows, 14 px past 375 × 667: qa-tk125 fit) */
-@media (max-height: 720px) { .m-screen.ah { --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px) + 24px); --ah-ticket-h: calc(204rem / 17); } .m-screen.ah .ah-pitch .pm { --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px); } }
+@media (max-height: 720px) { .m-screen.ah .ah-pitch { max-height: var(--ah-pitch-fit); } .m-screen.ah { --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px) + 24px); --ah-ticket-h: calc(204rem / 17); } .m-screen.ah .ah-pitch .pm { --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px); } }
 /* up to 720 px of height (the card's 204 px, above): the card's line at the "Or…" line's size and 1.25, the body's, the
 "Or…" line's and the buttons' spacing the 640 px screen's: its three-row line ("Worse than saving your free transfer.
 −1.0xP vs saving, …") had the page scroll 22 px at 375 × 667, 14 px at 390 × 712 (qa-tk79/80 fit; owner, 2026-11-09:
@@ -3898,7 +3950,7 @@ back the next card rises over it */
 /* (Compare players and Bring in a player side by side, the links row's spacing) */
 .m-screen.ah .ah-tksug { display: flex; flex-wrap: wrap; column-gap: 14px; }
 /* (…under the buttons, the card's sides: screen-ticket.js paintTicket; owner, 2026-11-11) */
-.m-screen.ah .ah-ticket > .ah-tksug { margin: auto 0; padding: 12px 14px; border-top: 0; }  /* (the room left halved above and below it, never pressed to the line under it) */  /* (the buttons' own, above the links row's line) */
+.m-screen.ah .ah-ticket > .ah-tksug { margin: auto 0; padding: 6px 14px; border-top: 0; }  /* (the room left halved above and below it, never pressed to the line under it) */  /* (the buttons' own, above the links row's line) */
 /* (the buttons where Compare players stood: 12 px under the line, the body's 8 px foot and 4 px; the room it left, above
    the links instead; owner, 2026-11-11, "why the space under '2 free transfers' grew") */
 .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) { margin-top: 0; padding-top: 4px; }
@@ -3922,23 +3974,17 @@ back the next card rises over it */
   .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) { padding-top: 0; }
   /* (…and the card's height that content's: 164 px with the pitch at its floor, three tabs and the head ran 11 px past
      568) */
-  .m-screen.ah { --ah-ticket-h: calc(153rem / 17); }
+  .m-screen.ah { --ah-ticket-h: calc(162rem / 17); --ah-stack-gap: 4px; }
   /* (a short screen's card under its height: the two pairs lower, the links row closer, and gone where it holds
      nothing; at 320 × 568 the card ran 55 px past the bottom with the pitch at its floor; owner, 2026-11-11, "fit it") */
   .m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door) { height: calc(30rem / 17); }
   .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) :is(.ah-alt, .ah-go, .ah-tkpad) { height: calc(36rem / 17); }
   .m-screen.ah .ah-ticket > .ah-tklinks { padding: 2px 12px 4px; }
-  /* (its line two lines high on every card: "Next 4 weeks, vs saving a free transfer" wraps at 320 wide, a save card's
-     line doesn't, and the taller card moved the pitch 6 px between weeks; qa-tk127 ticket, 383130 at 320 × 568) */
-  .m-screen.ah :is(.ah-tkline, .ah-tkpad.l) { min-height: calc(2 * 1.33 * var(--tk3)); }
+  .m-screen.ah .ah-weekpicker :is(.ah-tick[data-gw], .ah-pageweeks) { height: 2rem; }
+  .m-screen.ah .ah-rail, .m-screen.ah .ah-ticks { min-height: 0; }
 }
 /* (a row this state of the card has none of, its height kept: screen-ticket.js cardRows) */
 .m-screen.ah .ah-tkpad { visibility: hidden; }
-/* (the title two lines high whatever it says, so the card is one size: the stand's one line and a move's names on two;
-   names still take a third where they need it, never cut nor smaller; owner, 2026-11-09, "why different sizes"; not
-   at 640 px tall or less: the card then 48 px past the bottom at 320 × 568, the pitch at its floor; local ticket run; 640 so
-   the iPhone 13 mini's 629 is in it: GW A's card 24 px past the bottom there, three tabs above it, 2026-11-12) */
-@media (min-height: 641px) { .m-screen.ah .ah-tkhead { min-height: 2lh; } }
 /* (a transfer's Compare players link under its line, v1.3.217: the card 2.8 px past the bottom at 320 × 568; qa-tk116 ticket) */
 @media (max-height: 640px) { .m-screen.ah :is(.ah-tksug, .ah-tkpad.s) { margin-top: 6px; } }
 
@@ -3959,6 +4005,47 @@ back the next card rises over it */
   .ah-diagnostics:not(.expanded) { display: none; }
 }
 .ah-diagnostics header button { border: 0; padding: 0; background: none; text-align: left; color: inherit; }
+
+.m-screen.ah .ah-history .ah-tick .g { color: var(--tk-mute); font-weight: 500; }
+.m-screen.ah .ah-history .ah-tick:last-child { border-inline-end: 1px solid var(--hair); }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) { container-type: inline-size; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-tick[data-gw] { min-width: 0; width: max(3rem, calc((100cqw - 4px) / 6)); border-radius: 10px; }
+.m-screen.ah .ah-railwrap .ah-tick[data-gw] > :not(.g) { display: none; }
+.m-screen.ah .ah-history:not(:empty) { padding-inline-start: 2px; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-rail { flex: none; min-width: 0; padding-inline: 0 2px; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-ticks { grid-auto-columns: auto; }
+
+.m-screen.ah .ah-historyfacts { min-width: 0; font-variant-numeric: tabular-nums; }
+.m-screen.ah .ah-recapstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; margin: auto 0 0; padding: 8px 14px 10px; border-top: 1px solid var(--hair); font: 500 var(--tk3)/1.33 var(--f-text); }
+.m-screen.ah .ah-recapstats dt { color: var(--tk-mute); font-size: var(--tk4); }
+.m-screen.ah .ah-recapstats dd { margin: 0; }
+.m-screen.ah .ah-recaprank { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4em; }
+.m-screen.ah .ah-recaprank > span { white-space: nowrap; font-size: var(--tk4); }
+.m-screen.ah .ah-recaprank .gain { color: var(--gain); }
+.m-screen.ah .ah-recaprank .loss { color: var(--loss); }
+.m-screen.ah .ah-recapstats:empty { display: none; }
+
+.m-screen.ah .ah-blockhost > .ah-ticket { overflow-y: auto; touch-action: pan-y; }
+.m-screen.ah .ah-blockhost > .ah-ticket > * { flex-shrink: 0; }
+
+/* An empty action row uses only the space left after the decision. */
+.m-screen.ah .ah-blockhost > .ah-ticket > .ah-tkacts:has(> .ah-tkpad:only-child) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+@media (max-height: 640px) { .m-screen.ah .ah-tkhead:has(.ah-tkmine) { font-size: var(--tk3); line-height: 1.33; } }
+
+/* Anchor the action rows for both the opening card and its suggestion. */
+.m-screen.ah .ah-ticket:has(> .ah-tkacts > button):has(> .ah-tksug) {
+  display: grid;
+  grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr);
+  & > .ah-tkbody { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding-block: 4px; }
+  & .ah-tkbody > :not(.ah-tktitle), & .ah-tkdecision { flex: none; }
+  & .ah-tktitle { min-height: 0; align-items: stretch; margin-block: 2px; }
+  & .ah-tktitle:has(.ah-tkplayer) { margin-block: auto; }
+  & .ah-tkhead { min-height: 0; }
+  & .ah-tkhead:has(.ah-tkmine) { display: flex; flex-direction: column; }
+  & .ah-tkmine { min-height: 1lh; line-height: 1.15; overflow-y: auto; }
+  & > :is(.ah-tkacts, .ah-tksug) { margin-block: 0; padding-block: clamp(2px, 1svh - 4px, 6px); }
+  & > .ah-tklinks { padding-block: clamp(2px, 1svh - 4px, 6px); }
+}
 
 /* Forkcast · m-a.css, loaded after m-ahead.css: only what ahead.js's markup and its sheets (wish, replace, why, you)
 added or moved. */
@@ -4048,8 +4135,8 @@ one in the selected look's tint and green ring, 600, with its arrow (a second ta
 .m-banner.offline .m-banner-ic { opacity: .6; }
 
 </style>
-<meta name="forkcast-release" content="v1.3.290">
-<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=705fbe74ed","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=7ab3ea80f8","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=d6fbf7e75b","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=c389bccaa4","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=4ecc322cf6","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=6417a3a2e9","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=a4f488c307","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=4a2e328cac","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=23c131f033","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=b014e6d8a9","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=c0afc72626","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=35b54cad12","/js/m/app.js":"/js/m/app.js?v=58f14c6f51","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=b4010969ac","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=0ef63ad467","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=52ed052dc7","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=9e4e27db95","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=3db9c7cc51","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=280683b86e","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=b1857741a3","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=7d599c8e37","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=443eb90152","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=02796e4cbd","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=6692ffc76c","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=4b1ff37349","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=9d5a15cee2","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=212f5c1ea8","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/m/team-finder.js":"/js/m/team-finder.js?v=9bd73016c5","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=2bbbf536aa","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=82fe001fd8","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=0564555119","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
+<meta name="forkcast-release" content="v1.3.291">
+<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=7907fbc00e","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=111d9c6f5b","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=c389bccaa4","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=4ecc322cf6","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=0b16fb170b","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=2a9e0549cd","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=192ba5babb","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=d86b57cfe3","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=07e733330e","/js/m/app.js":"/js/m/app.js?v=eec97ad4f9","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=ffb43c2fa2","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=af3520eb90","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=bd1bdca283","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=c5c24630a0","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=10c8da1ad9","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=02796e4cbd","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=6692ffc76c","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=986e3dda13","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=4394a993f5","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
 </head>
 <body>
 <div class="m-app" id="app">
@@ -5688,7 +5775,7 @@ var init_squad = __esm({
     MAX_PER_CLUB = 3;
     HALF = 19;
     CHIPS2 = ["wc", "fh", "bb", "tc"];
-    MAX_HORIZON = 5;
+    MAX_HORIZON = 7;
     SEASON_LONG = { 2024: ["fh", "bb", "tc"] };
     POS_LIMITS = { GK: [2, 1, 1], DEF: [5, 3, 5], MID: [5, 2, 5], FWD: [3, 1, 3] };
     XI_SIZE = 11;
@@ -6895,6 +6982,7 @@ __export(pitch_exports, {
   renderPitch: () => renderPitch,
   setPitchChip: () => setPitchChip,
   subOrder: () => subOrder,
+  switchPitchLineup: () => switchPitchLineup,
   xpAt: () => xpAt
 });
 function gwIndex(gw, horizon) {
@@ -7234,7 +7322,7 @@ function card(id, P, o, { flipFrom = null, order = null } = {}) {
   const approx = o.approx === true || !!o.approx?.has(id);
   const pts2 = platePts(xp, mult);
   const by = o.inFor?.[id];
-  const tagIn = by != null || bought != null && bought === o.gw ? "IN" : null;
+  const tagIn = p?.transferred_in || by != null || bought != null && bought === o.gw ? "IN" : null;
   const mk = o.marks?.get(id) ?? null;
   const [plate2, said] = secondPlate(id, p, o, fx, pts2, approx);
   const spoken = [
@@ -7248,7 +7336,7 @@ function card(id, P, o, { flipFrom = null, order = null } = {}) {
     xp == null ? null : `${approx ? "about " : ""}${mult > 1 ? `${fmt.pts(xp)} times ${mult}` : pts2} expected points${dgw ? ", double gameweek" : ""}`,
     oppSpoken(fx),
     availabilityWords(availability, o.first),
-    bought != null ? fplBuySaid(bought, tagIn && by !== true ? by : null) : by != null ? buyBackSaid(o.gw, by) : null,
+    p?.transferred_in ? `transferred in for GW${o.gw}` : bought != null ? fplBuySaid(bought, tagIn && by !== true ? by : null) : by != null ? buyBackSaid(o.gw, by) : null,
     sold != null ? `sold in GW${sold}` : null,
     said
   ].filter(Boolean).join(", ") + (o.why?.has(id) ? "; shows why" : "");
@@ -7499,8 +7587,9 @@ function mountPitch(host, {
   };
   const posOf = (id) => posName(P(id)?.pos) || "other";
   const benchIds = (bench || []).map(Number);
-  const { rows, flips } = arrangeRows(flip ? st.rows ?? storedOrder() : null, (xi || []).map(Number), posOf);
-  if (!st.rows) flips.clear();
+  const previous = host.classList.contains("historical") ? st.parked?.rows ?? storedOrder() : flip && (st.rows ?? storedOrder());
+  const { rows, flips } = arrangeRows(previous, (xi || []).map(Number), posOf);
+  if (!flip || !st.rows) flips.clear();
   const old = host.querySelector(":scope > .pm");
   const hop = old && !reduceMotion() && st.cap != null && o.captain != null && st.cap !== o.captain ? old.querySelector(`.pm-pl[data-id="${st.cap}"] .pm-badge.c`)?.getBoundingClientRect() : null;
   const rowsEl = h(
@@ -7517,19 +7606,22 @@ function mountPitch(host, {
       )
     )
   );
-  const field = h(
-    "div.pm-field",
-    { role: "group", "aria-label": label ?? `Starting eleven${fin(gw) ? `, GW${gw}` : ""}` },
-    turf(),
-    rowsEl
-  );
-  const root = h(
-    "div.pm",
-    { dataset: { chip: chipKey || "", ...gapRows ? { rows: "gap" } : {} } },
-    field,
-    benchRow && benchIds.length ? benchPanel(benchIds, P, o, posOf, chipKey) : null
-  );
-  host.replaceChildren(root);
+  const root = old ?? h("div.pm");
+  const field = root.querySelector(":scope > .pm-field") ?? h("div.pm-field", { role: "group" }, turf());
+  field.setAttribute("aria-label", label ?? `Starting eleven${fin(gw) ? `, GW${gw}` : ""}`);
+  for (const child of [...field.children]) {
+    if (!child.matches(".pm-turf, .pm-goal")) child.remove();
+  }
+  field.append(rowsEl);
+  for (const child of [...root.children]) {
+    if (child !== field) child.remove();
+  }
+  if (!field.parentNode) root.append(field);
+  root.dataset.chip = chipKey || "";
+  if (gapRows) root.dataset.rows = "gap";
+  else delete root.dataset.rows;
+  if (benchRow && benchIds.length) root.append(benchPanel(benchIds, P, o, posOf, chipKey));
+  if (!old) host.replaceChildren(root);
   const fitKey = (r) => `${host.clientWidth}|${r.querySelector(".pm-plate")?.offsetHeight}`;
   fitFixtures(root);
   st.fit = fitKey(root);
@@ -7562,6 +7654,52 @@ function mountPitch(host, {
   st.cap = o.captain;
   if (flip) storeOrder(rows);
   return host;
+}
+function switchPitchLineup(host, historical) {
+  host.inert = false;
+  if (host.classList.contains("historical") === historical) return;
+  host.classList.toggle("historical", historical);
+  const root = host.querySelector(":scope > .pm");
+  const field = root?.querySelector(":scope > .pm-field");
+  if (!field) return;
+  const st = host._pm;
+  const returning = st.parked;
+  const take = (nodes) => {
+    const fragment = document.createDocumentFragment();
+    fragment.append(...nodes);
+    return fragment;
+  };
+  st.parked = {
+    players: take(field.querySelectorAll(":scope > :not(.pm-turf, .pm-goal)")),
+    controls: take([...root.children].filter((child) => child !== field)),
+    label: field.getAttribute("aria-label"),
+    chip: root.dataset.chip,
+    cap: st.cap,
+    rows: st.rows
+  };
+  if (st.plate) st.ro?.unobserve(st.plate);
+  st.rows = returning?.rows ?? null;
+  st.cap = returning?.cap ?? null;
+  if (!returning) return;
+  if (historical) {
+    const cards = new Map([...returning.players.querySelectorAll(".pm-pl")].map((el) => [Number(el.dataset.id), el]));
+    const { rows } = arrangeRows(
+      st.parked.rows ?? storedOrder(),
+      [...cards.keys()],
+      (id) => cards.get(id).closest(".pm-row").dataset.pos
+    );
+    for (const row of returning.players.querySelectorAll(".pm-row")) {
+      row.append(...rows[row.dataset.pos].map((id) => cards.get(id)));
+    }
+    st.rows = rows;
+  }
+  field.append(returning.players);
+  root.append(returning.controls);
+  root.dataset.chip = returning.chip;
+  field.setAttribute("aria-label", returning.label);
+  st.plate = root.querySelector(".pm-plate");
+  if (st.plate) st.ro?.observe(st.plate);
+  fitFixtures(root);
 }
 function setPitchChip(host, chip) {
   const root = host?.querySelector(":scope > .pm");
@@ -7669,6 +7807,7 @@ __export(api_exports, {
   getAllForecast: () => getAllForecast,
   getBundle: () => getBundle,
   getCards: () => getCards,
+  getHistoricalLineup: () => getHistoricalLineup,
   getMeta: () => getMeta2,
   getPlayer: () => getPlayer,
   getScouts: () => getScouts,
@@ -8081,7 +8220,7 @@ function plain(err, { entry } = (
   console.warn("Forkcast:", err.message || String(err), err.detail || "");
   return SERVER_ERROR;
 }
-var KEYS, local, SCALE_KEY, scalingOn, setScaling, CLIENT_ID, clientMemo, LOOPBACK, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, RECENT_MAX, isEntry, recent, TIMEOUT_MS, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, get2, post2, getMeta2, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getPlayer, getScouts, getSolves, clearSolves, SOLVE_POLL_MS, CARD_POLL_MS, FINAL, SOLVE_CLASS, inflight, slotBusy, slotHolder, freed, cancelSolve, urgentSolve, BARE, BARE_WAIT, settleBare, holdBare, waitBare, endBareWait, BARE_KEYS, isBare, bareFor, bareDone, FULL_WAIT_S, FULL_ASKS, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
+var KEYS, local, SCALE_KEY, scalingOn, setScaling, CLIENT_ID, clientMemo, LOOPBACK, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, RECENT_MAX, isEntry, recent, TIMEOUT_MS, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, get2, post2, getMeta2, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getHistoricalLineup, getPlayer, getScouts, getSolves, clearSolves, SOLVE_POLL_MS, CARD_POLL_MS, FINAL, SOLVE_CLASS, inflight, slotBusy, slotHolder, freed, cancelSolve, urgentSolve, BARE, BARE_WAIT, settleBare, holdBare, waitBare, endBareWait, BARE_KEYS, isBare, bareFor, bareDone, FULL_WAIT_S, FULL_ASKS, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
 var init_api2 = __esm({
   "js/m/api.js"() {
     init_api();
@@ -8198,6 +8337,7 @@ var init_api2 = __esm({
       fields: ["league", "season", "kickoff", "minutes", "in_squad", "after_gw", "opp", "opp_name", "home"],
       own: ["minutes", "in_squad"]
     };
+    getHistoricalLineup = (entry, gw) => get2("/api/m/lineup", { entry, gw });
     getPlayer = ({ id, entry, vs }) => get2("/api/m/player", { id, entry, vs });
     getScouts = () => get2("/api/m/scouts");
     getSolves = (entry) => get2("/api/m/solves", { entry });
@@ -8355,7 +8495,9 @@ function planInputs(bundle, data, model2 = null) {
       seeds: decodeSeeds(data.seeds ?? bundle.seeds),
       noise: num2(model2?.noise) ?? num2(data.noise) ?? noiseFloor(meta, A) ?? 0,
       // (Settings → Solver gap: app.js gapOf, every solve's values; memory.planValues)
-      gap: data.gap ?? null
+      gap: data.gap ?? null,
+      lookahead: data.lookahead ?? null,
+      hitCost: data.hitCost ?? null
     };
   }
   const cols = shownPlayers(bundle) || {};
@@ -9694,7 +9836,7 @@ var init_copy = __esm({
       showATransfer: "Show a transfer",
       /** The card's take-backs, each saying what it takes back (owner, 2026-11-05, "fix undo / reset buttions signs and theier
        *  meaning and wording"): this week's transfers, or the card before your Show another. */
-      undoSwaps: (n) => n === 1 ? "Undo transfer" : `Undo ${n} transfers`,
+      undoSwaps: (n) => n === 1 ? "Undo transfer" : "Undo last transfer",
       previous: "Previous",
       undoLast: "Undo",
       onToWeek: (g) => `On to GW${g}`,
@@ -10073,6 +10215,8 @@ function planValues(cctx, list) {
   if (debts.length) values.debt_gw = debts.join(",");
   if (c.not_for) values.not_for = c.not_for;
   if (c.cash !== null) values.cash = c.cash;
+  if (cctx.lookahead != null) values.lookahead = cctx.lookahead;
+  if (cctx.hitCost != null) values.hit_cost = cctx.hitCost;
   if (cctx.gap?.now > 0) values.gap = cctx.gap.now;
   if (cctx.gap?.later > 0) values.later_gap = cctx.gap.later;
   return values;
@@ -10388,6 +10532,8 @@ function findRoad(model2, c, gws, also = []) {
   return by.get(k) ?? also.filter((r) => r?.weeks?.length).find((r) => roadFits(r, c, gws)) ?? null;
 }
 function sameOptions(v, c, gws, road = null) {
+  if ((v.lookahead ?? null) !== (c.lookahead ?? null)) return false;
+  if ((v.hit_cost ?? null) !== (c.hitCost ?? null)) return false;
   if (num3(v.from_r) !== gws[0] || num3(v.w) !== gws.length) return false;
   const { caps, chips } = solvedFor(v, gws);
   const capFits = (g) => {
@@ -10803,12 +10949,13 @@ var init_drift = __esm({
     sameLock = (prev, n) => !!prev && LOCKS.includes(n?.kind) && prev.kind === n.kind && prev.text === n.text;
     madeOn = (acc) => acc?.roads_version ?? acc?.data_version ?? null;
     solvedKey = (version, values) => {
-      const v = solveGap(values);
+      const sent = solveGap(values);
+      const v = sent.to != null && sent.max_hits == null ? { ...sent, w: sent.lookahead ?? 4 } : sent;
       return `${version}|${JSON.stringify(
         Object.keys(v).sort().map((k) => [k, v[k]])
       )}`;
     };
-    sigOf = (c) => `${c.must_have}|${c.exclude}|${JSON.stringify(c.hits)}|${JSON.stringify(c.chips)}|${c.cash}${c.not_for ? `|notfor:${c.not_for}` : ""}${c.rolls.length ? `|roll:${c.rolls.join(",")}` : ""}${Object.keys(c.caps ?? {}).length ? `|cap:${JSON.stringify(c.caps)}` : ""}`;
+    sigOf = (c) => `${c.must_have}|${c.exclude}|${JSON.stringify(c.hits)}|${JSON.stringify(c.chips)}|${c.cash}${c.lookahead != null ? `|lookahead:${c.lookahead}` : ""}${c.hitCost != null ? `|hitCost:${c.hitCost}` : ""}${c.not_for ? `|notfor:${c.not_for}` : ""}${c.rolls.length ? `|roll:${c.rolls.join(",")}` : ""}${Object.keys(c.caps ?? {}).length ? `|cap:${JSON.stringify(c.caps)}` : ""}`;
     planOfRoad = (road, version, sig = null) => road ? {
       key: road.key ?? null,
       item: road.item ?? null,
@@ -11607,7 +11754,11 @@ function statePart(V) {
   const lockedNow2 = () => frozenNow().length > 0;
   const composeNow = (list = pinsNow()) => {
     const { S } = V;
-    return composePins(list, { from: S.A, to: endNow() });
+    return {
+      ...composePins(list, { from: S.A, to: endNow() }),
+      lookahead: V.ctx.data?.lookahead,
+      hitCost: V.ctx.data?.hitCost
+    };
   };
   const ownedNow = () => {
     const { ctx: ctx2 } = V;
@@ -12100,7 +12251,9 @@ function healPart(V) {
       S.error = {
         code: "http",
         plain: ctx2.api?.plain ? ctx2.api.plain(e) : COPY.unfinished,
-        detail: e?.message || String(e)
+        status: e?.status,
+        message: e?.message || String(e),
+        detail: e?.detail || e?.message || String(e)
       };
       emit("error");
       return { state: "error", error: S.error };
@@ -12589,9 +12742,19 @@ function apiPart(V) {
     syncPlan();
     emit(why);
   }
+  let lastOptions;
   function syncPlan() {
     const { S, accNow, baseNow, holdNow, lockedNow: lockedNow2, pinsNow, replan, versionNow } = V;
     const acc = accNow();
+    const values = (acc?.plan ?? baseNow())?.values;
+    const options = JSON.stringify([V.ctx.data?.hitCost, V.ctx.data?.lookahead]);
+    const current2 = JSON.stringify([values?.hit_cost, values?.lookahead]);
+    const changed = options !== (lastOptions ?? current2);
+    lastOptions = options;
+    if (changed || !S.pending && !S.error && options !== current2) {
+      replan("sync");
+      return;
+    }
     if (S.pending) return;
     if (holdNow() && !acc?.plan && !S.error && (acc || baseNow()?.version !== versionNow())) {
       replan("sync");
@@ -12716,17 +12879,22 @@ function modelPart(V) {
     const a = S.entry ? local2.json(ROADS(S.entry)) : null;
     return a?.versions?.find((x) => x.v === version)?.road ?? null;
   };
-  function model2() {
+  function model2({ retry = false } = {}) {
     const { S, ctx: ctx2 } = V;
     const ask = modelAsk();
     if (!ask) return { key: null, road: null, error: null, since: null, values: null };
     if (S.model?.key !== ask.key)
       S.model = { key: ask.key, road: keptModel(ask.key), error: null, since: null, p: null };
     const m = S.model;
+    if (retry) {
+      m.want = true;
+      m.error = null;
+    }
     if (m.error?.code === "unreachable" && Date.now() - m.error.at > AGAIN_MS) m.error = null;
     const conn = ctx2.store.get("conn");
     const want2 = ctx2.presolveOn?.() !== false || m.want;
-    if (want2 && !m.road && !m.p && !m.error && ctx2.api?.solve && conn?.state !== "offline" && !conn?.snapshot) {
+    const canAsk = retry || conn?.state !== "offline" && !conn?.snapshot;
+    if (want2 && canAsk && !m.road && !m.p && !m.error && ctx2.api?.solve) {
       m.since = Date.now();
       m.p = solveKept(ctx2.api, { entry: Number(S.entry), purpose: "plan", values: ask.values, swap: true }, void 0, {
         what: "the solver's best \xB7 none of your rules"
@@ -12742,10 +12910,16 @@ function modelPart(V) {
           else return;
           V.landed();
         },
-        () => {
+        (e) => {
           if (S.model === m) {
             m.p = null;
-            m.error = { code: "unreachable", at: Date.now() };
+            m.error = {
+              code: e?.code ?? "unreachable",
+              at: Date.now(),
+              status: e?.status,
+              message: e?.message,
+              detail: e?.detail
+            };
             V.landed();
           }
         }
@@ -12760,9 +12934,7 @@ function modelPart(V) {
     return model2();
   }
   function retryModel() {
-    const { S } = V;
-    if (S.model?.error) S.model = null;
-    model2();
+    return model2({ retry: true });
   }
   return { model: model2, wantModel, retryModel, modelOn };
 }
@@ -13443,7 +13615,13 @@ function recordDecision(P, gw, trace) {
   weeks.set(gw, trace);
 }
 function showDiagnostics(ctx2, P, w, data) {
-  views.set(ctx2, { P, w, data, trace: data.playerChoice ? null : decisionOf(P, w.gw) });
+  showView(ctx2, { kind: "card", P, w, data, trace: data.playerChoice ? null : decisionOf(P, w.gw) });
+}
+function showPlanningDiagnostics(ctx2, gw, error) {
+  showView(ctx2, { kind: "planning", gw, error });
+}
+function showView(ctx2, view) {
+  views.set(ctx2, view);
   listeners.get(ctx2)?.();
 }
 function mountDiagnostics(ctx2) {
@@ -13451,6 +13629,39 @@ function mountDiagnostics(ctx2) {
   const paint = () => {
     const v = views.get(ctx2);
     if (!panel || !v) return;
+    const header = h(
+      "header",
+      null,
+      h(
+        "button",
+        {
+          type: "button",
+          onClick: () => {
+            panel.classList.toggle("expanded");
+            paint();
+          },
+          "aria-expanded": String(panel.classList.contains("expanded"))
+        },
+        h("h2", null, "Suggestion logic"),
+        h("span", null, `Dev mode \xB7 GW${v.kind === "card" ? v.w.gw : v.gw}`)
+      )
+    );
+    if (v.kind === "planning") {
+      const { error } = v;
+      fill(
+        panel,
+        header,
+        error ? h(
+          "section",
+          { role: "status" },
+          h("h3", null, error.status ? `Plan request failed (HTTP ${error.status})` : "Plan request failed"),
+          h("p", null, error.message || error.plain || "The planner could not load a plan."),
+          error.detail && error.detail !== (error.message || error.plain) ? h("pre", null, error.detail) : null
+        ) : h("p", null, "Waiting for the current plan\u2026"),
+        history2
+      );
+      return;
+    }
     const { P, w, data: d, trace: t } = v;
     const moves = (ms) => (ms ?? []).map((m) => `${P.L.name(m.out)} \u2192 ${P.L.name(m.in)}`).join("; ") || "None";
     const section = (title, ...body) => h("section", null, h("h3", null, title), ...body);
@@ -13463,23 +13674,7 @@ function mountDiagnostics(ctx2) {
     );
     fill(
       panel,
-      h(
-        "header",
-        null,
-        h(
-          "button",
-          {
-            type: "button",
-            onClick: () => {
-              panel.classList.toggle("expanded");
-              paint();
-            },
-            "aria-expanded": String(panel.classList.contains("expanded"))
-          },
-          h("h2", null, "Suggestion logic"),
-          h("span", null, `Dev mode \xB7 GW${w.gw}`)
-        )
-      ),
+      header,
       section(
         "Current card",
         row("State", d.status),
@@ -16738,15 +16933,14 @@ function headPart(V) {
   const setGw = (g) => {
     const { ctx: ctx2 } = V;
     const P = plan(ctx2);
-    if (!P) return;
-    if (!P.gws.includes(g)) {
+    const known = ctx2.bundle?.entry?.history?.some((week) => week.gw === g && g < ctx2.data.gw) || ctx2.data?.horizon.includes(g);
+    if (!known) {
+      if (!P) return;
       const n = P.reach.indexOf(g) + 1;
       if (n > 0 && g > P.end) toast(lockedFrom(P, n) ? COPY.weekLocked(g) : COPY.weekOff(g, P.gws.length), "info");
       else if (g > P.end) toast(`${COPY.forecastEdge(g)} Plans cover ${span3(P.gws)}.`, "info");
       return;
     }
-    const from = gwNow(P);
-    if (g !== from) V.holdStack(from, g);
     const b = ctx2.store.get("bringing");
     if (b && b.g !== g) stopChoosing(ctx2);
     ctx2.store.set("gw", g);
@@ -16755,10 +16949,6 @@ function headPart(V) {
     const s = getComputedStyle(x);
     return x.getBoundingClientRect().height + parseFloat(s.marginTop) + parseFloat(s.marginBottom);
   };
-  const rowsH = (card2) => [...card2.children].reduce(
-    (t, c) => /^(absolute|fixed)$/.test(getComputedStyle(c).position) ? t : t + c.getBoundingClientRect().height,
-    0
-  );
   function fitBlock() {
     const { FACTS_PROBE, barNode, doorStubs, factSpans, strip } = V;
     const real = strip.querySelector(":scope > .ah-block:not(.ah-fitprobe)");
@@ -16819,15 +17009,16 @@ function headPart(V) {
     const W = el.clientWidth, H = el.clientHeight, rem = remProbe.getBoundingClientRect().height;
     const drawn = !!strip.querySelector(":scope > .ah-block > .ah-pbar:not(.ah-pbake)");
     const pm = pitchHost.querySelector(":scope > .pm");
-    const card2 = strip.querySelector(":scope > .ah-ticket:not(.ah-tkghost)"), own = card2 ? Math.ceil(rowsH(card2)) : 0;
-    const key = `${W}x${H}@${rem}|${head.offsetHeight}|${slot.offsetHeight}|${drawn}|${!!pm}|${getComputedStyle(pitchHost).marginTop}|${own}`;
-    if (!W || !H || ctl.hidden || key === V.fitKey) return;
+    if (!W || !H || ctl.hidden) return;
+    const viewport = `${W}x${H}@${rem}`;
+    const ticket = strip.offsetHeight + V.rail.parentElement.offsetHeight;
+    const key = `${viewport}|${ticket}|${head.offsetHeight}|${slot.offsetHeight}|${drawn}|${!!pm}|${getComputedStyle(pitchHost).marginTop}`;
+    if (key === V.fitKey) return;
     V.fitKey = key;
     V.fitDrawn = drawn && !!pm;
     const s = getComputedStyle(el);
-    const [tab, least, gap] = cssPx(el, "var(--ah-tab-h)", "var(--ah-ticket-h)", "var(--ah-stack-gap)"), ticket = Math.max(least, own);
-    const tabs3 = (V.ctx.data?.horizon?.length ?? 4) - 1;
-    const above = parseFloat(s.paddingTop) + fitHead() + outerH(slot) + tabs3 * tab + ticket + 2 * gap + parseFloat(getComputedStyle(pitchHost).marginTop) + parseFloat(s.paddingBottom);
+    const [gap] = cssPx(el, "var(--ah-stack-gap)");
+    const above = parseFloat(s.paddingTop) + fitHead() + outerH(slot) + ticket + 2 * gap + parseFloat(getComputedStyle(pitchHost).marginTop) + parseFloat(s.paddingBottom);
     el.style.setProperty("--ah-pitch-fit", `${Math.floor(H - above)}px`);
     if (!pm) return;
     const [chrome, hlo, plate, foot] = cssPx(
@@ -16873,6 +17064,7 @@ function headPart(V) {
   function renderHead() {
     const { avatar, ctx: ctx2, head, setBtn } = V;
     const team = ctx2.bundle?.entry?.team_name ?? "";
+    if (head.querySelector(".ah-team")?.textContent === team) return;
     if (globalThis.document) document.title = team ? `${team} \xB7 Forkcast` : "Forkcast";
     fill(head, pageName(team), setBtn, h("div.ah-hmid", null, h("div.ah-team", null, team)), avatar);
   }
@@ -16994,6 +17186,7 @@ function headPart(V) {
     paintAvatar();
     renderHead();
     if (b.state === "offline-data" || !b.entry) {
+      showPitch(false);
       fill(strip, h("p.m-para.ah-pre", null, COPY.preseason));
       closePlace(false);
       [dlEl, totLine, asksHost, pitchHost, decks, ticks, totalEl, totSaid, noticeSaid].forEach((x) => {
@@ -17004,7 +17197,15 @@ function headPart(V) {
       return;
     }
     ctl.hidden = false;
+    V.renderHistory();
+    const selected = ctx2.store.get("gw");
+    const historical = b.entry.history?.find((week) => week.gw === selected && selected < ctx2.data.gw);
+    if (!historical) showPitch(false);
+    for (const tile of V.rail.parentElement.querySelectorAll(".ah-history button")) {
+      tile.setAttribute("aria-pressed", String(!!historical && Number(tile.dataset.gw) === selected));
+    }
     const P = plan(ctx2);
+    if (historical) return showHistorical(historical, P);
     if (!P) return renderBaking();
     const g = gwNow(P);
     const w = weekOf(P, g);
@@ -17045,6 +17246,170 @@ function headPart(V) {
       }
     }
   }
+  function pendingRail(selected) {
+    const { ctx: ctx2, rail, edgeTicks, tabAt, ticks } = V;
+    const d = ctx2.data;
+    const past = edgeTicks({ reach: d.reach ?? d.horizon, gws: d.horizon }, d.gw);
+    rail.style.setProperty("--n", d.horizon.length + past.length);
+    fill(
+      ticks,
+      d.horizon.map((x) => {
+        const { style, ...at2 } = tabAt(x, selected);
+        return h(
+          "button.ah-tick",
+          { type: "button", onClick: () => setGw(x), dataset: { gw: x }, style, class: { ...at2, pencil: x > d.gw } },
+          h("span.g", null, `GW${x}`),
+          h("span.a"),
+          h("span.b"),
+          h("span.p", null, h("span.m-skel"))
+        );
+      }),
+      past
+    );
+    V.revealWeek(selected);
+  }
+  const pastLineups = /* @__PURE__ */ new Map();
+  function showPitch(historical) {
+    V.strip.inert = false;
+    V.pitchHost.removeAttribute("aria-busy");
+    V.ctx.pitch.switchPitchLineup(V.pitchHost, historical);
+  }
+  let mountedHistory, recap;
+  function showHistorical(week, P) {
+    const { S, ctx: ctx2, pitchHost, strip } = V;
+    const g = week.gw;
+    S.M = S.reset = S.wait = S.slide = null;
+    V.closePlace(false);
+    pitchHost.classList.remove("band", "ah-choosing");
+    if (P) V.renderRail(P, g);
+    else pendingRail(g);
+    const previous = ctx2.bundle.entry.history.find((row) => row.gw === g - 1);
+    const key = `${ctx2.bundle.meta.season}/${ctx2.bundle.entry.id}/${g}`;
+    if (recap?.key === key && recap.week === week && recap.previous === previous && recap.card.isConnected) return;
+    const change = week.overall_rank != null && previous?.overall_rank > 0 ? previous.overall_rank - week.overall_rank : null;
+    const transferTitle = h("div.ah-tktitle");
+    const chip = chipName(week.chip);
+    const transferChip = chip === "Free Hit" || chip === "Wildcard";
+    function showTransfers(lineup2) {
+      const moves = lineup2?.transfers;
+      const changes = lineup2?.squad_changes;
+      const count = moves?.length || week.transfers;
+      const label = transferChip ? changes ? `${chip} \xB7 ${plural(changes.in.length, "squad change")}` : chip : count ? plural(count, "transfer") : count == null && moves == null ? "Transfers pending" : "No transfer made";
+      const details = transferChip ? changes?.in.length ? [`In: ${changes.in.join(", ")}`, h("br"), `Out: ${changes.out.join(", ")}`] : [] : (moves ?? []).map((move) => `${move.out} \u2192 ${move.in}`).join(", ");
+      const deduction = week.transfers > 0 && week.hit_cost > 0 ? ` (\u2212${week.hit_cost} pts)` : "";
+      fill(transferTitle, h("h2.ah-tkhead", null, label, deduction, h("span.ah-tkmine", null, details)));
+    }
+    const stat = (label, value) => value == null ? null : h("div", null, h("dt", null, label), h("dd", null, value));
+    const card2 = h(
+      "section.ah-block.ah-ticket.ah-historyfacts",
+      { "aria-label": `Gameweek ${g} recap` },
+      h(
+        "div.ah-tkbody",
+        null,
+        h(
+          "div.ah-tkrow.ah-recaphead",
+          null,
+          h(
+            "span.ah-recaprank",
+            null,
+            h(
+              "b",
+              { title: "Overall rank" },
+              "Rank ",
+              week.overall_rank == null ? "Pending" : fmt.int(week.overall_rank)
+            ),
+            change == null ? null : h(
+              "span",
+              { class: { gain: change > 0, loss: change < 0 } },
+              change === 0 ? "Unchanged" : `${change > 0 ? "\u2191" : "\u2193"} ${fmt.int(Math.abs(change))}`,
+              ` (${fmt.pct(Math.abs(change) / previous.overall_rank * 100)})`
+            )
+          ),
+          h(
+            "span.ah-tkx.m-num",
+            null,
+            week.bank == null ? null : h("span.ah-tkb", { title: "Bank" }, fmt.money(week.bank)),
+            h("b", null, week.points == null ? "Points pending" : `${week.points} pts`)
+          )
+        ),
+        transferTitle
+      ),
+      h(
+        "dl.ah-recapstats",
+        null,
+        stat("Gameweek rank", week.rank == null ? null : fmt.int(week.rank)),
+        stat("Season points", week.total_points == null ? null : fmt.int(week.total_points)),
+        stat("Bench points", week.points_on_bench),
+        stat("Chip played", transferChip ? null : chip)
+      )
+    );
+    recap = { key, week, previous, card: card2 };
+    const mount2 = (lineup2) => {
+      fill(strip, card2);
+      showTransfers(lineup2);
+      showPitch(true);
+      if (mountedHistory === lineup2 && pitchHost.dataset.historyChip === (week.chip ?? "")) return fitPitch();
+      mountedHistory = lineup2;
+      pitchHost.dataset.historyChip = week.chip ?? "";
+      ctx2.pitch.mountPitch(pitchHost, {
+        ...lineup2,
+        gw: g,
+        horizon: [g],
+        first: true,
+        benchRow: true,
+        gapRows: true,
+        chip: week.chip,
+        flip: false,
+        second: { label: "Points", text: (_, player) => player?.points ?? "\u2014" }
+      });
+      fitPitch();
+    };
+    let result = pastLineups.get(key);
+    if (result?.players) return mount2(result);
+    const selected = () => recap?.card === card2 && strip.isConnected && ctx2.store.get("gw") === g && ctx2.bundle?.entry?.id === entryId;
+    const entryId = ctx2.bundle.entry.id;
+    strip.inert = true;
+    pitchHost.setAttribute("aria-busy", "true");
+    pitchHost.inert = true;
+    if (!result) {
+      result = ctx2.api.getHistoricalLineup(ctx2.bundle.entry.id, g);
+      pastLineups.set(key, result);
+    }
+    result.then(
+      (lineup2) => {
+        pastLineups.set(key, lineup2);
+        if (selected()) mount2(lineup2);
+      },
+      () => {
+        if (pastLineups.get(key) === result) pastLineups.delete(key);
+        if (selected()) {
+          strip.inert = false;
+          pitchHost.removeAttribute("aria-busy");
+          showTransfers(null);
+          fill(strip, card2);
+          card2.append(
+            h(
+              "p.m-para",
+              { role: "status" },
+              "Lineup unavailable. ",
+              h(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => {
+                    recap = null;
+                    render();
+                  }
+                },
+                "Retry"
+              )
+            )
+          );
+        }
+      }
+    );
+    fitPitch();
+  }
   function renderBaking() {
     const {
       COPY_FPL_TEAM,
@@ -17052,17 +17417,13 @@ function headPart(V) {
       asksHost,
       ctx: ctx2,
       decks,
-      edgeTicks,
       firstCard,
       mountHere,
       plateOf,
-      rail,
       renderPdBtn,
       rsBtn,
       sizeTitle,
       strip,
-      tabAt,
-      ticks,
       totLine,
       totalEl
     } = V;
@@ -17070,9 +17431,15 @@ function headPart(V) {
     renderGwLine(d.gw, d.gw);
     S.week?.sheet.close();
     const gp = memPlan(ctx2), m = planWait(), held2 = !!gp?.hold && !!gp.error && !gp.pending, failed2 = held2 || !!m?.error;
+    showPlanningDiagnostics(ctx2, d.gw, held2 ? gp.error : m?.error);
     const FV = held2 ? { ...info(ctx2), mem: gp, pins: gp.pins, weeks: [], healing: false, editable: editable(ctx2) } : null;
     const c = FV && aboutRules(gp.error) ? clashParts(FV, null) : null;
-    const why = (held2 ? gp.error.plain : null) || COPY.unfinished, again = () => held2 ? memOf(ctx2).heal({ now: true }) : memOf(ctx2).retryModel();
+    const why = (held2 ? gp.error.plain : null) || COPY.unfinished;
+    const again = () => {
+      if (held2) return memOf(ctx2).heal({ now: true });
+      memOf(ctx2).retryModel();
+      renderBaking();
+    };
     const off = (p) => {
       const said = COPY.removed(rowName(FV, p)), r = memOf(ctx2).removePin(p.id);
       toastOf(ctx2)(said, "info", { action: { label: "Undo", onClick: () => r.undo() } });
@@ -17123,24 +17490,7 @@ function headPart(V) {
       onPlayer: (id) => ctx2.openSheet("player", id, { gw: d.gw })
     });
     fill(asksHost);
-    const past = edgeTicks({ reach: d.reach ?? d.horizon, gws: d.horizon }, d.gw);
-    rail.style.setProperty("--n", d.horizon.length + past.length);
-    rail.style.setProperty("--i", 0);
-    fill(
-      ticks,
-      d.horizon.map((x) => {
-        const { style, ...at2 } = tabAt(x, d.gw);
-        return h(
-          "div.ah-tick",
-          { dataset: { gw: x }, style, class: { ...at2, pencil: x > d.gw } },
-          h("span.g", null, `GW${x}`),
-          h("span.a"),
-          h("span.b"),
-          h("span.p", null, h("span.m-skel"))
-        );
-      }),
-      past
-    );
+    pendingRail(d.gw);
     strip.style.order = -d.gw;
     fill(totLine, h("span.k", null, `${span3(d.horizon)} `), h("span.m-skel"));
     fill(totalEl, span3(d.horizon), " ", h("span.m-skel"));
@@ -17529,6 +17879,7 @@ function headPart(V) {
 var init_screen_head = __esm({
   "js/m/ahead/screen-head.js"() {
     init_ui();
+    init_diagnostics();
     init_edits();
     init_buys();
     init_calls();
@@ -18017,78 +18368,86 @@ function pitchPart(V) {
     return !P.editable || inkAt(ctx2, P, g);
   };
   const tabAt = (x, g) => ({ style: { order: -x, "--d": Math.abs(x - g) }, down: x < g, sel: x === g });
+  let railPlan;
   function renderRail(P, g) {
     const { rail, setGw, ticks, totalEl } = V;
-    const past = edgeTicks(P, g);
-    rail.style.setProperty("--n", P.weeks.length + past.length);
-    rail.style.setProperty(
-      "--i",
-      Math.max(
-        0,
-        P.weeks.findIndex((w) => w.gw === g)
-      )
-    );
+    const reuse = railPlan === P && ticks.firstElementChild?.getAttribute("role") === "radio";
+    railPlan = P;
+    const past = reuse ? [] : edgeTicks(P, g);
+    if (!reuse) rail.style.setProperty("--n", P.weeks.length + past.length);
     const win = P.b?.meta?.dgw_bgw?.window;
     const had = ticks.contains(document.activeElement);
-    fill(
-      ticks,
-      P.weeks.map((w) => {
-        const sq = squadWeek(w);
-        const n = w.moves.length;
-        const change = sq || !n ? "" : n === 1 ? P.L.name(w.moves[0].in) : `${n} in`;
-        const shown2 = fmt.pts(w.points, 1);
-        const flags = gwFlags(win, w.gw);
-        const over = w.gw === P.A && w.bank != null && w.bank < -1e-9 && !P.approx.has(w.gw);
-        const was = P.bare?.has(w.gw) ? tickWas(w, P.bare.get(w.gw)) : null;
-        const chg = !!was;
-        const chgMark = was ? h("s.ah-was", { "aria-hidden": "true" }, was) : null;
-        const { style, ...at2 } = tabAt(w.gw, g);
-        return h(
-          "button.ah-tick",
-          {
-            type: "button",
-            role: "radio",
-            "aria-checked": String(w.gw === g),
-            dataset: { gw: w.gw },
-            style,
-            class: { ...at2, heal: (P.mark ?? P.approx).has(w.gw), lu: !!w.lineup, pencil: w.gw > P.A, chg },
-            // VoiceOver and Switch Control activate with a click and no pointer (detail 0); a touch is the bar's own
-            onClick: () => setGw(w.gw),
-            "aria-label": `Gameweek ${w.gw}, ${shown2} points, ${w.gw > P.A ? "provisional, " : ""}${sq ? plural(n, "change") : !n ? "roll" : `${w.moves.map((m) => P.L.name(m.in)).join(", ")} in`}${w.hits ? `, ${MINUS4}${HIT_COST * w.hits}` : ""}${w.chip ? `, ${chipName(w.chip)}` : ""}${flags.length ? `, ${flags.map((f) => f === "DGW" ? "a double gameweek" : "a blank gameweek").join(" and ")}` : ""}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ""}${w.lineup ? ", your lineup" : ""}${was ? `, ${COPY.tileWas(was)}` : ""}`
-          },
-          // two lines, every week the same height: "GW6" with its marks and what the week does (the buy's name, "2 in";
-          // it ellipsises first, GW6 never), then the points
-          h(
-            "span.g",
-            null,
-            h("span.gn", null, `GW${w.gw}`),
-            w.chip || w.hits || flags.length ? h(
-              "span.m.dots",
-              { "aria-hidden": "true" },
-              flags.map((f) => h("span.gwk", null, f)),
-              w.chip ? h("em", null, w.chip.toUpperCase()) : null,
-              w.hits ? h("i.hit", null, ` ${MINUS4}${HIT_COST * w.hits}`) : null
-            ) : null,
-            change ? h("span.c", null, change) : null
-          ),
-          h("span.a", null, V.adviceOf(P, w)),
-          // (the week's bank after its transfers, before its points; owner, 2026-11-11, "add to the headers what the bank is in
-          // each week"; short, its minus in coral, "why missing / zero though minus"; GW A short at FPL's prices shows it in
-          // coral in the points' place, so none here)
-          // Show the free transfers remaining after the week's moves, as on its card.
-          h(
-            "span.b.m-num",
-            { class: { neg: w.bank != null && w.bank < -1e-9 } },
-            w.ft == null ? null : h("span.f", { title: "Free transfers left" }, `${freeTransfersLeft(w)}FT`),
-            w.bank == null || over ? null : fmt.money(w.bank)
-          ),
-          // the points never recoloured for the window's lowest week (GW A short at FPL's prices stays coral: a fact);
-          // the week's forecast in its blue with "xP" (xpNum), a change's mark before it
-          h("span.p.m-num", { class: { "g-loss": over } }, over ? fmt.money(w.bank) : [chgMark, xpNum(shown2)])
-        );
-      }),
-      past
-    );
+    if (reuse) {
+      for (const tile of ticks.children) {
+        const x = Number(tile.dataset.gw);
+        const { style, down, sel } = tabAt(x, g);
+        tile.style.setProperty("--d", style["--d"]);
+        if (tile.classList.contains("edge")) continue;
+        tile.classList.toggle("down", down);
+        tile.classList.toggle("sel", sel);
+        tile.setAttribute("aria-checked", String(sel));
+      }
+    } else
+      fill(
+        ticks,
+        P.weeks.map((w) => {
+          const sq = squadWeek(w);
+          const n = w.moves.length;
+          const change = sq || !n ? "" : n === 1 ? P.L.name(w.moves[0].in) : `${n} in`;
+          const shown2 = fmt.pts(w.points, 1);
+          const flags = gwFlags(win, w.gw);
+          const over = w.gw === P.A && w.bank != null && w.bank < -1e-9 && !P.approx.has(w.gw);
+          const was = P.bare?.has(w.gw) ? tickWas(w, P.bare.get(w.gw)) : null;
+          const chg = !!was;
+          const chgMark = was ? h("s.ah-was", { "aria-hidden": "true" }, was) : null;
+          const { style, ...at2 } = tabAt(w.gw, g);
+          return h(
+            "button.ah-tick",
+            {
+              type: "button",
+              role: "radio",
+              "aria-checked": String(w.gw === g),
+              dataset: { gw: w.gw },
+              style,
+              class: { ...at2, heal: (P.mark ?? P.approx).has(w.gw), lu: !!w.lineup, pencil: w.gw > P.A, chg },
+              // VoiceOver and Switch Control activate with a click and no pointer (detail 0); a touch is the bar's own
+              onClick: () => setGw(w.gw),
+              "aria-label": `Gameweek ${w.gw}, ${shown2} points, ${w.gw > P.A ? "provisional, " : ""}${sq ? plural(n, "change") : !n ? "roll" : `${w.moves.map((m) => P.L.name(m.in)).join(", ")} in`}${w.hits ? `, ${MINUS4}${HIT_COST * w.hits}` : ""}${w.chip ? `, ${chipName(w.chip)}` : ""}${flags.length ? `, ${flags.map((f) => f === "DGW" ? "a double gameweek" : "a blank gameweek").join(" and ")}` : ""}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ""}${w.lineup ? ", your lineup" : ""}${was ? `, ${COPY.tileWas(was)}` : ""}`
+            },
+            // two lines, every week the same height: "GW6" with its marks and what the week does (the buy's name, "2 in";
+            // it ellipsises first, GW6 never), then the points
+            h(
+              "span.g",
+              null,
+              h("span.gn", null, `GW${w.gw}`),
+              w.chip || w.hits || flags.length ? h(
+                "span.m.dots",
+                { "aria-hidden": "true" },
+                flags.map((f) => h("span.gwk", null, f)),
+                w.chip ? h("em", null, w.chip.toUpperCase()) : null,
+                w.hits ? h("i.hit", null, ` ${MINUS4}${HIT_COST * w.hits}`) : null
+              ) : null,
+              change ? h("span.c", null, change) : null
+            ),
+            h("span.a", null, V.adviceOf(P, w)),
+            // (the week's bank after its transfers, before its points; owner, 2026-11-11, "add to the headers what the bank is in
+            // each week"; short, its minus in coral, "why missing / zero though minus"; GW A short at FPL's prices shows it in
+            // coral in the points' place, so none here)
+            // Show the free transfers remaining after the week's moves, as on its card.
+            h(
+              "span.b.m-num",
+              { class: { neg: w.bank != null && w.bank < -1e-9 } },
+              w.ft == null ? null : h("span.f", { title: "Free transfers left" }, `${freeTransfersLeft(w)}FT`),
+              w.bank == null || over ? null : fmt.money(w.bank)
+            ),
+            // the points never recoloured for the window's lowest week (GW A short at FPL's prices stays coral: a fact);
+            // the week's forecast in its blue with "xP" (xpNum), a change's mark before it
+            h("span.p.m-num", { class: { "g-loss": over } }, over ? fmt.money(w.bank) : [chgMark, xpNum(shown2)])
+          );
+        }),
+        past
+      );
+    V.revealWeek(g);
     V.strip.style.order = -g;
     fitRail();
     roving(ticks);
@@ -18120,9 +18479,7 @@ function pitchPart(V) {
           "aria-disabled": "true",
           style: tabAt(x, g).style,
           dataset: { gw: x },
-          onClick: (e) => {
-            if (e.detail === 0) setGw(x);
-          },
+          onClick: () => setGw(x),
           "aria-label": `Gameweek ${x}, locked: past your plan`
         },
         h("span.g", null, h("span.gn", null, `GW${x}`)),
@@ -19328,29 +19685,33 @@ function comparisonInfo(ctx2, rounds, vs, points, alternatives, { explanation, o
     )
   });
 }
-function moveLine(ctx2, gain, forced, rounds, vs, decision = false, points = null, alternatives = null, { explanation = null, objective = null } = {}) {
+function moveLine(ctx2, gain, forced, rounds, vs, decision = false, points = null, alternatives = null, { explanation = null, objective = null, besideTransfer = false } = {}) {
   const signed = fmt.signed(gain), cls = `span.ah-tkcount${signed.startsWith(MINUS4) ? ".neg" : ""}`;
-  if (decision)
-    return h("p.ah-tkline.ah-tkone", { dataset: { ...forced ? { forced: "" } : {}, score: gain } }, [
-      h("span.ah-tkcompare", null, `${rounds === 1 ? "Next week" : `Next ${rounds} weeks`} vs ${vs}`),
-      points == null ? null : h(
-        "span.ah-tkpoints",
-        null,
-        " \xB7 ",
-        objective == null ? null : [h("span.ah-tkobjective", null, fmt.signed(scoreTotal(objective))), " \xB7 "],
-        cardGainNumber(points)
-      ),
-      points == null ? null : h(
-        "button.ah-scoreinfo",
-        {
-          type: "button",
-          "aria-label": "Explain xP",
-          "aria-haspopup": "dialog",
-          onClick: () => comparisonInfo(ctx2, rounds, vs, points, alternatives, { explanation, objective })
-        },
-        "i"
-      )
-    ]);
+  if (decision || besideTransfer)
+    return h(
+      besideTransfer ? "span.ah-tkline.ah-offergain" : "p.ah-tkline.ah-tkone",
+      { dataset: { ...forced ? { forced: "" } : {}, score: gain } },
+      [
+        besideTransfer ? null : h("span.ah-tkcompare", null, `${rounds === 1 ? "Next week" : `Next ${rounds} weeks`} vs ${vs}`),
+        points == null ? null : h(
+          "span.ah-tkpoints",
+          null,
+          besideTransfer ? null : " \xB7 ",
+          besideTransfer || objective == null ? null : [h("span.ah-tkobjective", null, fmt.signed(scoreTotal(objective))), " \xB7 "],
+          cardGainNumber(points)
+        ),
+        points == null ? null : h(
+          "button.ah-scoreinfo",
+          {
+            type: "button",
+            "aria-label": "Explain xP",
+            "aria-haspopup": "dialog",
+            onClick: () => comparisonInfo(ctx2, rounds, vs, points, alternatives, { explanation, objective })
+          },
+          "i"
+        )
+      ]
+    );
   return lineRow(COPY.vsNext(rounds, vs), cardGainNumber(gain, cls), forced ? { forced: "" } : null);
 }
 function cardRows(node2) {
@@ -19362,73 +19723,10 @@ function cardRows(node2) {
 }
 function ticketPart(V) {
   const adviceOf = (P, w) => w.moves.length > 1 ? plural(w.moves.length, "transfer") : w.moves.length ? movesWords(P, w.moves) : "";
-  function holdStack(from, to) {
-    const { S, el, strip, ticks } = V;
-    const card2 = strip.querySelector(":scope > .ah-ticket");
-    S.stackWas?.ghost.remove();
-    S.stackWas = null;
-    if (!card2?.offsetHeight || reduceMotion()) return;
-    const r = card2.getBoundingClientRect(), ghost = card2.cloneNode(true), tabs3 = {};
-    for (const t of ticks.querySelectorAll(".ah-tick[data-gw]:not(.sel)"))
-      tabs3[t.dataset.gw] = t.getBoundingClientRect().top;
-    ghost.className = `ah-tkghost${to > from ? " over" : ""}`;
-    ghost.setAttribute("aria-hidden", "true");
-    ghost.inert = true;
-    ghost.querySelector(":scope > .ah-pbar")?.remove();
-    for (const x of ghost.querySelectorAll("[data-row]")) x.removeAttribute("data-row");
-    Object.assign(ghost.style, {
-      left: `${r.left}px`,
-      top: `${r.top}px`,
-      width: `${r.width}px`,
-      height: `${r.height}px`
-    });
-    el.append(ghost);
-    S.stackWas = { from, to, top: r.top, tabs: tabs3, ghost };
-    setTimeout(() => {
-      if (S.stackWas?.ghost === ghost) {
-        ghost.remove();
-        S.stackWas = null;
-      }
-    }, 2 * STACK_MOTION.duration);
-  }
-  function playStack(g) {
-    const { S, strip, ticks } = V;
-    const m = S.stackWas;
-    if (m?.to !== g) return;
-    S.stackWas = null;
-    const tabTop = (t) => t.getBoundingClientRect().top;
-    for (const t of ticks.querySelectorAll(".ah-tick[data-gw]:not(.sel)")) {
-      const was = m.tabs[t.dataset.gw], top = tabTop(t);
-      t.animate(
-        was != null ? [{ transform: `translateY(${was - top}px)` }, { transform: "none" }] : [
-          { transform: `translateY(${(m.top - top) / 2}px)`, opacity: 0 },
-          { transform: "none", opacity: 1 }
-        ],
-        STACK_MOTION
-      );
-    }
-    const card2 = strip.querySelector(":scope > .ah-ticket");
-    if (m.to < m.from && m.tabs[g] != null)
-      card2?.animate(
-        [{ transform: `translateY(${m.tabs[g] - card2.getBoundingClientRect().top}px)` }, { transform: "none" }],
-        STACK_MOTION
-      );
-    const land2 = ticks.querySelector(`.ah-tick[data-gw="${m.from}"]`);
-    m.ghost.animate(
-      [
-        { transform: "none", opacity: 1 },
-        { transform: `translateY(${land2 ? tabTop(land2) - m.top : 0}px)`, opacity: 0 }
-      ],
-      STACK_MOTION
-    ).onfinish = () => m.ghost.remove();
-  }
   function bindStack() {
-    const { atEdge, ctx: ctx2, gwNow, letGo, setGw, spend, stack, strip } = V;
+    const { atEdge, ctx: ctx2, letGo, setGw, spend, stack, strip } = V;
     let at2 = null;
-    const weekBy = (step) => {
-      const P = plan(ctx2);
-      return P?.gws[P.gws.indexOf(gwNow(P)) + step] ?? null;
-    };
+    const weekBy = (step) => adjacentWeek(ctx2, step);
     const card2 = () => strip.querySelector(":scope > .ah-ticket");
     const pull = (px, axis) => {
       const c = card2();
@@ -19443,12 +19741,16 @@ function ticketPart(V) {
       return Math.sign(d) * Math.min(far, Math.abs(d) * (far === STACK_PULL.far ? 1 : 0.25));
     };
     stack.addEventListener("pointerdown", (e) => {
-      if (at2?.px != null) return;
+      if (at2?.px != null || e.target.closest(".ah-weekpicker")) return;
+      for (const selector of [".ah-tkmine", ".ah-tkbody", ".ah-ticket"]) {
+        const area = e.target.closest(selector);
+        if (area && area.scrollHeight > area.clientHeight + 1 && getComputedStyle(area).overflowY === "auto") return;
+      }
       at2 = e.isPrimary && e.button < 1 ? {
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
-        sideways: !atEdge(e) && !e.target.closest(".ah-rail"),
+        sideways: !atEdge(e) && !e.target.closest(".ah-railwrap"),
         px: null
       } : null;
     });
@@ -19535,7 +19837,7 @@ function ticketPart(V) {
     let after = null;
     const asked = tappedSuggestion(P, g);
     const refused = P.pins.findLast((p) => Number(p.gw) === g && (p.kind === "notfor" || asked && p.fromSuggestion));
-    const swaps = M2?.sq ? 0 : w.moves.length, last = cardUndo(ctx2, g);
+    const swaps = M2?.sq ? 0 : w.moves.filter((m) => pinOfMove(P, { ...m, gw: g })).length, last = cardUndo(ctx2, g);
     const best = tk.find((t) => t.matches(".mv.lead")), ans = tk.find((t) => t.matches(".ah-ans"));
     const none = !best && !!ans && showingAt(P, g) && !!M2?.settled && !M2.shownOut;
     const showing = !swaps && !refused && showingAt(P, g) && !none && (!best || !!best.move?.pl?.forced), shown2 = showing && !last;
@@ -19558,7 +19860,7 @@ function ticketPart(V) {
       -Infinity,
       ...P.pins.filter((p) => MOVE_KINDS.has(p.kind) && Number(p.gw) === g).map((p) => p.at ?? 0)
     );
-    const undo = onTop ? takingBack(() => removeRule(ctx2, refused.id)) : swaps ? takingBack(() => removeWeek(ctx2, g)) : last ?? (refused ? takingBack(() => removeRule(ctx2, refused.id)) : shown2 ? () => {
+    const undo = onTop ? takingBack(() => removeRule(ctx2, refused.id)) : swaps ? takingBack(() => undoLastTransfer(ctx2, g)) : last ?? (refused ? takingBack(() => removeRule(ctx2, refused.id)) : shown2 ? () => {
       showTransfer(P, g, false);
       V.schedule();
     } : null);
@@ -19573,7 +19875,10 @@ function ticketPart(V) {
     if (!placed) placedDone();
     const yours = M2?.sq ? [] : placed ? [placed] : w.moves;
     const chipSquad = squadWeek(w);
-    const withMine = (t) => yours.length ? [h("span.ah-tkmine", null, yours.map((m) => `${P.L.name(m.out)} \u2192 ${P.L.name(m.in)}`).join(", ")), t] : t;
+    const withMine = (t) => yours.length ? [
+      h("span.ah-tkmine", null, yours.map((m) => `${P.L.name(m.out)} \u2192 ${P.L.name(m.in)}`).join(", ")),
+      h("span.ah-tkdecision", null, t)
+    ] : t;
     const withCompare = (row, one = null) => h(
       "div",
       null,
@@ -19716,7 +20021,6 @@ function ticketPart(V) {
       } = result;
       const moves = e.adds, own = pl.road?.weeks?.find((x) => Number(x.gw) === g);
       after = result.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
-      title = withMine(moves.length ? movesTitle(ctx2, P, g, moves, !off && !inkAt2(ctx2, P, g)) : fallback);
       diagnosticComparison = { gain: pts2, rounds, vs };
       const alternatives = moves.length < 2 || who2 && !sale ? null : () => (M2?.plans ?? []).flatMap((single) => {
         if (single.state !== "ready" || single.refRow || Object.keys(single.choice.chips ?? {}).length)
@@ -19742,6 +20046,8 @@ function ticketPart(V) {
           )
         ];
       });
+      const points = result.decision ? displayPts : pts2;
+      const besideTransfer = moves.length > 0 && pts2 != null && points != null;
       const gain = pts2 == null ? lineRow(COPY.vsNext(rounds, vs), "\u2026") : moveLine(
         ctx2,
         pts2,
@@ -19749,12 +20055,16 @@ function ticketPart(V) {
         rounds,
         vs,
         !!result.decision,
-        displayPts,
+        points,
         alternatives,
-        { objective: objectiveScore(pl.cmp) }
+        { objective: objectiveScore(pl.cmp), besideTransfer }
       );
-      line = withCompare(gain, moves.length === 1 ? moves[0] : null);
-      if (notice) gain.after(h("p.ah-tkline", { role: "status" }, h("span.ah-tkl", null, notice)));
+      title = withMine(
+        moves.length ? movesTitle(ctx2, P, g, moves, !off && !inkAt2(ctx2, P, g), besideTransfer ? gain : null) : fallback
+      );
+      const status2 = notice ? h("p.ah-tkline", { role: "status" }, h("span.ah-tkl", null, notice)) : null;
+      line = withCompare(besideTransfer ? status2 : gain, moves.length === 1 ? moves[0] : null);
+      if (!besideTransfer && status2) gain.after(status2);
       left = another ? btn("alt", COPY.showAnother, `tok:not:${g}`, another) : null;
       if (left && exhausted) left.disabled = true;
       right = btn("go", COPY.swap, `tok:best:${g}`, take);
@@ -19938,11 +20248,10 @@ function ticketPart(V) {
     );
     if (held2) rsBtn.focus({ preventScroll: true });
     V.paintBoard(P, w, after, offerState.current?.candidate.e.adds);
-    playStack(g);
     V.fitPitch();
     V.paintWait();
   }
-  return { adviceOf, bindStack, firstCard, fitRows, holdStack, paintTicket, sizeTitle };
+  return { adviceOf, bindStack, firstCard, fitRows, paintTicket, sizeTitle };
 }
 function keptActs(g, kids) {
   if (!ACTS.has(g)) ACTS.set(g, /* @__PURE__ */ new Map());
@@ -19984,7 +20293,7 @@ var init_screen_ticket = __esm({
     objectiveScore = (cmp) => cmp?.count ? { delta: cmp.delta, preference: cmp.bookingPreference ?? 0 } : null;
     scoreTotal = ({ delta, preference }) => delta + preference;
     movesWords = (P, ms) => `${ms.map((m) => P.L.name(m.out)).join(", ")} \u2192 ${ms.map((m) => P.L.name(m.in)).join(", ")}`;
-    movesTitle = (ctx2, P, g, ms, editable2) => {
+    movesTitle = (ctx2, P, g, ms, editable2, gain = null) => {
       const door = (id) => h(
         "button.ah-tkname",
         {
@@ -20022,7 +20331,16 @@ var init_screen_ticket = __esm({
       };
       const seller = ({ out }) => player(out, "keep", "lock", COPY.keepIn(P.L.name(out), g), (options) => keep(ctx2, Number(out), options));
       const buyer = (m) => player(m.in, "veto", "ban", COPY.notBuySaid(P.L.name(m.in), g), (options) => veto(ctx2, { ...m, gw: g }, options));
-      return [...list(ms.map(seller)), " \u2192 ", ...list(ms.map(buyer))];
+      return [
+        ...list(ms.map(seller)),
+        gain ? "\u2009\u2192\u2009" : " \u2192 ",
+        ...list(
+          ms.map((move, i) => {
+            const name = buyer(move);
+            return gain && i === ms.length - 1 ? h("span.ah-tkarrival", null, name, gain) : name;
+          })
+        )
+      ];
     };
     inPlaces = (w, ms) => {
       const swap = (x) => ms.find((m) => Number(m.out) === Number(x))?.in ?? x;
@@ -20108,11 +20426,7 @@ function touchPart(V) {
     const bench = pitchHost.querySelector(".pm-bench");
     return !!bench && inside(bench) && ![...bench.querySelectorAll(".pm-bs"), ...decks.querySelectorAll(".ah-sp")].some(inside);
   };
-  const swipeGw = (dx) => {
-    const { ctx: ctx2, gwNow } = V;
-    const P = plan(ctx2);
-    return P?.gws[P.gws.indexOf(gwNow(P)) + (dx < 0 ? 1 : -1)] ?? null;
-  };
+  const swipeGw = (dx) => adjacentWeek(V.ctx, dx < 0 ? 1 : -1);
   const pitchEnd = (e) => {
     const { S, pitchHost, setGw } = V;
     const st = S.drag?.pitch;
@@ -21234,6 +21548,12 @@ function mount(el, ctx2) {
     get ctl() {
       return ctl;
     },
+    get renderHistory() {
+      return renderHistory;
+    },
+    get revealWeek() {
+      return revealWeek;
+    },
     get ctx() {
       return ctx2;
     },
@@ -21516,9 +21836,6 @@ function mount(el, ctx2) {
     get atEdge() {
       return atEdge;
     },
-    get holdStack() {
-      return holdStack;
-    },
     get spanOf() {
       return spanOf;
     },
@@ -21679,7 +21996,7 @@ function mount(el, ctx2) {
     entryKey,
     topRow
   } = linePart(V);
-  const { adviceOf, bindStack, firstCard, fitRows, holdStack, paintTicket, sizeTitle } = ticketPart(V);
+  const { adviceOf, bindStack, firstCard, fitRows, paintTicket, sizeTitle } = ticketPart(V);
   const { renderDecks, spanOf, statusLine, numParts, takeFrom, landMotion, openPlace, closePlace } = decksPart(V);
   const { drawPlace, weekSheet } = placePart(V);
   const {
@@ -21821,16 +22138,23 @@ function mount(el, ctx2) {
   const gwline = h("p.ah-gwline.m-num", null, dlEl, totLine);
   const slot = h("div", { dataset: { bannerSlot: "" } });
   const hint = h("div.ah-hint", { "aria-hidden": "true" });
-  const ticks = roving(h("div.ah-ticks", { role: "radiogroup", "aria-label": "Gameweek" }), {
-    pick: (b) => setGw(Number(b.dataset.gw))
-  });
-  const rail = h("div.ah-rail", null, h("span.ah-thumb", { "aria-hidden": "true" }), ticks);
+  const ticks = roving(
+    h("div.ah-ticks", { role: "radiogroup", "aria-label": "Gameweek", "aria-orientation": "horizontal" }),
+    {
+      pick: (b) => setGw(Number(b.dataset.gw))
+    }
+  );
+  const thumb = h("span.ah-thumb", { "aria-hidden": "true" });
+  const rail = h("div.ah-rail", null, ticks);
   const totalEl = h("span.ah-total.sr-only");
   const totSaid = h("span.sr-only", { "aria-live": "polite" });
   const waitSaid = h("span.sr-only", { role: "status" }), waitV = waitView();
+  const historyTiles = h("div.ah-history");
   const railWrap = h(
     "nav.ah-railwrap",
     { "aria-label": "Gameweeks", dataset: { nopull: "" } },
+    thumb,
+    historyTiles,
     rail,
     totalEl,
     totSaid,
@@ -21864,7 +22188,68 @@ function mount(el, ctx2) {
   );
   const HINTS = [[chipsHint, "chips"]];
   const cheerEl = h("div.ah-cheer.m-facts", { role: "status", hidden: true });
-  const ctl = h("div.ah-ctl", null, railWrap, hint, cheerEl);
+  let historyRows, historyStart, historyEntry, visibleWeek;
+  function renderHistory() {
+    const { entry } = ctx2.bundle;
+    const start = ctx2.data?.gw;
+    if (historyRows === entry.history && historyStart === start && historyEntry === entry.id) return;
+    if (historyStart !== start || historyEntry !== entry.id || !historyTiles.childElementCount) visibleWeek = null;
+    historyRows = entry.history;
+    historyStart = start;
+    historyEntry = entry.id;
+    fill(
+      historyTiles,
+      (entry.history ?? []).filter((week) => week.gw < start).map(
+        (week) => h(
+          "button.ah-tick",
+          {
+            dataset: { gw: week.gw },
+            type: "button",
+            onClick: () => setGw(week.gw),
+            "aria-label": `GW${week.gw}, ${week.points == null ? "score pending" : `${week.points} points`}. View lineup`
+          },
+          h("span.g", null, `GW${week.gw}`),
+          h("span.p.m-num", null, week.points == null ? "Pending" : `${week.points} pts`)
+        )
+      )
+    );
+  }
+  const pageWeeks = (direction) => {
+    railWrap.scrollLeft += direction * Math.max(1, railWrap.clientWidth - (railWrap.querySelector(".ah-tick")?.offsetWidth ?? 0));
+  };
+  const pageButton = (direction, label, glyph2) => h(
+    "button.ah-pageweeks",
+    {
+      type: "button",
+      "aria-label": label,
+      onClick: () => pageWeeks(direction)
+    },
+    glyph2
+  );
+  const earlier = pageButton(-1, "Show earlier gameweeks", "\u2039");
+  const later = pageButton(1, "Show later gameweeks", "\u203A");
+  function updateWeekArrows() {
+    earlier.disabled = railWrap.scrollLeft <= 1;
+    later.disabled = railWrap.scrollLeft + railWrap.clientWidth >= railWrap.scrollWidth - 1;
+  }
+  railWrap.addEventListener("scroll", updateWeekArrows);
+  function revealWeek(g) {
+    if (!railWrap.clientWidth) return;
+    const tile = railWrap.querySelector(`.ah-tick[data-gw="${g}"]`);
+    if (!tile) return;
+    const box = tile.getBoundingClientRect();
+    const view = railWrap.getBoundingClientRect();
+    thumb.style.width = `${box.width}px`;
+    thumb.style.transform = `translateX(${box.left - view.left + railWrap.scrollLeft}px)`;
+    updateWeekArrows();
+    if (visibleWeek === g) return;
+    const earlierSlots = Math.max(0, Math.floor((view.width / box.width - 1) / 2));
+    railWrap.scrollLeft += box.left - view.left - earlierSlots * box.width;
+    updateWeekArrows();
+    visibleWeek = g;
+  }
+  const picker = h("div.ah-weekpicker", null, earlier, railWrap, later);
+  const ctl = h("div.ah-ctl", null, picker, hint, cheerEl);
   const strip = h("div.ah-blockhost");
   const pitchHost = h("div.ah-pitch", { dataset: { nopull: "" } });
   const decks = h("div.ah-decks", { role: "group" });
@@ -21886,12 +22271,14 @@ function mount(el, ctx2) {
     if (pm) fitFixtures(pm);
     fitRail();
     fitRows(strip);
-    redeck();
+    revealWeek(ctx2.store.get("gw"));
+    if (!pitchHost.classList.contains("historical")) redeck();
   }) : null;
   refitPitch?.observe(el);
-  refitPitch?.observe(pitchHost);
+  refitPitch?.observe(pitchHost.parentElement);
   refitPitch?.observe(remProbe);
   refitPitch?.observe(slot);
+  refitPitch?.observe(strip);
   refitPitch?.observe(head);
   globalThis.document?.fonts?.ready?.then(() => {
     if (ctl.isConnected) {
@@ -21975,19 +22362,29 @@ function mount(el, ctx2) {
   ];
   const PLATE_KEY = "fc:ahead:plate";
   const spent = { on: false, x: 0, y: 0 };
-  rail.addEventListener("pointerdown", (e) => {
-    if (e.button > 0) return;
-    S.drag = { rail: { x: e.clientX, y: e.clientY, dragging: false, pid: e.pointerId, edge: atEdge(e), end: railEnd } };
+  railWrap.addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || historyTiles.childElementCount && e.pointerType === "touch") return;
+    S.drag = {
+      rail: {
+        x: e.clientX,
+        y: e.clientY,
+        dragging: false,
+        pid: e.pointerId,
+        edge: atEdge(e),
+        scrollStart: railWrap.scrollLeft,
+        end: railEnd
+      }
+    };
   });
-  rail.addEventListener("pointermove", (e) => {
+  railWrap.addEventListener("pointermove", (e) => {
     const st = S.drag?.rail;
     if (!st || st.pid !== e.pointerId) return;
     const dx = e.clientX - st.x, dy = e.clientY - st.y;
-    if (!st.dragging && !st.edge && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+    if (!st.dragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
       st.dragging = true;
       rail.classList.add("dragging");
       try {
-        rail.setPointerCapture(e.pointerId);
+        railWrap.setPointerCapture(e.pointerId);
       } catch {
       }
     } else if (!st.dragging && Math.abs(dy) > 10) {
@@ -21995,16 +22392,24 @@ function mount(el, ctx2) {
       return;
     }
     if (!st.dragging) return;
+    if (historyTiles.childElementCount) {
+      railWrap.scrollLeft = st.scrollStart - dx;
+      return;
+    }
+    if (railWrap.scrollWidth > railWrap.clientWidth) {
+      const bounds = railWrap.getBoundingClientRect();
+      if (e.clientX > bounds.right - 20 || e.clientX < bounds.left + 20) railWrap.scrollLeft += e.movementX;
+    }
     const tk = tickAt(e.clientX, e.clientY);
     const gg = tk && !tk.classList.contains("edge") ? Number(tk.dataset.gw) : NaN;
     if (Number.isFinite(gg) && gg !== Number(ctx2.store.get("gw"))) setGw(gg);
   });
-  rail.addEventListener("pointerup", railEnd);
-  rail.addEventListener("pointercancel", railEnd);
+  railWrap.addEventListener("pointerup", railEnd);
+  railWrap.addEventListener("pointercancel", railEnd);
   rail.addEventListener("contextmenu", (e) => e.preventDefault());
   pitchHost.addEventListener("pointerdown", (e) => {
     if (e.button > 0 || e.target.closest(".ah-place, .ah-decks button:not(.ah-cm:not(.tno))")) return;
-    const P = plan(ctx2);
+    const P = pitchHost.classList.contains("historical") ? null : plan(ctx2);
     const badge = e.target.closest('.pm-badge[data-badge="c"], .pm-badge[data-badge="v"]');
     const bare = benchBare(e);
     const pl = bare ? null : e.target.closest(".pm-pl[data-id], .pm-bs[data-id]");
@@ -23037,7 +23442,6 @@ __export(presolve_exports, {
   pumpAhead: () => pumpAhead,
   refusalRoads: () => refusalRoads,
   removeMove: () => removeMove,
-  removeWeek: () => removeWeek,
   repicks: () => repicks,
   requestSaleSuggestion: () => requestSaleSuggestion,
   rollingAt: () => rollingAt,
@@ -23063,6 +23467,7 @@ __export(presolve_exports, {
   tookCmp: () => tookCmp,
   tookOf: () => tookOf,
   tookSaid: () => tookSaid,
+  undoLastTransfer: () => undoLastTransfer,
   weekOnto: () => weekOnto,
   weekTaps: () => weekTaps,
   whenOf: () => whenOf,
@@ -23259,6 +23664,7 @@ function presolveSwap(ctx2, P, g, pl) {
 function swapKept(ctx2, P, g, pl, a) {
   const from = pl.road?.from ?? pl.road?.key, got = SWAPS.get(from), road = got?.weeks?.[g]?.road, mem = memOf(ctx2);
   if (!road || !a || DRY) return;
+  if (road.weeks?.length !== P.gws.length || !P.gws.every((gw, i) => road.weeks[i].gw === gw)) return;
   if (CHIPS2.some((chip) => a.values[chip]?.some((gw) => Number(gw) > 0))) return;
   const after = P.gws.filter((x) => x > g), rolled = new Set(
     String(a.values.no_buys_gw ?? "").split(",").map(Number)
@@ -23998,11 +24404,14 @@ function removeMove(ctx2, m) {
     also: () => noteRemoved(P, [own])
   });
 }
-function removeWeek(ctx2, g) {
-  const P = plan(ctx2), own = (weekOf(P, g)?.moves || []).map((m) => ({ ...m, gw: g }));
-  const sold = new Set(own.map((m) => Number(m.out)));
-  const back = P.gws.filter((x) => x > g).flatMap((x) => (weekOf(P, x)?.moves || []).filter((m) => sold.has(Number(m.in))).map((m) => ({ ...m, gw: x })));
-  const moves = [...own, ...back];
+function undoLastTransfer(ctx2, g) {
+  const P = plan(ctx2);
+  const move = movesInOrder(P, weekOf(P, g)).findLast((m) => pinOfMove(P, { ...m, gw: g }));
+  if (!move) return false;
+  const back = P.gws.filter((x) => x > g).flatMap(
+    (x) => (weekOf(P, x)?.moves || []).filter((m) => Number(m.in) === Number(move.out)).map((m) => ({ ...m, gw: x }))
+  );
+  const moves = [{ ...move, gw: g }, ...back];
   if (g === P.A && isLive(ctx2)) {
     toastOf(ctx2)(COPY.live(P.A), "warn");
     return false;
@@ -25441,6 +25850,7 @@ __export(core_exports, {
   WAIT_KEY: () => WAIT_KEY,
   WHY_SHEET: () => WHY_SHEET,
   addMove: () => addMove,
+  adjacentWeek: () => adjacentWeek,
   afterPaint: () => afterPaint,
   asYours: () => asYours,
   baked: () => baked,
@@ -25576,6 +25986,13 @@ function takeRulesAsk(g) {
   if (RULES_ASK !== g) return false;
   RULES_ASK = null;
   return true;
+}
+function adjacentWeek(ctx2, step) {
+  const d = ctx2.data;
+  if (!d) return null;
+  const weeks = [...(ctx2.bundle?.entry?.history ?? []).filter((w) => w.gw < d.gw).map((w) => w.gw), ...d.horizon];
+  const i = weeks.indexOf(ctx2.store.get("gw") ?? d.gw);
+  return i < 0 ? null : weeks[i + step] ?? null;
 }
 function flashLanding(ctx2, prevP, more = {}) {
   bump(ctx2);
@@ -25986,7 +26403,7 @@ function solveFor(ctx2, extra, purpose, drop2 = []) {
 }
 function baked(ctx2, extra = [], drop2 = [], P = plan(ctx2)) {
   const c = composePins([...P.pins.filter((p) => !drop2.includes(p.id)), ...extra], { from: P.A, to: P.end });
-  return findRoad(P.base, c, P.gws);
+  return findRoad(P.base, { ...c, lookahead: ctx2.data?.lookahead, hitCost: ctx2.data?.hitCost }, P.gws);
 }
 var LONG_MS, SWIPE_PX, SWIPE_MS, GRIP_MS, TC_MS, EDGE_PX, SPENT_PX, MINUS4, afterPaint, num4, ids4, sum2, span3, ownWeeks, sameSet, clone2, capFirst, ownFirst, editable, lockedFrom, leftBehind, OFFLINE_EDIT, memOf, memPlan, RULES_ASK, FLASH, viewedGw, WHY_SHEET, whyAct, closedOf, setFlash, REMOVED, removedBy, removedAt, LU, rev, bump, luKey, laterGws, luWindow, WAIT_KEY, NIGHT_KEY, LEARN_KEY, baseOf, roadId, DRAFTS, BANKS, pairsOf, pairedMoves, sameList, lineupOf, frozenOf, isFrozen, memo2, SAME_SKIP, sameMemPlan, sameView, OPTIONS, valuesKey, specOk, weekOf, freeTransfersLeft, squadBefore, inTeamAt, placesTaken, INPUTS, inputs, compare2, ownCount, BASELINES, clubCounts, problemOf, problemShort, flatMoves, withMoves, sameMove, movedFrom, draftMove, dropDrafted, isPick, wishDrop, picksAt, valuesFor;
 var init_core = __esm({
@@ -28179,6 +28596,10 @@ var init_player = __esm({
 });
 
 // js/m/sheets/buylist.js
+function playerWeeks(P, from, weeks = P.d.players.horizon) {
+  const lookahead = P.d.lookahead ?? P.b.meta?.lookahead ?? 4;
+  return weeks.filter((gw) => gw >= from && gw <= LAST_ROUND).slice(0, lookahead);
+}
 function sortChips(host, list, st, P, g, draw) {
   const cur = list.find((x) => x.key === st.sort) ?? list[0];
   fill(
@@ -28251,16 +28672,16 @@ var init_buylist = __esm({
     init_ui();
     init_calls();
     init_ahead();
-    init_core();
+    init_engine();
     two2 = (v) => Number(v).toFixed(2);
     SORTS = [
       {
         key: "pts",
         xp: true,
-        name: (P, g) => `Predicted ${COPY.span(ownWeeks(P, g))}`,
-        val: (P, r, g) => ownWeeks(P, g).reduce((t, x) => t + (P.L.xp(Number(r.id), x) ?? 0), 0),
+        name: (P, g) => `Predicted ${COPY.span(playerWeeks(P, g))}`,
+        val: (P, r, g) => playerWeeks(P, g).reduce((t, x) => t + (P.L.xp(Number(r.id), x) ?? 0), 0),
         num: (v) => fmt.pts(v),
-        unit: (P, g) => `xP ${COPY.span(ownWeeks(P, g))}`
+        unit: (P, g) => `xP ${COPY.span(playerWeeks(P, g))}`
       },
       {
         key: "week",
@@ -28367,6 +28788,7 @@ function open4(ctx2, rawOut, rawGw) {
     q: "",
     busy: false
   };
+  const pickerWeeks = playerWeeks(P0, st.g, P0.gws);
   const cache = /* @__PURE__ */ new Map();
   const pos = P0.L.pos(out);
   const word = POS_WORD2[pos] || "player";
@@ -28453,7 +28875,7 @@ function open4(ctx2, rawOut, rawGw) {
         hitNote.hidden = !anyHit;
         weekPills(
           pills,
-          P.gws,
+          pickerWeeks,
           st.g,
           (g2) => valid.includes(g2),
           (g2) => {
@@ -28472,7 +28894,7 @@ function open4(ctx2, rawOut, rawGw) {
         const by = orderOf(x, st.flip, P, st.g, (o) => o.row);
         const last = (o) => !!o.blocked && o.code !== "budget";
         const shown2 = all.filter((o) => !q || found(o.row, q)).sort((a, b) => Number(last(a)) - Number(last(b)) || by(a, b)).filter((_o, i) => i < CAP);
-        const weeks = ownWeeks(P, st.g), top = barTop(L2, shown2, weeks);
+        const weeks = playerWeeks(P, st.g), top = barTop(L2, shown2, weeks);
         fill(
           list,
           shown2.length ? shown2.map((o) => {
@@ -29218,7 +29640,7 @@ function open6(ctx2, preId = null, { gw = null, pos = null, out = null, compare:
                 ].filter(Boolean).join(" \xB7 ")
               )
             ),
-            sub2 ? null : bars(P.L, id, ownWeeks(P, st.g), st.g, top, x.key),
+            sub2 ? null : bars(P.L, id, playerWeeks(P, st.g), st.g, top, x.key),
             // (a forecast sort's number in the forecast's blue, its unit under it naming the weeks: ui.js xpNum; owner,
             // 2026-10-22)
             sub2 ? null : h(
@@ -29280,15 +29702,14 @@ function open6(ctx2, preId = null, { gw = null, pos = null, out = null, compare:
         const squad = new Set(weekOf(P, g)?.squad ?? squadBefore(P, g));
         const mine = (r) => squad.has(Number(r.id));
         const at2 = (r) => (!q || found(r, q)) && (q && !st.lock || st.pos === "all" || P.L.pos(Number(r.id)) === st.pos);
-        const ok = (r) => mine(r) || r.buyable;
-        return ctx2.data.rows.filter((r) => Number(r.id) !== Number(compare3?.exclude) && at2(r) && ok(r)).sort(orderOf(sortOf(), st.flip, P, g)).map((r) => ({ row: r, mine: mine(r) }));
+        return ctx2.data.rows.filter((r) => Number(r.id) !== Number(compare3?.exclude) && at2(r)).sort(orderOf(sortOf(), st.flip, P, g)).map((r) => ({ row: r, mine: mine(r) }));
       }
       let drawn = 0;
       function draw() {
         const P = plan(ctx2);
         if (!P) return;
         const L2 = P.L, g = st.g, q = norm(st.q.trim());
-        weekPills(pillsEl, P.gws, g, live, (x) => {
+        weekPills(pillsEl, playerWeeks(P, G, P.gws), g, live, (x) => {
           st.g = x;
           draw();
         });
@@ -29305,7 +29726,7 @@ function open6(ctx2, preId = null, { gw = null, pos = null, out = null, compare:
         posEl.hidden = !!q;
         sortChips(sortEl, sorts(), st, P, g, draw);
         const items = players(P).map((o) => ({ ...o, id: Number(o.row.id) }));
-        const top = barTop(L2, items, ownWeeks(P, st.g));
+        const top = barTop(L2, items, playerWeeks(P, st.g));
         const later = P.weeks.filter((w) => w.gw > g).flatMap((w) => w.in.map((id) => ({ id, gw: w.gw }))).filter((x) => !st.lock || L2.pos(x.id) === st.pos);
         const n = ++drawn;
         const list = h(
@@ -30233,7 +30654,7 @@ function planSettings(ctx2, planSec, offs) {
     if (!P) {
       fill2(
         planSec,
-        ...reach?.length ? [h2("h3", null, "Plan"), weeksCtl(reach, true), ...gapCtl()] : [],
+        ...reach?.length ? [h2("h3", null, "Plan"), hitCostCtl(), weeksCtl(reach, true), lookaheadCtl(), ...gapCtl()] : [],
         ...switches()
       );
       return;
@@ -30243,7 +30664,9 @@ function planSettings(ctx2, planSec, offs) {
       planSec,
       h2("h3", null, "Plan"),
       choiceCtl("hits", COPY.hitsHead, COPY.hitsNote, at2, choices, (n) => setHitsMaxWithUndo(ctx2, n), !P.editable),
+      hitCostCtl(),
       weeksCtl(reach, P.editable),
+      lookaheadCtl(),
       ...gapCtl(),
       ...switches()
     );
@@ -30272,6 +30695,29 @@ function planSettings(ctx2, planSec, offs) {
       !editable2
     );
   }
+  function lookaheadCtl() {
+    const standard = ctx2.bundle?.meta?.lookahead ?? 4;
+    return choiceCtl(
+      "lookahead",
+      "Solver lookahead (--w)",
+      "Weeks the solver considers for each decision. Plan ahead sets how many gameweeks you can browse.",
+      ctx2.data?.lookahead ?? standard,
+      [1, 2, 3, 4, 5, 6, 7].map((n) => [n, String(n)]),
+      (n) => ctx2.setSolverOption("lookahead", n === standard ? null : n)
+    );
+  }
+  function hitCostCtl() {
+    const standard = ctx2.bundle?.meta?.hit_cost ?? ctx2.engine.HIT_COST;
+    const choices = [.../* @__PURE__ */ new Set([0, 2, standard, 6, 8])].sort((a, b) => a - b);
+    return choiceCtl(
+      "hit-cost",
+      "Hit cost",
+      "Points the solver charges for each transfer hit (--hit-cost). FPL deducts 4 points per hit.",
+      ctx2.data?.hitCost ?? standard,
+      choices.map((n) => [n, String(n)]),
+      (n) => ctx2.setSolverOption("hitCost", n === standard ? null : n)
+    );
+  }
   function gapCtl() {
     const at2 = ctx2.gap();
     return ["now", "later"].map(
@@ -30292,6 +30738,7 @@ function planSettings(ctx2, planSec, offs) {
         `div.m-seg.y-${key}`,
         {
           role: "radiogroup",
+          class: { "y-numeric": typeof at2 === "number" },
           "aria-labelledby": id,
           style: {
             "--n": choices.length,
@@ -30310,7 +30757,7 @@ function planSettings(ctx2, planSec, offs) {
               role: "radio",
               "aria-label": name && (locked ? `${name}, locked` : name),
               "aria-checked": String(value === at2),
-              dataset: { [key.replace(/-.*/, "")]: String(Number(value)) },
+              dataset: { [key.replace(/-.*/, "")]: value == null ? "system" : String(Number(value)) },
               disabled: disabled || locked,
               onClick: () => {
                 if (value !== at2) set(value);
@@ -30337,9 +30784,10 @@ function planSettings(ctx2, planSec, offs) {
       choiceCtl(
         "theme",
         "Theme",
-        "Saved on this device.",
-        ctx2.store.get("darkMode") === true,
+        "System follows the light or dark appearance on this device.",
+        ctx2.store.get("darkMode") ?? null,
         [
+          [null, "System"],
           [false, "Light"],
           [true, "Dark"]
         ],
@@ -30380,8 +30828,23 @@ function settingsSheet(ctx2) {
     },
     build(body) {
       const planSec = ctx2.ui.h("div.m-sec");
-      body.append(planSec);
       const paintPlan = planSettings(ctx2, planSec, offs);
+      body.append(
+        planSec,
+        ctx2.ui.h(
+          "button.m-secondary",
+          {
+            type: "button",
+            onClick: () => {
+              ctx2.resetSettings();
+              stopAhead();
+              paintPlan();
+              ctx2.ui.toast("Settings reset to defaults");
+            }
+          },
+          "Reset to defaults"
+        )
+      );
       paintPlan();
       offs.push(ctx2.store.on("data", paintPlan), ctx2.store.on("memory", paintPlan));
     }
@@ -31371,8 +31834,11 @@ function mountTeamFinder(container, openTeam) {
         <label>Drop, paste, or choose a screenshot
           <input type="file" accept="image/*">
         </label>
-        <label>Free transfers remaining <input name="remaining_ft" type="number" min="0" step="1" placeholder="Optional"></label>
-        <label>Gameweek <select><option value="">Automatic</option></select></label>
+        <div class="team-finder-filters">
+          <label>Free transfers remaining <input name="remaining_ft" type="number" min="0" step="1" placeholder="Optional"></label>
+          <label>ITB remaining (\xA3m) <input name="remaining_itb" type="number" min="0" step="0.1" placeholder="Optional"></label>
+          <label>Gameweek <select><option value="">Automatic</option></select></label>
+        </div>
         <small data-team-finder-weeks role="status"></small>
         <label>Player names <textarea rows="7" placeholder="One per line or separated by dashes"></textarea></label>
         <button type="submit">Find matches</button>
@@ -31390,6 +31856,7 @@ function mountTeamFinder(container, openTeam) {
   const form = container.querySelector("form");
   const input = container.querySelector("input");
   const remaining = container.querySelector('input[name="remaining_ft"]');
+  const bank = container.querySelector('input[name="remaining_itb"]');
   const week = container.querySelector("select");
   const weekStatus = container.querySelector("[data-team-finder-weeks]");
   const names = container.querySelector("textarea");
@@ -31399,25 +31866,30 @@ function mountTeamFinder(container, openTeam) {
   const other2 = container.querySelector("[data-team-finder-other]");
   const showOther = other2?.querySelector("input");
   const preview = container.querySelector("dialog");
-  if (!form || !input || !(remaining instanceof HTMLInputElement) || !week || !weekStatus || !names || !button || !status2 || !results || !other2 || !showOther || !preview)
+  if (!form || !input || !(remaining instanceof HTMLInputElement) || !(bank instanceof HTMLInputElement) || !week || !weekStatus || !names || !button || !status2 || !results || !other2 || !showOther || !preview)
     return;
   showOther.addEventListener("change", () => {
     for (const row of results.querySelectorAll("li[data-other]")) row.toggleAttribute("hidden", !showOther.checked);
   });
-  function showWeeks(weeks) {
+  function showWeeks(weeks, automaticWeek = weeks.at(-1)) {
     const selected = week.value;
-    week.replaceChildren(new Option("Automatic", ""), ...weeks.map((gw) => new Option(`Gameweek ${gw}`, String(gw))));
+    const label = automaticWeek == null ? "Automatic" : `${automaticWeek} (auto)`;
+    week.replaceChildren(new Option(label, ""), ...weeks.map((gw) => new Option(String(gw), String(gw))));
     if (weeks.includes(Number(selected))) week.value = selected;
     weekStatus.textContent = "";
   }
   weekStatus.textContent = "Loading cached gameweeks\u2026";
-  void teamFinderWeeks().then(({ weeks }) => showWeeks(weeks)).catch(() => {
+  void teamFinderWeeks().then(({ weeks }) => {
+    if (week.options.length === 1) showWeeks(weeks);
+  }).catch(() => {
     if (week.options.length === 1) weekStatus.textContent = "Could not load cached gameweeks.";
   });
   async function search(file) {
-    if (button.disabled) return;
+    if (button.disabled || !form.reportValidity()) return;
+    const selectedWeek = week.value;
     const enteredNames = names.value;
     const remainingFt = remaining instanceof HTMLInputElement ? remaining.valueAsNumber : Number.NaN;
+    const remainingItb = bank instanceof HTMLInputElement ? bank.valueAsNumber : Number.NaN;
     button.disabled = true;
     results.replaceChildren();
     showOther.checked = false;
@@ -31425,24 +31897,30 @@ function mountTeamFinder(container, openTeam) {
     status2.textContent = file ? "Reading the screenshot\u2026" : "Searching published squads\u2026";
     try {
       const match = await findTeam({
-        ...week.value ? { week: Number(week.value) } : {},
+        ...selectedWeek ? { week: Number(selectedWeek) } : {},
         ...Number.isNaN(remainingFt) ? {} : { remaining_ft: remainingFt },
+        ...Number.isNaN(remainingItb) ? {} : { remaining_itb: remainingItb },
         ...file ? { image: await encode(file) } : { names: enteredNames }
       });
-      showWeeks(match.weeks);
+      showWeeks(match.weeks, selectedWeek ? void 0 : match.week);
       const count = match.names.length;
       const matched = match.matches[0]?.matched ?? 0;
       if (names.value === enteredNames && (file || match.total > 0 && matched === count)) {
         names.value = match.names.join("\n");
       }
       const filters = form.querySelector("details");
-      if (filters && (count !== 15 || !match.total || matched < count && match.remaining_ft == null))
+      if (filters && (count !== 15 || !match.total || matched < count && match.remaining_ft == null && match.remaining_itb == null))
         filters.open = true;
       status2.textContent = count < 8 || count > 15 ? `Recognized ${count} players. Edit the list to include 8\u201315 player names and search again.` : match.total ? (matched === count ? `GW${match.week}: ${match.total} ${match.total === 1 ? "entry matches" : "entries match"} all ${count} recognized players.` : `No exact GW${match.week} match. Closest squads have ${matched} of ${count} recognized players.`) + (match.total > match.matches.length ? ` Showing the first ${match.matches.length}.` : "") : `No GW${match.week} squad contains all ${count} recognized players. Check the names and gameweek.`;
-      if (match.remaining_ft != null) {
-        status2.textContent = match.total ? `${match.total} ${match.total === 1 ? "team fits" : "teams fit"} with ${match.remaining_ft} free ${match.remaining_ft === 1 ? "transfer" : "transfers"} remaining. Published GW${match.week} overlap: ${matched} of ${count}.` : `No affordable GW${match.week} candidates fit with ${match.remaining_ft} free ${match.remaining_ft === 1 ? "transfer" : "transfers"} remaining.`;
+      const constraints = [];
+      if (match.remaining_ft != null)
+        constraints.push(`${match.remaining_ft} free ${match.remaining_ft === 1 ? "transfer" : "transfers"} remaining`);
+      if (match.remaining_itb != null) constraints.push(`\xA3${match.remaining_itb.toFixed(1)}m ITB`);
+      if (constraints.length) {
+        const funds = constraints.join(" and ");
+        status2.textContent = match.total ? `${match.total} ${match.total === 1 ? "team fits" : "teams fit"} with ${funds}. Published GW${match.week} overlap: ${matched} of ${count}.` : `No affordable GW${match.week} candidates fit with ${funds}.`;
       } else if (matched < count && match.total && count === 15) {
-        status2.append(" Enter free transfers remaining to check teams with fewer matching players.");
+        status2.append(" Enter remaining free transfers or ITB to check teams with fewer matching players.");
       }
       if (match.screenshot_week && match.screenshot_week !== match.week) {
         status2.textContent = `Screenshot shows GW${match.screenshot_week}. ${status2.textContent}`;
@@ -31627,6 +32105,12 @@ var SCREEN = "ahead";
 var store = createStore({ bundle: null, data: null, gw: null, conn: { state: "ok", at: NaN, error: null } });
 store.persist("entry", null);
 var HORIZON_KEY = (entry) => `fc:horizon:${entry}`;
+var HIT_COST_KEY = "fc:hit-cost";
+var LOOKAHEAD_KEY = "fc:lookahead";
+var numericOverride = (key) => {
+  const saved = local.get(key);
+  return saved == null ? null : Number(saved);
+};
 var GAP_KEY = "fc:gap2";
 var PRESOLVE_KEY = "fc:presolve";
 var GAP_DEFAULT = Object.freeze({ now: 0, later: 0 });
@@ -31731,6 +32215,27 @@ var ctx = {
     local.set(HORIZON_KEY(store.get("entry")), String(n));
     return ctx.refresh();
   },
+  resetSettings: () => {
+    ctx.setPresolve(false);
+    const mem = attach(ctx);
+    if (mem.getPlan()?.hitsMax != null) mem.setHitsMax(null);
+    const horizonKey = HORIZON_KEY(store.get("entry"));
+    const hadHorizon = local.get(horizonKey) != null;
+    local.set(horizonKey, null);
+    ctx.setSolverOption("hitCost", null);
+    ctx.setSolverOption("lookahead", null);
+    ctx.setGap(GAP_DEFAULT);
+    store.set("darkMode", null);
+    setKitSource("drawn");
+    if (scalingOn() && setScaling(false)) location.reload();
+    else if (hadHorizon) void ctx.refresh();
+  },
+  setSolverOption: (option, value) => {
+    const key = { hitCost: HIT_COST_KEY, lookahead: LOOKAHEAD_KEY }[option];
+    local.set(key, value == null ? null : String(value));
+    const data = store.get("data");
+    if (data && (data[option] ?? null) !== value) store.set("data", { ...data, [option]: value });
+  },
   gap: () => gapOf(),
   // (the plan's data anew with it: every solve's values from it, so each is asked again under the new gap)
   setGap: (g) => {
@@ -31758,7 +32263,9 @@ function status() {
   if (s === "ok" || s === "offline-data") return { tone: "fresh", text: "Up to date" };
   return { tone: "amber", text: s === "updating" ? "The forecast is updating" : "Plan is updating" };
 }
-function applyTheme(dark) {
+var systemDark = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const dark = store.get("darkMode") ?? systemDark.matches;
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]').setAttribute("content", getComputedStyle(document.body).backgroundColor);
 }
@@ -31965,7 +32472,7 @@ async function fetchBundle(entry, { refresh = false, prev = null } = {}) {
       key: null,
       at: 0
     });
-  const w = weeksOf(entry, prev ?? void 0);
+  const w = weeksOf(entry, null);
   let b = await getBundle(entry, { refresh, have, hl, w, cl: true, fa: true });
   if (!heard2) reloadIfReleased(Promise.resolve(heardRelease()));
   const moved = have && b.forecast_all && b.forecast_all !== prev.joined;
@@ -32086,9 +32593,15 @@ function accept(entry, b, { at: at2 = Date.now(), offline = false, snapshot: sna
   if (snapshot2 && !offline) waitBare();
   else holdBare(offline ? null : b.bare, b.version ?? null);
   if (changed) {
-    const data = { ...derive(b, at2), gap: gapOf() };
+    const data = {
+      ...derive(b, at2),
+      gap: gapOf(),
+      hitCost: numericOverride(HIT_COST_KEY),
+      lookahead: numericOverride(LOOKAHEAD_KEY)
+    };
     const gw = store.get("gw");
-    if (wantA || !Number.isFinite(gw) || !data.horizon.includes(gw)) store.set("gw", data.gw);
+    if (wantA || !Number.isFinite(gw) || !data.horizon.includes(gw) && !b.entry?.history?.some((week) => week.gw === gw && gw < data.gw))
+      store.set("gw", data.gw);
     wantA = false;
     store.set({ bundle: b, data });
     if (!offline && !snapshot2) saveSnapshot(entry, b);
@@ -32533,7 +33046,9 @@ function studioLink() {
 async function boot() {
   if (studioLink()) return;
   setToastsOff();
-  applyTheme(store.persist("darkMode", true));
+  store.persist("darkMode", null);
+  applyTheme();
+  systemDark.addEventListener("change", applyTheme);
   store.on("darkMode", applyTheme);
   const finder = takeFinderTransfer();
   if (finder) {

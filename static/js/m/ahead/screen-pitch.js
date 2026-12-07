@@ -284,90 +284,98 @@ export function pitchPart(V) {
   /** Week x's tab in the stack beside the viewed week g: its place and depth (m-ahead.css .ah-stack), under the card or
    *  above it, the viewed week's own the card. The plan's tabs and the first plan's alike, so none moves when it lands. */
   const tabAt = (x, g) => ({ style: { order: -x, '--d': Math.abs(x - g) }, down: x < g, sel: x === g });
+  let railPlan;
   function renderRail(P, g) {
     const { rail, setGw, ticks, totalEl } = V;
-    const past = edgeTicks(P, g);
-    rail.style.setProperty('--n', P.weeks.length + past.length);
-    rail.style.setProperty(
-      '--i',
-      Math.max(
-        0,
-        P.weeks.findIndex((w) => w.gw === g),
-      ),
-    );
+    const reuse = railPlan === P && ticks.firstElementChild?.getAttribute('role') === 'radio';
+    railPlan = P;
+    const past = reuse ? [] : edgeTicks(P, g);
+    if (!reuse) rail.style.setProperty('--n', P.weeks.length + past.length);
     const win = P.b?.meta?.dgw_bgw?.window;
     // the fill replaces a focused tile (an arrow key moved the week): the one now checked takes the focus
     const had = ticks.contains(document.activeElement);
-    fill(
-      ticks,
-      P.weeks.map((w) => {
-        const sq = squadWeek(w);
-        const n = w.moves.length;
-        // the tile says what the week does (the buy's name, "2 in", a Wildcard or Free Hit week's chip token alone) and
-        // its points; the incoming name only when the week has a transfer (no "Roll" on every tile)
-        const change = sq || !n ? '' : n === 1 ? P.L.name(w.moves[0].in) : `${n} in`;
-        const shown = fmt.pts(w.points, 1);
-        const flags = gwFlags(win, w.gw);
-        // GW A short at FPL's prices shows in coral in place of its change (FPL can't make the moves as they are); a
-        // later week's is price drift (the solver keeps it in budget at its prices), and never a ≈ week's (the estimate
-        // keeps the moves an edit leaves unfunded, the solve re-funds them)
-        const over = w.gw === P.A && w.bank != null && w.bank < -1e-9 && !P.approx.has(w.gw);
-        // the week's points with no transfers of yours, struck before its own ("~~60.0~~ 61.8 xP": the week's own
-        // forecast, no sign, so never read as a choice's number: tickWas), on every week your plan changes, the one on
-        // screen too, while your plan has them (P.bare, bareRef; owner, 2026-10-26); spoken "60.0 points without your
-        // transfers"; where the tile has no room it goes before the "xP" (fitNum below)
-        const was = P.bare?.has(w.gw) ? tickWas(w, P.bare.get(w.gw)) : null;
-        const chg = !!was;
-        const chgMark = was ? h('s.ah-was', { 'aria-hidden': 'true' }, was) : null;
-        const { style, ...at } = tabAt(w.gw, g);
-        return h(
-          'button.ah-tick',
-          {
-            type: 'button',
-            role: 'radio',
-            'aria-checked': String(w.gw === g),
-            dataset: { gw: w.gw },
-            style,
-            class: { ...at, heal: (P.mark ?? P.approx).has(w.gw), lu: !!w.lineup, pencil: w.gw > P.A, chg },
-            // VoiceOver and Switch Control activate with a click and no pointer (detail 0); a touch is the bar's own
-            onClick: () => setGw(w.gw),
-            'aria-label': `Gameweek ${w.gw}, ${shown} points, ${w.gw > P.A ? 'provisional, ' : ''}${sq ? plural(n, 'change') : !n ? 'roll' : `${w.moves.map((m) => P.L.name(m.in)).join(', ')} in`}${w.hits ? `, ${MINUS}${E.HIT_COST * w.hits}` : ''}${w.chip ? `, ${chipName(w.chip)}` : ''}${flags.length ? `, ${flags.map((f) => (f === 'DGW' ? 'a double gameweek' : 'a blank gameweek')).join(' and ')}` : ''}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ''}${w.lineup ? ', your lineup' : ''}${was ? `, ${COPY.tileWas(was)}` : ''}`,
-          },
-          // two lines, every week the same height: "GW6" with its marks and what the week does (the buy's name, "2 in";
-          // it ellipsises first, GW6 never), then the points
-          h(
-            'span.g',
-            null,
-            h('span.gn', null, `GW${w.gw}`),
-            w.chip || w.hits || flags.length
-              ? h(
-                  'span.m.dots',
-                  { 'aria-hidden': 'true' },
-                  flags.map((f) => h('span.gwk', null, f)),
-                  w.chip ? h('em', null, w.chip.toUpperCase()) : null,
-                  w.hits ? h('i.hit', null, ` ${MINUS}${E.HIT_COST * w.hits}`) : null,
-                )
-              : null,
-            change ? h('span.c', null, change) : null,
-          ),
-          h('span.a', null, V.adviceOf(P, w)),
-          // (the week's bank after its transfers, before its points; owner, 2026-11-11, "add to the headers what the bank is in
-          // each week"; short, its minus in coral, "why missing / zero though minus"; GW A short at FPL's prices shows it in
-          // coral in the points' place, so none here)
-          // Show the free transfers remaining after the week's moves, as on its card.
-          h(
-            'span.b.m-num',
-            { class: { neg: w.bank != null && w.bank < -1e-9 } },
-            w.ft == null ? null : h('span.f', { title: 'Free transfers left' }, `${freeTransfersLeft(w)}FT`),
-            w.bank == null || over ? null : fmt.money(w.bank),
-          ),
-          // the points never recoloured for the window's lowest week (GW A short at FPL's prices stays coral: a fact);
-          // the week's forecast in its blue with "xP" (xpNum), a change's mark before it
-          h('span.p.m-num', { class: { 'g-loss': over } }, over ? fmt.money(w.bank) : [chgMark, xpNum(shown)]),
-        );
-      }),
-      past,
-    );
+    if (reuse) {
+      for (const tile of ticks.children) {
+        const x = Number(tile.dataset.gw);
+        const { style, down, sel } = tabAt(x, g);
+        tile.style.setProperty('--d', style['--d']);
+        if (tile.classList.contains('edge')) continue;
+        tile.classList.toggle('down', down);
+        tile.classList.toggle('sel', sel);
+        tile.setAttribute('aria-checked', String(sel));
+      }
+    } else
+      fill(
+        ticks,
+        P.weeks.map((w) => {
+          const sq = squadWeek(w);
+          const n = w.moves.length;
+          // the tile says what the week does (the buy's name, "2 in", a Wildcard or Free Hit week's chip token alone) and
+          // its points; the incoming name only when the week has a transfer (no "Roll" on every tile)
+          const change = sq || !n ? '' : n === 1 ? P.L.name(w.moves[0].in) : `${n} in`;
+          const shown = fmt.pts(w.points, 1);
+          const flags = gwFlags(win, w.gw);
+          // GW A short at FPL's prices shows in coral in place of its change (FPL can't make the moves as they are); a
+          // later week's is price drift (the solver keeps it in budget at its prices), and never a ≈ week's (the estimate
+          // keeps the moves an edit leaves unfunded, the solve re-funds them)
+          const over = w.gw === P.A && w.bank != null && w.bank < -1e-9 && !P.approx.has(w.gw);
+          // the week's points with no transfers of yours, struck before its own ("~~60.0~~ 61.8 xP": the week's own
+          // forecast, no sign, so never read as a choice's number: tickWas), on every week your plan changes, the one on
+          // screen too, while your plan has them (P.bare, bareRef; owner, 2026-10-26); spoken "60.0 points without your
+          // transfers"; where the tile has no room it goes before the "xP" (fitNum below)
+          const was = P.bare?.has(w.gw) ? tickWas(w, P.bare.get(w.gw)) : null;
+          const chg = !!was;
+          const chgMark = was ? h('s.ah-was', { 'aria-hidden': 'true' }, was) : null;
+          const { style, ...at } = tabAt(w.gw, g);
+          return h(
+            'button.ah-tick',
+            {
+              type: 'button',
+              role: 'radio',
+              'aria-checked': String(w.gw === g),
+              dataset: { gw: w.gw },
+              style,
+              class: { ...at, heal: (P.mark ?? P.approx).has(w.gw), lu: !!w.lineup, pencil: w.gw > P.A, chg },
+              // VoiceOver and Switch Control activate with a click and no pointer (detail 0); a touch is the bar's own
+              onClick: () => setGw(w.gw),
+              'aria-label': `Gameweek ${w.gw}, ${shown} points, ${w.gw > P.A ? 'provisional, ' : ''}${sq ? plural(n, 'change') : !n ? 'roll' : `${w.moves.map((m) => P.L.name(m.in)).join(', ')} in`}${w.hits ? `, ${MINUS}${E.HIT_COST * w.hits}` : ''}${w.chip ? `, ${chipName(w.chip)}` : ''}${flags.length ? `, ${flags.map((f) => (f === 'DGW' ? 'a double gameweek' : 'a blank gameweek')).join(' and ')}` : ''}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ''}${w.lineup ? ', your lineup' : ''}${was ? `, ${COPY.tileWas(was)}` : ''}`,
+            },
+            // two lines, every week the same height: "GW6" with its marks and what the week does (the buy's name, "2 in";
+            // it ellipsises first, GW6 never), then the points
+            h(
+              'span.g',
+              null,
+              h('span.gn', null, `GW${w.gw}`),
+              w.chip || w.hits || flags.length
+                ? h(
+                    'span.m.dots',
+                    { 'aria-hidden': 'true' },
+                    flags.map((f) => h('span.gwk', null, f)),
+                    w.chip ? h('em', null, w.chip.toUpperCase()) : null,
+                    w.hits ? h('i.hit', null, ` ${MINUS}${E.HIT_COST * w.hits}`) : null,
+                  )
+                : null,
+              change ? h('span.c', null, change) : null,
+            ),
+            h('span.a', null, V.adviceOf(P, w)),
+            // (the week's bank after its transfers, before its points; owner, 2026-11-11, "add to the headers what the bank is in
+            // each week"; short, its minus in coral, "why missing / zero though minus"; GW A short at FPL's prices shows it in
+            // coral in the points' place, so none here)
+            // Show the free transfers remaining after the week's moves, as on its card.
+            h(
+              'span.b.m-num',
+              { class: { neg: w.bank != null && w.bank < -1e-9 } },
+              w.ft == null ? null : h('span.f', { title: 'Free transfers left' }, `${freeTransfersLeft(w)}FT`),
+              w.bank == null || over ? null : fmt.money(w.bank),
+            ),
+            // the points never recoloured for the window's lowest week (GW A short at FPL's prices stays coral: a fact);
+            // the week's forecast in its blue with "xP" (xpNum), a change's mark before it
+            h('span.p.m-num', { class: { 'g-loss': over } }, over ? fmt.money(w.bank) : [chgMark, xpNum(shown)]),
+          );
+        }),
+        past,
+      );
+    V.revealWeek(g);
     V.strip.style.order = -g;
     fitRail();
     roving(ticks);
@@ -414,9 +422,7 @@ export function pitchPart(V) {
             'aria-disabled': 'true',
             style: tabAt(x, g).style,
             dataset: { gw: x },
-            onClick: (e) => {
-              if (e.detail === 0) setGw(x);
-            },
+            onClick: () => setGw(x),
             'aria-label': `Gameweek ${x}, locked: past your plan`,
           },
           h('span.g', null, h('span.gn', null, `GW${x}`)),

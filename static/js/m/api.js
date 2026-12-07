@@ -454,6 +454,7 @@ export function unpackCards(c) {
     ...(c.peers ? { peers: c.peers } : {}),
   };
 }
+export const getHistoricalLineup = (entry, gw) => get('/api/m/lineup', { entry, gw });
 /** The Player sheet's on-disk half (api/card.py): last matches, per-90 peers, opponents' xG, price and ownership at the
  *  season's start, other competitions; `now` is the bundle row's price, ownership, status and preview. */
 export const getPlayer = ({ id, entry, vs }) => get('/api/m/player', { id, entry, vs });
