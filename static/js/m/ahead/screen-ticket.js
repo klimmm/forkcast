@@ -12,7 +12,7 @@ import {
   stopChoosing,
   suggestPurchase,
 } from './buys.js';
-import { adjacentWeek, freeTransfersLeft, MINUS, plan, viewOfRoadWeek, weekOf } from './core.js';
+import { adjacentWeek, freeTransfersLeft, MINUS, plan, solverWeeks, viewOfRoadWeek, weekOf } from './core.js';
 import { showDiagnostics } from './diagnostics.js';
 import { cardUndo, keep, removeRule, takingBack, tickWas, veto } from './edits.js';
 import { chipGain, squadWeek } from './pieces.js';
@@ -38,7 +38,6 @@ import {
   tappedSuggestion,
   tookOf,
   tookSaid,
-  windowRounds,
 } from './presolve.js';
 import { fitNum, MOVE_KINDS } from './screen.js';
 
@@ -611,7 +610,7 @@ export function ticketPart(V) {
     const yoursLine = () => {
       if (placed) return null;
       const took = tookOf(P, w),
-        from = P.gws.filter((x) => x >= g),
+        from = solverWeeks(P, g, P.gws),
         r = V.weekRoll(P, w);
       if (took?.said) {
         const pts = took.said.pts ?? forecastGain(from, took.said.before, P.weeks);
@@ -628,10 +627,11 @@ export function ticketPart(V) {
           : null;
       if (tabs != null) return moveLine(ctx, tabs, !!took?.forced, from.length, COPY.planVs(false), true, tabs);
       const win = r?.shown != null && r.counted ? sameWindow(...r.counted, g) : 0;
-      const pts = win ? r.shown : r?.pts?.delta;
+      const forecast = r?.pts ?? r;
+      const pts = win ? r.shown : forecast?.delta;
       return pts == null
         ? null
-        : moveLine(ctx, pts, !!took?.forced, win || from.length, COPY.planVsRoll, true, pts, null, {
+        : moveLine(ctx, pts, !!took?.forced, win || forecast.gws.length, COPY.planVsRoll, true, pts, null, {
             objective: win ? objectiveScore(r) : null,
           });
     };
@@ -769,7 +769,7 @@ export function ticketPart(V) {
       S.swapAsk = setTimeout(() => presolveSwap(ctx, P, g, pl));
       const { preview } = swapForecast(ctx, P, g, pl);
       const pts = cardGain(ctx, P, g, pl),
-        rounds = windowRounds(pl.road, g) || P.gws.filter((x) => x >= g).length;
+        rounds = pl.cmp?.gws.length || solverWeeks(P, g, P.gws).length;
       const displayPts = shownDelta(pl.cmp);
       const ms = e.adds,
         vs = COPY.planVs(true);

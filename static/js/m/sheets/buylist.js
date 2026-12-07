@@ -4,12 +4,9 @@
 import { h, fill, fmt, norm, roving } from '../../ui.js';
 import { COPY } from '../calls.js';
 import { shirtOf } from '../ahead.js';
-import { LAST_ROUND } from '../../plan/engine.js';
+import { solverWeeks as playerWeeks } from '../ahead/core.js';
 
-export function playerWeeks(P, from, weeks = P.d.players.horizon) {
-  const lookahead = P.d.lookahead ?? P.b.meta?.lookahead ?? 4;
-  return weeks.filter((gw) => gw >= from && gw <= LAST_ROUND).slice(0, lookahead);
-}
+export { playerWeeks };
 const two = (v) => Number(v).toFixed(2);
 /** The lists' sorts as chips (owner, 2026-10-10, 2026-10-28): key, chip name, his value (P, row, g), its number and
  *  small line, low first (xGC: fewer conceded; Price: cheapest), the bundle field it needs. */

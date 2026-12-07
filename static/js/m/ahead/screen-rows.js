@@ -14,7 +14,19 @@ import {
   takenKeep,
   whyFacts,
 } from './presolve.js';
-import { WHY_SHEET, capFirst, closedOf, clubCounts, draftOf, ids, plan, removedAt, span, weekOf } from './core.js';
+import {
+  WHY_SHEET,
+  capFirst,
+  closedOf,
+  clubCounts,
+  draftOf,
+  ids,
+  plan,
+  removedAt,
+  solverWeeks,
+  span,
+  weekOf,
+} from './core.js';
 import { gwMode, inkAt } from './buys.js';
 import { chipBack, emptyHead, plPays, rollFt, shirtOf, squadWeek, weekFacts } from './pieces.js';
 import {
@@ -288,7 +300,7 @@ export function rowsPart(V) {
       ? `${who}: ${wait}`
       : pl.refRow
         ? `${who}, ${COPY.planRefSaid}`
-        : `${who}, ${fmt.signed(shownDelta(pl.cmp))} points over ${span(P.gws.filter((x) => x >= g))} vs ${pl.vsRoll ? choiceVs(P, pl) : plansVs(P, g)}`;
+        : `${who}, ${fmt.signed(shownDelta(pl.cmp))} points over ${span(pl.cmp.gws)} vs ${pl.vsRoll ? choiceVs(P, pl) : plansVs(P, g)}`;
     return { head, label, wait, pays: !wait && plPays(pl) };
   }
   /** A choice's + (a Week sheet row's, a token's): GW g alone taken (planTake, addPlan) through addOnce; `then` once it
@@ -411,7 +423,7 @@ export function rowsPart(V) {
     }
     const nm = P.L.name;
     const without = planBaseline(ctx, P, g);
-    const gws = P.gws.filter((x) => x >= g);
+    const gws = solverWeeks(P, g, P.gws);
     const moved = (x) => (SQUAD_CHIPS.has(x.chips?.[g]) ? [] : x.moves.filter((m) => m.gw === g));
     const titleOf = (x) =>
       planWeeks(P, { ...x, moves: moved(x), hits: {} }, g, false).find(([y]) => y === g)?.[1] ?? COPY.planRoll(null);
@@ -498,6 +510,7 @@ export function rowsPart(V) {
               [short[0].toUpperCase() + short.slice(1), other],
               [title, ev],
             ],
+      cmp?.gws ?? gws,
     );
     // what its + gives in GW g (pl.ev, paired as the Week sheet will pair it once taken: takenKeep), a player your Keep
     // holds there "kept: your rule"
@@ -512,8 +525,9 @@ export function rowsPart(V) {
         : now.length === 1 && title === `${nm(now[0].out)} → ${nm(now[0].in)}`
           ? movesTitle(P, g, now)
           : title,
-      sub: whySub(g, shownDelta(cmp), `over ${span(gws)} vs ${vs}`),
+      sub: whySub(g, shownDelta(cmp), `over ${span(cmp?.gws ?? gws)} vs ${vs}`),
       gw: g,
+      gws: cmp?.gws ?? gws,
       reason: room.join('. ') || null,
       // each GW-g move's two players: a move in place of your buy of the same seller (planBack's `taken`), its buy
       // against YOURS it replaces, each at his buy price (sheets/why.js `yours`; the seller leaves in both plans, so

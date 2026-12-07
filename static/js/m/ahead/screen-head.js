@@ -61,6 +61,7 @@ import {
   takeRulesAsk,
   viewedGw,
   weekOf,
+  solverWeeks,
 } from './core.js';
 import { factsWords, itbWords, squadWeek } from './pieces.js';
 import { shownGain } from './presolve.js';
@@ -1275,8 +1276,8 @@ export function headPart(V) {
   /** What the viewed week's choices count against and over which weeks, "Suggested plans · GW8–11 · vs rolling"
    *  (COPY.suggested): the Week sheet's plans heading and the pitch choices' spoken name (renderDecks). */
   const plansHeading = (P, g) => {
-    const gws = P.gws.filter((x) => x >= g);
-    return COPY.suggested(gws, null, COPY.plansHead, gws.length < P.gws.length);
+    const gws = solverWeeks(P, g, P.gws);
+    return COPY.suggested(gws, null, COPY.plansHead, gws.length < solverWeeks(P, P.A).length);
   };
   /** Whether week model M lists suggested plans under plansHeading: one more than the reference (the Roll's row alone
    *  counts nothing against itself; card audit 2026-11-10): the Week sheet's plans block and the pitch's heading alike. */
