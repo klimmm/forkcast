@@ -488,7 +488,7 @@ export function ticketPart(V) {
       line = null,
       left = null,
       right = null,
-      noBring = false,
+      awaitingSuggestion = false,
       diagnosticComparison = null;
     // The card is one of a few states, each drawn one way on every team and week (owner, 2026-11-10, "make sure that
     // transfer cards have a few unified states"; design_1109b review.md):
@@ -599,8 +599,7 @@ export function ticketPart(V) {
       // (no buttons while it plans, their places kept: the greyed Show another | Swap promised a suggestion where a made or
       // a save card came; card audit 2026-11-10)
       line = withCompare(COPY.waitShort);
-      // (nothing to bring in while it plans: the links row one line, the card one height; design_1109b capture, 41 #06)
-      noBring = true;
+      awaitingSuggestion = true;
     };
     const opening = () => {
       title = COPY.noTransferMade;
@@ -973,7 +972,9 @@ export function ticketPart(V) {
     // in the row under the buttons; owner, 2026-11-11, "move 'bring in a player' next to 'compare players'")
     fitRows(block);
     const sug = block.querySelector(':scope > .ah-tkbody .ah-tksug');
-    const bringBy = bring && !noBring && sug ? bring : null;
+    block.classList.toggle('ah-awaiting-suggestion', awaitingSuggestion);
+    if (bring) bring.disabled = awaitingSuggestion || !P.editable;
+    const bringBy = sug ? bring : null;
     if (bringBy) sug.append(bringBy);
     // (…that row under the buttons on every card, the buttons up in its place; owner, 2026-11-11, "raise the button to
     // where compare players was and compare players to the button's place")
@@ -994,7 +995,7 @@ export function ticketPart(V) {
     // every card they stand on (the made card, the wait after it, a suggestion or a save on top of them); the Previous on
     // top of them only took the ask off, to a made card never shown (dynamics D4), with Undo transfer beside it the row
     // ran to two lines and the card grew; owner 2026-11-10)
-    const bringLink = !noBring && !bringBy ? bring : null;
+    const bringLink = !bringBy ? bring : null;
     const previousSuggestion = (who?.previous || sale) && (() => previousChoice(ctx, who));
     fill(
       block.querySelector(':scope > .ah-tklinks'),

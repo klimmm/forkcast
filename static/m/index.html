@@ -2329,7 +2329,7 @@ fill them */
 .ah-tick:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--acc-bg); }  /* the switcher's one Tab stop, the viewed tile (ui.roving) */
 /* the viewed week's thumb: a dark ring on the off-white track; the ring is the one green, the selected look of every
 segment, week tab and week pill (m.css --sel-*; 7.5:1 on --track) */
-.ah-thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 10px; background: var(--sel-bg); box-shadow: 0 0 0 1.5px var(--sel-edge); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--dur) var(--ease); }
+.ah-thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 10px; background: var(--sel-bg); box-shadow: inset 0 0 0 1.5px var(--sel-edge); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--dur) var(--ease); }
 .ah-ticks { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 34px; }  /* grows with the text size */
 .ah-tick { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 2px; border: 0; border-radius: 6px; background: none; color: var(--ink); -webkit-touch-callout: none; transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .ah-tick .g { max-width: 100%; font: 600 var(--t-cap)/1.3 var(--f-text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -3967,7 +3967,7 @@ back the next card rises over it */
   /* (a short screen's card under its height, the second pair lower and the links row gone where it holds nothing: at
      375 × 667 the card ran 51 px past the bottom; owner, 2026-11-11, "fit it") */
   .m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door) { height: calc(32rem / 17); }
-  .m-screen.ah .ah-ticket > .ah-tklinks:not(:has(button:not([hidden]))) { display: none; }
+  .m-screen.ah .ah-ticket > .ah-tklinks:not(:has(button:not([hidden]))) { visibility: hidden; }
 }
 @media (max-height: 640px) {
   .m-screen.ah .ah-blockhost .ah-ticket > .ah-tksug { margin: auto 0; padding-block: 2px; }  /* (not the body row's 6 px top: below)*/
@@ -4007,7 +4007,6 @@ back the next card rises over it */
 .ah-diagnostics header button { border: 0; padding: 0; background: none; text-align: left; color: inherit; }
 
 .m-screen.ah .ah-history .ah-tick .g { color: var(--tk-mute); font-weight: 500; }
-.m-screen.ah .ah-history .ah-tick:last-child { border-inline-end: 1px solid var(--hair); }
 .m-screen.ah .ah-railwrap:has(.ah-history > button) { container-type: inline-size; }
 .m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-tick[data-gw] { min-width: 0; width: max(3rem, calc((100cqw - 4px) / 6)); border-radius: 10px; }
 .m-screen.ah .ah-railwrap .ah-tick[data-gw] > :not(.g) { display: none; }
@@ -4029,21 +4028,23 @@ back the next card rises over it */
 .m-screen.ah .ah-blockhost > .ah-ticket > * { flex-shrink: 0; }
 
 /* An empty action row uses only the space left after the decision. */
-.m-screen.ah .ah-blockhost > .ah-ticket > .ah-tkacts:has(> .ah-tkpad:only-child) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+.m-screen.ah .ah-blockhost > .ah-ticket:not(.ah-awaiting-suggestion) > .ah-tkacts:has(> .ah-tkpad:only-child) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
 @media (max-height: 640px) { .m-screen.ah .ah-tkhead:has(.ah-tkmine) { font-size: var(--tk3); line-height: 1.33; } }
 
 /* Anchor the action rows for both the opening card and its suggestion. */
-.m-screen.ah .ah-ticket:has(> .ah-tkacts > button):has(> .ah-tksug) {
+.m-screen.ah .ah-ticket:is(:has(> .ah-tkacts > button), .ah-awaiting-suggestion):has(> .ah-tksug) {
   display: grid;
   grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr);
   & > .ah-tkbody { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding-block: 4px; }
   & .ah-tkbody > :not(.ah-tktitle), & .ah-tkdecision { flex: none; }
   & .ah-tktitle { min-height: 0; align-items: stretch; margin-block: 2px; }
-  & .ah-tktitle:has(.ah-tkplayer) { margin-block: auto; }
+  & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tktitle { margin-block-start: auto; }
+  & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tkbody > :last-child { margin-block-end: auto; }
   & .ah-tkhead { min-height: 0; }
   & .ah-tkhead:has(.ah-tkmine) { display: flex; flex-direction: column; }
   & .ah-tkmine { min-height: 1lh; line-height: 1.15; overflow-y: auto; }
   & > :is(.ah-tkacts, .ah-tksug) { margin-block: 0; padding-block: clamp(2px, 1svh - 4px, 6px); }
+  & > .ah-tksug:has(> :is([data-row^="tk:compare:"], [data-row^="tk:vs:"]):only-child)::after { content: ""; flex: 1 1 0; padding-inline: 8px; }
   & > .ah-tklinks { padding-block: clamp(2px, 1svh - 4px, 6px); }
 }
 
@@ -4135,8 +4136,8 @@ one in the selected look's tint and green ring, 600, with its arrow (a second ta
 .m-banner.offline .m-banner-ic { opacity: .6; }
 
 </style>
-<meta name="forkcast-release" content="v1.3.291">
-<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=7907fbc00e","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=111d9c6f5b","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=c389bccaa4","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=4ecc322cf6","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=0b16fb170b","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=2a9e0549cd","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=192ba5babb","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=d86b57cfe3","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=07e733330e","/js/m/app.js":"/js/m/app.js?v=eec97ad4f9","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=ffb43c2fa2","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=af3520eb90","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=bd1bdca283","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=c5c24630a0","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=10c8da1ad9","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=02796e4cbd","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=6692ffc76c","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=986e3dda13","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=4394a993f5","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
+<meta name="forkcast-release" content="v1.3.292">
+<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=7907fbc00e","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=111d9c6f5b","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=c389bccaa4","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=4ecc322cf6","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=0b16fb170b","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=2a9e0549cd","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=6f093daafd","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=d86b57cfe3","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=07e733330e","/js/m/app.js":"/js/m/app.js?v=eec97ad4f9","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=ffb43c2fa2","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=af3520eb90","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=bd1bdca283","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=c5c24630a0","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=10c8da1ad9","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=02796e4cbd","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=6692ffc76c","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=986e3dda13","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=4394a993f5","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
 </head>
 <body>
 <div class="m-app" id="app">
@@ -19870,7 +19871,7 @@ function ticketPart(V) {
       showTransfer(P, g, false);
       V.schedule();
     }) : null;
-    let title, line = null, left = null, right = null, noBring = false, diagnosticComparison = null;
+    let title, line = null, left = null, right = null, awaitingSuggestion = false, diagnosticComparison = null;
     const placed = P.healing && !w.moves.length ? placedAt(g) : null;
     if (!placed) placedDone();
     const yours = M2?.sq ? [] : placed ? [placed] : w.moves;
@@ -19926,7 +19927,7 @@ function ticketPart(V) {
       S.cardAsk = !!(who2?.pending || asked && !best && !answered());
       title = withMine("");
       line = withCompare(COPY.waitShort);
-      noBring = true;
+      awaitingSuggestion = true;
     };
     const opening = () => {
       title = COPY.noTransferMade;
@@ -20223,14 +20224,16 @@ function ticketPart(V) {
     );
     fitRows(block);
     const sug = block.querySelector(":scope > .ah-tkbody .ah-tksug");
-    const bringBy = bring && !noBring && sug ? bring : null;
+    block.classList.toggle("ah-awaiting-suggestion", awaitingSuggestion);
+    if (bring) bring.disabled = awaitingSuggestion || !P.editable;
+    const bringBy = sug ? bring : null;
     if (bringBy) sug.append(bringBy);
     const both = [left, right].filter(Boolean);
     const acts = block.querySelector(":scope > .ah-tkacts"), kids = keptActs(g, both.length ? both : [h("span.ah-tkpad", { "aria-hidden": "true" })]);
     if (kids.length !== acts.children.length || kids.some((k, i) => k !== acts.children[i])) fill(acts, ...kids);
     for (const old of block.querySelectorAll(":scope > .ah-tksug")) if (old !== sug) old.remove();
     if (sug) acts.after(sug);
-    const bringLink = !noBring && !bringBy ? bring : null;
+    const bringLink = !bringBy ? bring : null;
     const previousSuggestion = (who2?.previous || sale) && (() => previousChoice(ctx2, who2));
     fill(
       block.querySelector(":scope > .ah-tklinks"),

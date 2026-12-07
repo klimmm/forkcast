@@ -119,7 +119,7 @@ fill them */
 .ah-tick:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--acc-bg); }  /* the switcher's one Tab stop, the viewed tile (ui.roving) */
 /* the viewed week's thumb: a dark ring on the off-white track; the ring is the one green, the selected look of every
 segment, week tab and week pill (m.css --sel-*; 7.5:1 on --track) */
-.ah-thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 10px; background: var(--sel-bg); box-shadow: 0 0 0 1.5px var(--sel-edge); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--dur) var(--ease); }
+.ah-thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 10px; background: var(--sel-bg); box-shadow: inset 0 0 0 1.5px var(--sel-edge); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--dur) var(--ease); }
 .ah-ticks { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 34px; }  /* grows with the text size */
 .ah-tick { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 2px; border: 0; border-radius: 6px; background: none; color: var(--ink); -webkit-touch-callout: none; transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .ah-tick .g { max-width: 100%; font: 600 var(--t-cap)/1.3 var(--f-text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1757,7 +1757,7 @@ back the next card rises over it */
   /* (a short screen's card under its height, the second pair lower and the links row gone where it holds nothing: at
      375 × 667 the card ran 51 px past the bottom; owner, 2026-11-11, "fit it") */
   .m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door) { height: calc(32rem / 17); }
-  .m-screen.ah .ah-ticket > .ah-tklinks:not(:has(button:not([hidden]))) { display: none; }
+  .m-screen.ah .ah-ticket > .ah-tklinks:not(:has(button:not([hidden]))) { visibility: hidden; }
 }
 @media (max-height: 640px) {
   .m-screen.ah .ah-blockhost .ah-ticket > .ah-tksug { margin: auto 0; padding-block: 2px; }  /* (not the body row's 6 px top: below)*/
@@ -1797,7 +1797,6 @@ back the next card rises over it */
 .ah-diagnostics header button { border: 0; padding: 0; background: none; text-align: left; color: inherit; }
 
 .m-screen.ah .ah-history .ah-tick .g { color: var(--tk-mute); font-weight: 500; }
-.m-screen.ah .ah-history .ah-tick:last-child { border-inline-end: 1px solid var(--hair); }
 .m-screen.ah .ah-railwrap:has(.ah-history > button) { container-type: inline-size; }
 .m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-tick[data-gw] { min-width: 0; width: max(3rem, calc((100cqw - 4px) / 6)); border-radius: 10px; }
 .m-screen.ah .ah-railwrap .ah-tick[data-gw] > :not(.g) { display: none; }
@@ -1819,20 +1818,22 @@ back the next card rises over it */
 .m-screen.ah .ah-blockhost > .ah-ticket > * { flex-shrink: 0; }
 
 /* An empty action row uses only the space left after the decision. */
-.m-screen.ah .ah-blockhost > .ah-ticket > .ah-tkacts:has(> .ah-tkpad:only-child) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+.m-screen.ah .ah-blockhost > .ah-ticket:not(.ah-awaiting-suggestion) > .ah-tkacts:has(> .ah-tkpad:only-child) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
 @media (max-height: 640px) { .m-screen.ah .ah-tkhead:has(.ah-tkmine) { font-size: var(--tk3); line-height: 1.33; } }
 
 /* Anchor the action rows for both the opening card and its suggestion. */
-.m-screen.ah .ah-ticket:has(> .ah-tkacts > button):has(> .ah-tksug) {
+.m-screen.ah .ah-ticket:is(:has(> .ah-tkacts > button), .ah-awaiting-suggestion):has(> .ah-tksug) {
   display: grid;
   grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr);
   & > .ah-tkbody { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding-block: 4px; }
   & .ah-tkbody > :not(.ah-tktitle), & .ah-tkdecision { flex: none; }
   & .ah-tktitle { min-height: 0; align-items: stretch; margin-block: 2px; }
-  & .ah-tktitle:has(.ah-tkplayer) { margin-block: auto; }
+  & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tktitle { margin-block-start: auto; }
+  & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tkbody > :last-child { margin-block-end: auto; }
   & .ah-tkhead { min-height: 0; }
   & .ah-tkhead:has(.ah-tkmine) { display: flex; flex-direction: column; }
   & .ah-tkmine { min-height: 1lh; line-height: 1.15; overflow-y: auto; }
   & > :is(.ah-tkacts, .ah-tksug) { margin-block: 0; padding-block: clamp(2px, 1svh - 4px, 6px); }
+  & > .ah-tksug:has(> :is([data-row^="tk:compare:"], [data-row^="tk:vs:"]):only-child)::after { content: ""; flex: 1 1 0; padding-inline: 8px; }
   & > .ah-tklinks { padding-block: clamp(2px, 1svh - 4px, 6px); }
 }
