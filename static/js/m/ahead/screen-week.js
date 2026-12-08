@@ -25,7 +25,7 @@ import {
   WAIT_KEY,
   WHY_SHEET,
   capFirst,
-  compareDecision,
+  compare,
   draftOf,
   dropMove,
   flatMoves,
@@ -487,7 +487,7 @@ export function weekPart(V) {
     }
     // a week's one move: its row's number (rollOf), your plan against the week's roll plan, in the header and the
     // receipt; the line under the grid reads the move's own facts (the plan without it: `own`)
-    const own = compareDecision(ctx, P, g, withIt, without);
+    const own = compare(ctx, withIt, without);
     const c = vr ?? own;
     // "vs rolling" when the move is the week's only one (without it the week rolls), else against the plan without it;
     // "vs rolling, no later transfer" when that roll never spends the free transfer it saves (rolling)
@@ -498,7 +498,7 @@ export function weekPart(V) {
     // line bare
     const sub = shares
       ? COPY.whyOneOf(g, w.moves.length)
-      : whySub(g, c.delta, `over ${span(c.gws)}${label ? ` ${label}` : ''} ${vs}`);
+      : whySub(g, c.delta, `over ${span(P.gws.filter((x) => x >= g))}${label ? ` ${label}` : ''} ${vs}`);
     // under a number vs rolling, where your total moved by another amount (the header's change: the move against your
     // plan without it, which makes no later transfer; rolling's plan spends the one it saves): that amount and what it
     // counts against, one line (COPY.totalMoved; owner, 2026-10-26)
@@ -517,7 +517,6 @@ export function weekPart(V) {
       title: movesTitle(P, g, [m]),
       sub: moved ? [...[sub].flat(), moved] : sub,
       gw: g,
-      gws: c.gws,
       // the two players side by side, the one bought first (owner, 2026-10-14), each with the price the move pays and
       // gets
       pairs: pairs ?? [pairOf(withIt, g, m)],

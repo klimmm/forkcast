@@ -11,9 +11,7 @@ import {
   addMove,
   asYours,
   clone,
-  compareDecision,
-  decisionPoints,
-  solverWeeks,
+  compare,
   draftOf,
   dropMove,
   editable,
@@ -103,13 +101,9 @@ function saleTries(ctx, P, id, g, fixed = null) {
   const d0 = draftFor(ctx, P, id, g);
   const mine = movedBesides(P, id, g);
   const sells = fixed != null ? [fixed] : squadBefore(P, g).filter((p) => P.L.pos(p) === P.L.pos(id) && !mine.has(p));
-  const gws = solverWeeks(P, g);
   return sells
-    .map((o) => {
-      const r = addMove(ctx, d0, g, o, id, takenBy(ctx, P));
-      return { o, r, points: decisionPoints(r.ev, gws) };
-    })
-    .sort((a, b) => b.points - a.points);
+    .map((o) => ({ o, r: addMove(ctx, d0, g, o, id, takenBy(ctx, P)) }))
+    .sort((a, b) => b.r.ev.total - a.r.ev.total);
 }
 
 // Manual buys allow a short bank. Check the rest of the plan before offering that exception.
@@ -137,7 +131,7 @@ export function saleOptions(ctx, id, g) {
       k,
       saleTries(ctx, P, Number(id), Number(g)).map(({ o, r }) => ({
         out: o,
-        cmp: r.problem ? null : compareDecision(ctx, P, g, r.ev, ev0),
+        cmp: r.problem ? null : compare(ctx, r.ev, ev0),
         problem: saleProblem(ctx, r, g),
       })),
     );
@@ -163,7 +157,7 @@ function findBuy(ctx, P, id, g, fixed) {
     in: id,
     draft: r.draft,
     ev: r.ev,
-    cmp: compareDecision(ctx, P, g, r.ev, ev0),
+    cmp: compare(ctx, r.ev, ev0),
     hits: Math.max(0, hitsAt(r.ev) - hitsAt(ev0)),
     ...extra,
   });
@@ -183,8 +177,7 @@ function findBuy(ctx, P, id, g, fixed) {
   // funding move, the plan with that move alone (`alone`) its baseline, not by its whole total with the funding move's
   // own gain
   const d0 = draftFor(ctx, P, id, g);
-  const gws = solverWeeks(P, g);
-  const fromG = (p) => gws.reduce((s, x) => s + (P.L.xp(p, x) ?? 0), 0);
+  const fromG = (p) => P.gws.filter((x) => x >= g).reduce((s, x) => s + (P.L.xp(p, x) ?? 0), 0);
   const prev = ev0.gws.find((s) => s.gw === g - 1);
   const sale = (p) => prev?.sell?.[p] ?? (P.L.sellT(p) ?? P.L.priceT(p) ?? 0) / 10;
   const pool = new Map(); // position → the buys your rules allow, best first
@@ -194,9 +187,9 @@ function findBuy(ctx, P, id, g, fixed) {
   const aloneOf = (y, z) =>
     solo.get(`${y}>${z}`) ?? solo.set(`${y}>${z}`, addMove(ctx, d0, g, y, z, by)).get(`${y}>${z}`);
   const ev1 = by(d0, g),
-    base = decisionPoints(ev1, gws);
+    base = ev1.total;
   let best = null;
-  for (const t of broke.filter((x) => !fits || x.points > fits.points).slice(0, FUND_MAINS)) {
+  for (const t of broke.filter((x) => !fits || x.r.ev.total > fits.r.ev.total).slice(0, FUND_MAINS)) {
     const need = t.r.problem.short;
     // the weakest few whose sale can pay for it at all (a cheaper buy of his position exists)
     const held = into
@@ -215,7 +208,7 @@ function findBuy(ctx, P, id, g, fixed) {
         const r = addMove(ctx, t.r.draft, g, y, z, by);
         if (r.problem) continue;
         const a = aloneOf(y, z);
-        const net = decisionPoints(r.ev, gws) - (a.problem ? base : decisionPoints(a.ev, gws));
+        const net = r.ev.total - (a.problem ? base : a.ev.total);
         if (!best || net > best.net) best = { o: t.o, need, y, z, r, net };
       }
     }
@@ -223,7 +216,7 @@ function findBuy(ctx, P, id, g, fixed) {
   const two = best && done('two', best.r, { out: best.o, fund: { out: best.y, in: best.z }, short: best.need });
   if (fits) {
     // a single sale fits: the funded way only when, net of its funding move, it beats that sale beyond the noise
-    const gap = best ? best.net - (fits.points - base) : 0;
+    const gap = best ? best.net - (fits.r.ev.total - base) : 0;
     return best && gap > 0 && E.verdictLabel(gap, P.noise) !== 'coin' ? two : done('one', fits.r, { out: fits.o });
   }
   const short = Math.min(...broke.map((t) => t.r.problem.short));
@@ -250,7 +243,7 @@ export function saleBuy(ctx, id, g, out) {
     in: Number(id),
     draft: t.r.draft,
     ev: t.r.ev,
-    cmp: compareDecision(ctx, P, g, t.r.ev, ev0),
+    cmp: compare(ctx, t.r.ev, ev0),
     hits: Math.max(0, hitsAt(t.r.ev) - hitsAt(ev0)),
     short: t.r.problem?.short ?? 0,
   };
@@ -414,7 +407,7 @@ export function purchaseOffer(ctx, P, pick) {
   if (!pick?.bp || pick.pending) return null;
   const { bp, id, g } = pick;
   const { moves } = weekWith(P, g, { bp });
-  const gws = solverWeeks(P, g, P.gws);
+  const gws = P.gws.filter((x) => x >= g);
   return {
     candidate: { pl: bp, e: { adds: moves } },
     pts: forecastGain(gws, P.weeks, asYours(ctx, bp.road).weeks),
@@ -572,7 +565,7 @@ function pickOfRoad(ctx, P, id, g, road) {
     kind: 'pick',
     in: Number(id),
     road,
-    cmp: compareDecision(ctx, P, g, asYours(ctx, road), { weeks: P.weeks }),
+    cmp: compare(ctx, asYours(ctx, road), { weeks: P.weeks }),
     hits: Math.max(0, (rw?.hits ?? 0) - (weekOf(P, g)?.hits ?? 0)),
   };
 }

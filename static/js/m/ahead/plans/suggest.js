@@ -2,7 +2,7 @@
 
 import {
   baseline,
-  compareDecision,
+  compare,
   draftOf,
   estimate,
   movedFrom,
@@ -67,7 +67,7 @@ export function suggestionsOf(ctx, P, g) {
   // (null where the week can't make it)
   const measured = (m) => {
     const r = addYours(ctx, P, g, m.out, m.in, d0);
-    return r.problem ? null : { ...m, r, cmp: compareDecision(ctx, P, g, r.ev, before) };
+    return r.problem ? null : { ...m, r, cmp: compare(ctx, r.ev, before) };
   };
   const out = [];
   const push = ({ r, ...m }) => {
@@ -123,7 +123,7 @@ export function suggestionsOf(ctx, P, g) {
 export function earlyOf(ctx, P, g, ms, ev, before, d0, measure = null) {
   // (none in a week short of money, owedAt: paying it back is no loss)
   if (!P.mem?.hold || extraWeek(P, g) || owedAt(P, weekOf(P, g))) return null;
-  if (compareDecision(ctx, P, g, ev, before).delta <= 0.05) return true;
+  if (compare(ctx, ev, before).delta <= 0.05) return true;
   return waitsAWeek(ctx, P, g, ms, ev, before, d0, measure) ? P.gws.find((x) => x > g) : null;
 }
 
@@ -146,7 +146,7 @@ function waitsAWeek(ctx, P, g, ms, ev, before, d0, measure = null) {
     if (r.problem) return false;
     d = r.draft;
   }
-  return compareDecision(ctx, P, g, measure ? measure(d, g) : estimate(ctx, d, g), ev).delta >= -0.05;
+  return compare(ctx, measure ? measure(d, g) : estimate(ctx, d, g), ev).delta >= -0.05;
 }
 
 /** Every move of the model's plan (P.base: whichever GW makes it; with `now`, GW g's alone: a move it plans for a later

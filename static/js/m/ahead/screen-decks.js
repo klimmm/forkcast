@@ -1,6 +1,6 @@
 // screen.js mount: the plates, the corner tokens and a take's landing
 
-import { MINUS, WHY_SHEET, solverWeeks, weekOf } from './core.js';
+import { MINUS, WHY_SHEET, weekOf } from './core.js';
 import { h, svg, fill, append, plural, reduceMotion, toast, xpGain, shownGain } from '../../ui.js';
 import {
   SQUAD_CHIPS,
@@ -84,8 +84,9 @@ function ticketNames(adds, nm) {
 }
 
 export function decksPart(V) {
-  /** The weeks a choice's number counts. */
-  const spanOf = (P, g, pl) => pl.cmp?.gws.length || solverWeeks(P, g, P.gws).length;
+  /** The weeks a choice's number counts (its window's, else the plan's from week g on). */
+  const spanOf = (P, g, pl) =>
+    Object.keys(pl.road?.windows?.[g]?.xi ?? {}).length || P.gws.filter((x) => x >= g).length;
   function renderDecks() {
     const {
       S,

@@ -1,7 +1,7 @@
 // live.js createMemory: the solver's plan with none of your rules, asked like every other solve
 
 import { planInputs } from '../calls.js';
-import { madeOn, solvedKey } from './drift.js';
+import { solvedKey } from './drift.js';
 import { firstPlanValues, solveKept } from './values.js';
 import { ARCHIVE_VERSIONS, ROADS } from './live.js';
 
@@ -82,12 +82,7 @@ export function modelPart(V) {
     const conn = ctx.store.get('conn');
     // (Settings → Solve ahead Off: asked on a tap alone, wantModel; Ahead draws your team meanwhile; owner, 2026-11-11,
     // "fix the bug so the plan is only on request")
-    const accepted = S.doc?.accepted;
-    const viewed = Number(ctx.store.get('gw') ?? S.A);
-    const chip = accepted?.plan?.weeks?.find((week) => Number(week.gw) === viewed)?.chip;
-    const viewingSavedChip =
-      V.holdNow() && madeOn(accepted) === ctx.bundle?.version && (chip === 'fh' || chip === 'wc');
-    const want = m.want || (ctx.presolveOn?.() !== false && !viewingSavedChip);
+    const want = ctx.presolveOn?.() !== false || m.want;
     const canAsk = retry || (conn?.state !== 'offline' && !conn?.snapshot);
     if (want && canAsk && !m.road && !m.p && !m.error && ctx.api?.solve) {
       m.since = Date.now();

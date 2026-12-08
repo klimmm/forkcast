@@ -390,8 +390,7 @@ export const solvedKey = (version, values) => {
   const sent = solveGap(values);
   // An explicit stop fixes the committed weeks. argv_of uses lookahead for --w.
   // Keep the plan length for a global hit cap: a live anchor expands it into weekly caps.
-  const v = { ...sent };
-  if (v.to != null && v.max_hits == null) delete v.w;
+  const v = sent.to != null && sent.max_hits == null ? { ...sent, w: sent.lookahead ?? 4 } : sent;
   return `${version}|${JSON.stringify(
     Object.keys(v)
       .sort()
