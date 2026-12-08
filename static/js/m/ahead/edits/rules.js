@@ -20,7 +20,6 @@ import {
 } from '../../memory.js';
 import {
   baked,
-  ids,
   inputs,
   noteRemoved,
   num,
@@ -31,6 +30,7 @@ import {
   sum,
   weekOf,
   wishDrop,
+  solverWeeks,
 } from '../core.js';
 import { addYours, pinOfMove, removeMove, repicks, withFlag } from '../presolve.js';
 import { bringIn, captainMoved, holdBuy, liftFrom, liftsLive, sayBuyProblem, takenBack } from '../buys.js';
@@ -356,7 +356,7 @@ export function rescope(ctx, pin, scope) {
 
 /**
  * The buys the phone may guess for an edit: buyable players of `pos` the plan doesn't have, never one your rules keep
- * out from GW `from` on (barred) nor one of `not`, best mean xP over the planned GWs first: [id] (at most `limit`).
+ * out from GW `from` on (barred) nor one of `not`, best xP over the solver window first: [id] (at most `limit`).
  */
 export function buyCandidates(
   P,
@@ -369,7 +369,8 @@ export function buyCandidates(
 ) {
   const have = new Set(P.weeks.flatMap((w) => w.squad));
   const no = new Set([...barred(P, from), ...not.map(Number)]);
-  const gain = (r) => sum(ids(r.xp).slice(0, P.gws.length));
+  const gws = solverWeeks(P, from ?? P.A);
+  const gain = (r) => sum(gws.map((gw) => P.L.xp(Number(r.id), gw) ?? 0));
   return P.d.rows
     .filter((r) => r.buyable && P.L.pos(r.id) === pos && !have.has(Number(r.id)) && !no.has(Number(r.id)))
     .sort((a, b) => gain(b) - gain(a))

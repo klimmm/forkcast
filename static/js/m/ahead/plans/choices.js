@@ -6,7 +6,8 @@ import { chipName } from '../../../ui.js';
 import { CHIPS_OFF, COPY } from '../../calls.js';
 import {
   MINUS,
-  compare,
+  compareDecision,
+  solverWeeks,
   draftOf,
   flatMoves,
   isFrozen,
@@ -562,7 +563,7 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
     chips: c.chips,
     draft: d0,
     ev: asIs,
-    cmp: compare(ctx, asIs, asIs),
+    cmp: compareDecision(ctx, P, g, asIs, asIs),
     hits: {},
     road: null,
     model: false,
@@ -856,7 +857,7 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
       chipMine || (now.length && (heldOf(x.choice) || !yoursToo))
         ? ownCount(ctx, x.alone, x.road, yourRoad, g)
         : yoursToo
-          ? ownCount(ctx, compare(ctx, x.fullEv, yoursToo.ev), x.road, countRoad(yoursToo), g)
+          ? ownCount(ctx, compareDecision(ctx, P, g, x.fullEv, yoursToo.ev), x.road, countRoad(yoursToo), g)
           : null;
     // decision K (owner, 2026-10-25: compare the points to the transfer made, not to rolling): in a week of yours the
     // number shown (order, plates, cards, rows, toast) is `vsMine`, what the choice changes on your plan as it stands
@@ -865,7 +866,7 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
     // its number yours turned round (`refRow` only with none of yours)
     return {
       ...x,
-      cmp: vsMine ?? ownCount(ctx, compare(ctx, x.fullEv, r.ev), x.road, countRoad(r), g),
+      cmp: vsMine ?? ownCount(ctx, compareDecision(ctx, P, g, x.fullEv, r.ev), x.road, countRoad(r), g),
       refEv: r.ev,
       refRoad: countRoad(r),
       vsRoll: true,
@@ -921,12 +922,18 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
   const against = (x) => {
     const cs = [
       top && {
-        vsBest: ownCount(ctx, compare(ctx, x.fullEv, top.fullEv), countRoad(x), top.road, g),
+        vsBest: ownCount(ctx, compareDecision(ctx, P, g, x.fullEv, top.fullEv), countRoad(x), top.road, g),
         best: top,
         bestFrom: x.fullEv,
       },
       topHeld && {
-        vsBest: ownCount(ctx, compare(ctx, topHeld.refEv, topHeld.fullEv), topHeld.refRoad, topHeld.road, g),
+        vsBest: ownCount(
+          ctx,
+          compareDecision(ctx, P, g, topHeld.refEv, topHeld.fullEv),
+          topHeld.refRoad,
+          topHeld.road,
+          g,
+        ),
         best: topHeld,
         bestFrom: topHeld.refEv,
       },
@@ -1050,7 +1057,7 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
     if (chipMine || now.length) {
       const v =
         chip === 'fh' && !chipMine && yoursToo
-          ? ownCount(ctx, compare(ctx, m.ev, yoursToo.ev), road, countRoad(yoursToo), g)
+          ? ownCount(ctx, compareDecision(ctx, P, g, m.ev, yoursToo.ev), road, countRoad(yoursToo), g)
           : ownCount(
               ctx,
               alone({ ...m, state: 'ready', choice: { moves: [], chips: { [g]: chip } } }).alone,
@@ -1060,7 +1067,7 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
             );
       return v ? { cmp: v, vs: COPY.planVs(true) } : null;
     }
-    return { cmp: vsRollOf(ctx, m, r, g, road, countRoad(r)), vs: COPY.planVsRoll };
+    return { cmp: vsRollOf(ctx, P, m, r, g, road, countRoad(r)), vs: COPY.planVsRoll };
   };
   list.chipOf = (chip, road) => {
     if (followed || !road || !SQUAD_CHIPS.has(chip)) return null;
@@ -1201,7 +1208,7 @@ export function weekRollOf(ctx, P, w, listed = (g) => plansOf(ctx, P, g)) {
   if ((!sq && !w.moves.length) || approxAt(P, w.gw)) return null;
   const L = listed(w.gw) ?? {};
   const ref = sq ? L.mineRef : L.ref;
-  const r = ref && L.mine ? vsRollOf(ctx, L.mine, ref, w.gw, L.mineRoad, L.countRoad?.(ref)) : null;
+  const r = ref && L.mine ? vsRollOf(ctx, P, L.mine, ref, w.gw, L.mineRoad, L.countRoad?.(ref)) : null;
   // (the move you took, its number as its token said it, while your plan is what the take made: tookCmp)
   const took = r && !sq && tookCmp(P, w);
   return took ? { ...r, delta: took.delta, ref: took.ref, shown: took.shown, label: took.label } : r;
@@ -1211,8 +1218,8 @@ export function weekRollOf(ctx, P, w, listed = (g) => plansOf(ctx, P, g)) {
  *  chip in a week your plan doesn't play it, Chips… and its toast), counted as every choice is (ownCount: the solver's
  *  count over GW g's window where roads `a` (mine's) and `b` (the roll's) carry it; owner, 2026-10-29). → compare's {…,
  *  road, ev (the roll's), mine, counted ([a, b]: the two roads counted, sameWindow)} */
-const vsRollOf = (ctx, mine, ref, g, a, b) => ({
-  ...ownCount(ctx, compare(ctx, mine.ev, ref.ev), a, b, g),
+const vsRollOf = (ctx, P, mine, ref, g, a, b) => ({
+  ...ownCount(ctx, compareDecision(ctx, P, g, mine.ev, ref.ev), a, b, g),
   road: ref.road,
   ev: ref.ev,
   mine: mine.ev,
@@ -1285,8 +1292,13 @@ const planOfEv = (ev) => {
  *  (`sides`: [[name, ev]], plansOf's `refEv` and `fullEv`, rolling's first), its weeks after GW g in words (planWeeks),
  *  "Rolling: GW9 Saka → Palmer · GW11 Rice → Wirtz"; a plan that makes none, "no transfers". Read-only. Pure. → {head,
  *  lines} | null (neither makes a later move) */
-export function countedAfter(P, g, sides) {
-  const weeks = sides.map(([name, ev]) => [name, planWeeks(P, planOfEv(ev), g + 1).map(([, t]) => t)]);
+export function countedAfter(P, g, sides, gws = solverWeeks(P, g)) {
+  const weeks = sides.map(([name, ev]) => [
+    name,
+    planWeeks(P, planOfEv(ev), g + 1)
+      .filter(([gw]) => gws.includes(gw))
+      .map(([, t]) => t),
+  ]);
   return weeks.some(([, ws]) => ws.length)
     ? { head: COPY.countedAfter(g), lines: weeks.map(([name, ws]) => COPY.countedLine(name, ws)) }
     : null;
