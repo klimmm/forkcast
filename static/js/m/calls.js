@@ -66,7 +66,6 @@ export {
   plannerOf,
   plannerReason,
   windowGap,
-  windowWeeks,
   counted,
   shownDelta,
   hitBook,

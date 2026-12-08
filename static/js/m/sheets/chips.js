@@ -5,7 +5,7 @@
 import { h, fill, fmt, chipName, xpGain, reduceMotion } from '../../ui.js';
 import { COPY, shownDelta } from '../calls.js';
 import * as AH from '../ahead.js';
-import { solverWeeks } from '../ahead/core.js';
+import { ownWeeks } from '../ahead/core.js';
 
 export function open(ctx, { gw } = /** @type {{gw?: number}} */ ({})) {
   const P0 = AH.plan(ctx);
@@ -29,7 +29,7 @@ export function open(ctx, { gw } = /** @type {{gw?: number}} */ ({})) {
       AH.presolveTaps(ctx, null, { owner: offs });
     },
     build(body, sheet) {
-      const sub = h('p.rs-sub', null, COPY.chipsSub(solverWeeks(P0, g)));
+      const sub = h('p.rs-sub', null, COPY.chipsSub(ownWeeks(P0, g)));
       const list = h('div.ah-list', { role: 'group', 'aria-label': COPY.chipsIn(g) });
       const buttons = new Map();
       const foot = h('p.m-foot', { hidden: true });
