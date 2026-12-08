@@ -8,7 +8,7 @@ import { keepChipRoad } from '../../memory/chip-cache.js';
 import { range } from '../../memory/pins.js';
 import {
   baseOf,
-  compareDecision,
+  compare,
   draftOf,
   flatMoves,
   info,
@@ -160,7 +160,7 @@ export function measurePlan(ctx, P, g, p, before, held = true) {
   const hits = Object.fromEntries(
     P.gws.map((x) => [x, Math.max(0, hitsAt(ev, x) - hitsAt(before, x))]).filter(([, n]) => n > 0),
   );
-  return { ...p, ev, cmp: compareDecision(ctx, P, g, ev, before), hits };
+  return { ...p, ev, cmp: compare(ctx, ev, before), hits };
 }
 
 export function earlierWeeksPin(P, g, rolled = new Set()) {

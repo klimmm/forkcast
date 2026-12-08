@@ -396,7 +396,6 @@ export function roadFromResult(result, { key = 'base', job = null, values = null
     job,
     values,
     argv: result?.meta?.argv || result?.argv || [],
-    lookahead: num(result?.meta?.w),
     weeks: rows.map(({ gw, t }) => ({
       gw,
       in: ids(t?.in),
@@ -422,10 +421,8 @@ function resultOfRoad(road) {
   const weeks = (road?.weeks || []).filter((w) => num(w?.gw) !== null).sort((a, b) => a.gw - b.gw);
   const first = weeks[0];
   if (!first) return { meta: {}, committed: {}, anchors: {} };
-  const argv = road.argv || [];
-  const w = num(road.lookahead ?? road.values?.lookahead ?? argv.find((arg) => arg.startsWith('--w='))?.slice(4));
   return {
-    meta: { from: first.gw, to: first.gw, w, argv, pool: road.values?.dir ?? null },
+    meta: { from: first.gw, to: first.gw, w: weeks.length, argv: road.argv || [], pool: road.values?.dir ?? null },
     committed: { [first.gw]: { team: first } },
     anchors: { [first.gw]: { plan: Object.fromEntries(weeks.slice(1).map((w) => [w.gw, w])) } },
   };

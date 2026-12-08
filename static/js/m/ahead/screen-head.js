@@ -61,7 +61,6 @@ import {
   takeRulesAsk,
   viewedGw,
   weekOf,
-  solverWeeks,
 } from './core.js';
 import { factsWords, itbWords, squadWeek } from './pieces.js';
 import { shownGain } from './presolve.js';
@@ -1098,8 +1097,8 @@ export function headPart(V) {
    *  draw and each second (tick, via paintStoryBar). */
   function paintWait() {
     const { S, fitFacts, strip, waitSaid, waitV } = V;
-    const block = strip.querySelector(':scope > .ah-block:not(.ah-fitprobe)'),
-      W = block?.classList.contains('ah-chip-ready') ? null : waitNow(),
+    const W = waitNow(),
+      block = strip.querySelector(':scope > .ah-block:not(.ah-fitprobe)'),
       pbt = block?.querySelector('.ah-pbt');
     const on = !!W && !!pbt,
       was = !!block?.classList.contains('ah-waiting');
@@ -1110,12 +1109,9 @@ export function headPart(V) {
     paintDim(W);
     if (on) {
       if (waitV.t.parentNode !== pbt) pbt.append(waitV.t);
-      // Only a pending suggestion owns the ticket body’s wait line. A background solve has its own status row.
-      const host = block.matches('.ah-awaiting-suggestion')
-        ? (block.querySelector(':scope > .ah-tkbody .ah-tkline') ?? block)
-        : block.matches('.ah-ticket')
-          ? (pbt.closest('.ah-pbar') ?? block)
-          : block;
+      // (on a card, right under its own "planning…" line, never the card's foot under its links; owner, 2026-11-12, "why
+      // progress bar not at same place where 'planning..' is")
+      const host = block.querySelector(':scope > .ah-tkbody .ah-tkline') ?? block;
       if (waitV.bar.parentNode !== host) host.append(waitV.bar);
       paintWaitView(waitV, W);
     } else {
@@ -1279,8 +1275,8 @@ export function headPart(V) {
   /** What the viewed week's choices count against and over which weeks, "Suggested plans · GW8–11 · vs rolling"
    *  (COPY.suggested): the Week sheet's plans heading and the pitch choices' spoken name (renderDecks). */
   const plansHeading = (P, g) => {
-    const gws = solverWeeks(P, g, P.gws);
-    return COPY.suggested(gws, null, COPY.plansHead, gws.length < solverWeeks(P, P.A).length);
+    const gws = P.gws.filter((x) => x >= g);
+    return COPY.suggested(gws, null, COPY.plansHead, gws.length < P.gws.length);
   };
   /** Whether week model M lists suggested plans under plansHeading: one more than the reference (the Roll's row alone
    *  counts nothing against itself; card audit 2026-11-10): the Week sheet's plans block and the pitch's heading alike. */

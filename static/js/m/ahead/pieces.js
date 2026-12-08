@@ -14,8 +14,8 @@ import {
   isFrozen,
   leftBehind,
   memOf,
+  ownWeeks,
   plan,
-  solverWeeks,
   valuesFor,
   valuesKey,
   weekOf,
@@ -227,7 +227,7 @@ function withoutScoringChip(P, g) {
 }
 /** Preserve planned lineups and hits. Beyond the editable weeks each side rolls its permanent squad. */
 export function chipCompare(ctx, P, g, candidate, reference) {
-  const gws = solverWeeks(P, g);
+  const gws = ownWeeks(P, g);
   const window = (road) => {
     if (!road?.weeks?.length) return null;
     const squad = road.weeks.findLast((w) => w.gw <= P.end && w.chip !== 'fh')?.squad ?? P.owned;
