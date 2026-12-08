@@ -71,13 +71,16 @@ export function planInputs(bundle, data, model = null) {
 /** The one measure for a gap between two plans (engine.compareRoads): forecast points minus hits over the GWs both
  *  cover, what you score, labelled by the pooled delta against the noise floor. The planner's own terms (per-transfer
  *  charge, banked transfers, bench cover) are in plannerOf, not here. ctx: planInputs. */
-export const compare = (ctx, a, b) =>
-  E.compareRoads(a, b, {
+export function compare(ctx, a, b, gws = null) {
+  const scope = (plan) =>
+    gws ? { weeks: (plan?.gws ?? plan?.weeks ?? plan ?? []).filter((w) => gws.includes(Number(w.gw))) } : plan;
+  return E.compareRoads(scope(a), scope(b), {
     seeds: ctx.seeds,
     noise: ctx.noise,
     xp: lookupOf(ctx).xp,
     ref: E.anchorRef(ctx.meta?.scale?.k_h, ctx.A),
   });
+}
 
 /** Transfers a plan makes over its weeks (a Road's buys, a GwState's or view week's moves). */
 export const transfersOf = (plan) =>
@@ -115,9 +118,13 @@ export function plannerOf(a, b) {
   };
 }
 
-/** Two solved roads' own count over the window the solver committed GW g from (Road.windows[g], on the shown scale):
- *  plannerOf over those windows → {delta, ref, terms} | null where either has no window for g (an estimate, your plan's
- *  ≈, a road stored before). */
+/** The gameweeks represented across all terms in the solver's decision window. */
+export const windowWeeks = (road, g) =>
+  [...new Set(Object.values(road?.windows?.[g] ?? {}).flatMap((by) => Object.keys(by ?? {}).map(Number)))].sort(
+    (a, b) => a - b,
+  );
+
+/** Two roads' solver counts for GW g, or null if either has no committed window. */
 export function windowGap(a, b, g) {
   const win = (r) => (r?.windows?.[g] ? { ...r, objective: r.windows[g], weeks: [] } : null);
   const wa = win(a),
@@ -148,6 +155,7 @@ export function counted(ctx, cmp, a, b, g) {
     delta: w.ref,
     ref: w.ref,
     shown: w.pts,
+    gws: [...new Set([...windowWeeks(a, g), ...windowWeeks(b, g)])].sort((a, b) => a - b),
     ...(w.bookingPreference ? { bookingPreference: w.bookingPreference } : {}),
     label: E.verdictLabel(w.ref, ctx.noise),
     winner: w.ref > EPS ? 'a' : w.ref < -EPS ? 'b' : null,
