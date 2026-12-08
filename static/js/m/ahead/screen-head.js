@@ -1098,8 +1098,8 @@ export function headPart(V) {
    *  draw and each second (tick, via paintStoryBar). */
   function paintWait() {
     const { S, fitFacts, strip, waitSaid, waitV } = V;
-    const W = waitNow(),
-      block = strip.querySelector(':scope > .ah-block:not(.ah-fitprobe)'),
+    const block = strip.querySelector(':scope > .ah-block:not(.ah-fitprobe)'),
+      W = block?.classList.contains('ah-chip-ready') ? null : waitNow(),
       pbt = block?.querySelector('.ah-pbt');
     const on = !!W && !!pbt,
       was = !!block?.classList.contains('ah-waiting');
@@ -1110,9 +1110,12 @@ export function headPart(V) {
     paintDim(W);
     if (on) {
       if (waitV.t.parentNode !== pbt) pbt.append(waitV.t);
-      // (on a card, right under its own "planning…" line, never the card's foot under its links; owner, 2026-11-12, "why
-      // progress bar not at same place where 'planning..' is")
-      const host = block.querySelector(':scope > .ah-tkbody .ah-tkline') ?? block;
+      // Only a pending suggestion owns the ticket body’s wait line. A background solve has its own status row.
+      const host = block.matches('.ah-awaiting-suggestion')
+        ? (block.querySelector(':scope > .ah-tkbody .ah-tkline') ?? block)
+        : block.matches('.ah-ticket')
+          ? (pbt.closest('.ah-pbar') ?? block)
+          : block;
       if (waitV.bar.parentNode !== host) host.append(waitV.bar);
       paintWaitView(waitV, W);
     } else {

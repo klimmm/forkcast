@@ -375,6 +375,7 @@ export function ticketPart(V) {
     const block = strip.querySelector(':scope > .ah-ticket'),
       waited = S.cardWait;
     S.cardWait = null;
+    block?.classList.remove('ah-chip-ready');
     if (!block || !w) {
       if (waited != null) V.paintWait();
       return;
@@ -835,6 +836,7 @@ export function ticketPart(V) {
       // Bench Boost and Triple Captain leave the same week's transfers available. Once asked, use the regular
       // transfer suggestion flow.
       const cmp = chipGain(ctx, P, g);
+      block.classList.toggle('ah-chip-ready', !!cmp && !P.healing);
       const changes = chipSquad ? lineRow(plural(w.moves.length, 'change')) : null;
       const gain = cmp
         ? moveLine(ctx, cmp.delta, false, cmp.gws.length, COPY.planVs(true), true, shownDelta(cmp), null, {
