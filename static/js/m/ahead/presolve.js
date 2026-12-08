@@ -3,7 +3,7 @@
 import * as E from '../../plan/engine.js';
 import { solveGap } from '../api.js';
 import { fmt, chipName } from '../../ui.js';
-import { COPY, hitCap, shownDelta, statusText } from '../calls.js';
+import { COPY, hitCap, shownDelta, statusText, windowWeeks } from '../calls.js';
 import {
   SOLVES,
   SWAPS,
@@ -26,6 +26,8 @@ import {
   baseline,
   bestOf,
   compare,
+  compareDecision,
+  solverWeeks,
   draftOf,
   dropDrafted,
   dropMove,
@@ -598,12 +600,11 @@ export function forecastGain(gws, before, after) {
  *  counted over itself alone (a plan that rolls every week: GW13's window GW13), and such a count against a plan's
  *  GW13-16 read +160.5 for three transfers (owner, 2026-11-11). */
 export const sameWindow = (a, b, g) => {
-  const ra = new Set(Object.values(a?.windows?.[g] ?? {}).flatMap((by) => Object.keys(by ?? {})));
-  const rb = new Set(Object.values(b?.windows?.[g] ?? {}).flatMap((by) => Object.keys(by ?? {})));
-  return ra.size && ra.size === rb.size && [...ra].every((r) => rb.has(r)) ? ra.size : 0;
+  const ra = windowWeeks(a, g);
+  const rb = windowWeeks(b, g);
+  return ra.length === rb.length && ra.every((r, i) => r === rb[i]) ? ra.length : 0;
 };
-export const windowRounds = (road, g) =>
-  new Set(Object.values(road?.windows?.[g] ?? {}).flatMap((by) => Object.keys(by ?? {}))).size;
+export const windowRounds = (road, g) => windowWeeks(road, g).length;
 export const cardGain = (_ctx, _P, _g, pl) => (pl?.state === 'ready' && pl.cmp ? pl.cmp.delta : null);
 /** What Show a transfer's row pl is ordered by (cardGain): -Infinity where no number will come, no swap of it to solve, its
  *  solve failed or your tap's 6 spent. → number | null while its solve is out */
@@ -643,7 +644,7 @@ const swapRoad = (ctx, P, g, pl) => {
 export function swapForecast(ctx, P, g, pl) {
   const road = swapRoad(ctx, P, g, pl);
   const weeks = road ? asYours(ctx, road).weeks : [];
-  const gws = P.gws.filter((x) => x >= g);
+  const gws = solverWeeks(P, g, P.gws);
   return { preview: weeks.find((w) => Number(w.gw) === g), pts: forecastGain(gws, P.weeks, weeks), rounds: gws.length };
 }
 
@@ -1283,7 +1284,7 @@ export function ownAltsOf(ctx, P, w, m, all = false) {
     const r = addMove(ctx, d0, g, m.out, m.in, takenBy(ctx, P)),
       without = planBaseline(ctx, P, g);
     if (!r.problem) {
-      rg = { cmp: compare(ctx, r.ev, without), without };
+      rg = { cmp: compareDecision(ctx, P, g, r.ev, without), without };
       d = r.draft;
       bank = r.ev.gws.find((s) => s.gw === g)?.bank ?? 0;
     }
@@ -1301,7 +1302,7 @@ export function ownAltsOf(ctx, P, w, m, all = false) {
             return [];
           const r = addMove(ctx, d, g, m.out, id, takenBy(ctx, P));
           if (r.problem || (cut && addMove(ctx, d0, g, m.out, id).problem)) return [];
-          return [{ out: m.out, in: id, cmp: compare(ctx, r.ev, rg.without) }];
+          return [{ out: m.out, in: id, cmp: compareDecision(ctx, P, g, r.ev, rg.without) }];
         })
         .sort((a, b) => b.cmp.delta - a.cmp.delta);
     const model = measure([...new Set([...modelMoves(P, g).values()].filter((x) => x.out === m.out).map((x) => x.in))]);
@@ -1383,7 +1384,7 @@ export function otherUseOf(ctx, P, w, m) {
         continue;
       const r = addYours(ctx, P, g, x.out, x.in, rg.dWithout, takenBy(ctx, P));
       if (r.problem) continue;
-      const cmp = compare(ctx, r.ev, rg.without);
+      const cmp = compareDecision(ctx, P, g, r.ev, rg.without);
       if (!best || cmp.delta > best.cmp.delta) best = { out: x.out, in: x.in, cmp };
     }
   }
@@ -1426,7 +1427,7 @@ export function whenOf(ctx, P, m) {
     if (!wx || inkAt(ctx, P, x) || squadWeek(wx) || inkAt(ctx, P, g)) return no;
     const r = addMove(ctx, d, x, m.out, m.in);
     if (r.problem) return no;
-    const c = compare(ctx, r.ev, without);
+    const c = compareDecision(ctx, P, x, r.ev, without);
     return { gw: x, ok: true, current, delta: c.delta, label: c.label };
   });
 }
@@ -1985,7 +1986,7 @@ export function rowGains(ctx, P, w) {
     ms.map((m, k) => [
       `${m.out}>${m.in}`,
       {
-        cmp: compare(ctx, evs[k + 1], evs[k]),
+        cmp: compareDecision(ctx, P, g, evs[k + 1], evs[k]),
         hit: Math.max(0, hitsAt(evs[k + 1]) - hitsAt(evs[k])),
         withIt: evs[k + 1],
         without: evs[k],
@@ -2018,8 +2019,8 @@ export function whenOnBase(weeks, head = null) {
  *  as taken (asTaken). `base`: the same two plans with his forecast → compare + {base}. */
 export function ifMisses(ctx, P, g, m, dWith, dWithout) {
   const score = { xp: (id, x) => (id === m.in && x === g ? 0 : P.L.xp(id, x)), fixedLineups: true };
-  const base = compare(ctx, asTaken(ctx, P, dWith, g), asTaken(ctx, P, dWithout, g)).delta;
-  return { ...compare(ctx, asTaken(ctx, P, dWith, g, score), asTaken(ctx, P, dWithout, g, score)), base };
+  const base = compareDecision(ctx, P, g, asTaken(ctx, P, dWith, g), asTaken(ctx, P, dWithout, g)).delta;
+  return { ...compareDecision(ctx, P, g, asTaken(ctx, P, dWith, g, score), asTaken(ctx, P, dWithout, g, score)), base };
 }
 
 /**

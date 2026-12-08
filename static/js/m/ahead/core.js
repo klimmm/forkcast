@@ -50,8 +50,11 @@ export const num = (v) => (v === null || v === undefined || v === '' || !Number.
 export const ids = (xs) => (Array.isArray(xs) ? xs.map(Number).filter(Number.isFinite) : []);
 export const sum = (xs) => xs.reduce((s, x) => s + x, 0);
 export const span = (gws) => COPY.span(gws);
-/** One plan-length of available forecast weeks starting at the selected gameweek. */
-export const ownWeeks = (P, g) => P.d.players.horizon.filter((x) => x >= g && x <= E.LAST_ROUND).slice(0, P.gws.length);
+/** The forecast weeks in the active solver scoring window (`--w`). */
+export function solverWeeks(P, from, weeks = P.d.players.horizon) {
+  const lookahead = P.d.lookahead ?? P.b?.meta?.lookahead ?? 4;
+  return weeks.filter((gw) => gw >= from && gw <= E.LAST_ROUND).slice(0, lookahead);
+}
 /**
  * The wait line (owner, 2026-10-28), every wait told one way: verb in ink at 600 ("Planning", "Planning"), then what,
  * how far and the clock, the longest that fits whole, never an ellipsis (calls.waitLines); a bar on the container's
@@ -672,6 +675,12 @@ export function inputsOf(ctx) {
 export const inputs = inputsOf;
 /** calls.compare: the one measure. */
 export const compare = (ctx, a, b) => compareIn(inputs(ctx), a, b);
+/** An evaluated plan’s net points within the selected comparison weeks. */
+export const decisionPoints = (ev, gws) => sum(ev.gws.filter((w) => gws.includes(w.gw)).map((w) => w.points));
+/** Compare a gameweek decision over the solver window using the weeks both plans cover. */
+export function compareDecision(ctx, P, g, a, b) {
+  return compareIn(inputs(ctx), a, b, solverWeeks(P, g));
+}
 /** calls.counted: a choice's number, the solver's own count over GW g's window where solved roads a and b carry it. */
 export const ownCount = (ctx, cmp, a, b, g) => countedIn(inputs(ctx), cmp, a, b, g);
 
@@ -815,12 +824,13 @@ export function addMove(ctx, draft, g, out, inn, measure = null) {
 
 /** `measure(d, from)` → evaluate's state (default: estimate); takenBy for a number the tap or your row must give. */
 export function bestOf(ctx, drafts, from, measure = null) {
+  const gws = solverWeeks(info(ctx), from);
   return drafts
     .map((d) => {
       const ev = measure ? measure(d, from) : estimate(ctx, d, from);
-      return { draft: d, ev, problem: problemOf(ctx, ev, from) };
+      return { draft: d, ev, problem: problemOf(ctx, ev, from), points: decisionPoints(ev, gws) };
     })
-    .sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || b.ev.total - a.ev.total)[0];
+    .sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || b.points - a.points)[0];
 }
 
 /** Players plan view P moves (sells or buys) in GW g or later: Set(id). A new move of one in GW g would silently change

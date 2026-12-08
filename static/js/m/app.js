@@ -99,6 +99,10 @@ const numericOverride = (key) => {
   const saved = api.local.get(key);
   return saved == null ? null : Number(saved);
 };
+const readLookahead = (standard) => {
+  const saved = numericOverride(LOOKAHEAD_KEY);
+  return saved === standard ? null : saved;
+};
 const GAP_KEY = 'fc:gap2';
 // Settings → Solve ahead (owner, 2026-11-11: "a switch so it makes no pre-solve and every solve is on request - by default
 // without pre-solve"): '1' on, else off
@@ -713,7 +717,7 @@ function accept(entry, b, { at = Date.now(), offline = false, snapshot = false }
       ...derive(b, at),
       gap: gapOf(),
       hitCost: numericOverride(HIT_COST_KEY),
-      lookahead: numericOverride(LOOKAHEAD_KEY),
+      lookahead: readLookahead(b.meta?.lookahead),
     };
     const gw = store.get('gw');
     if (
