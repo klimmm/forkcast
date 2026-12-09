@@ -836,7 +836,7 @@ export function ticketPart(V) {
       // Bench Boost and Triple Captain leave the same week's transfers available. Once asked, use the regular
       // transfer suggestion flow.
       const cmp = chipGain(ctx, P, g);
-      block.classList.toggle('ah-chip-ready', !!cmp && !P.healing);
+      block.classList.toggle('ah-chip-ready', !!cmp);
       const changes = chipSquad ? lineRow(plural(w.moves.length, 'change')) : null;
       const gain = cmp
         ? moveLine(ctx, cmp.delta, false, cmp.gws.length, COPY.planVs(true), true, shownDelta(cmp), null, {
@@ -906,13 +906,15 @@ export function ticketPart(V) {
             ? 'Choosing a player'
             : M?.live
               ? 'Live week'
-              : solving
-                ? 'Calculating'
-                : yours.length
-                  ? 'Your transfers'
-                  : wanted && ans
-                    ? 'Save transfers'
-                    : 'Suggestion not requested',
+              : block.classList.contains('ah-chip-ready')
+                ? chipName(w.chip)
+                : solving
+                  ? 'Calculating'
+                  : yours.length
+                    ? 'Your transfers'
+                    : wanted && ans
+                      ? 'Save transfers'
+                      : 'Suggestion not requested',
     });
     // Keep the week's buttons through repaints so a solve landing cannot take their taps.
     if (S.doors?.g !== g || S.doors.editable !== P.editable) {

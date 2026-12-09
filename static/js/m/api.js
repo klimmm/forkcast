@@ -258,6 +258,8 @@ const post = (path, body, opts) => request('POST', path, { ...opts, body: body ?
 // ---------------------------------------------------------------- endpoints
 
 export const getMeta = () => get('/api/meta');
+export const GUEST_ENTRY = '-1';
+export const openFreshSquad = (key, signal) => post('/api/m/fresh-squad', { key }, { signal });
 /**
  * The phone's world for one entry (§7.4; api/mobile.py bundle). refresh → refetch the entry; have = the
  * data version held → players and seeds come back null; the prices block (calls.withPrices) always comes. hl = the

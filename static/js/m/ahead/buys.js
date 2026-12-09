@@ -341,7 +341,7 @@ export const choosable = (ctx, b) =>
     ? subChoices(ctx, plan(ctx), b.g, b.id).map((c) => c.id)
     : replaceable(ctx, b.id, b.g).map((x) => x.out);
 export const canChooseSub = (ctx, P, id, g) =>
-  !!P?.editable && !inkAt(ctx, P, g) && !squadWeek(weekOf(P, g)) && subChoices(ctx, P, g, id).length > 0;
+  !!P?.editable && !inkAt(ctx, P, g) && subChoices(ctx, P, g, id).length > 0;
 /** A sub on the pitch (owner, 2026-11-12, "highlight players to choose to replace on pitch when sub instead of showing
  *  list"): player `id` of GW g's lineup chosen, the pitch lights who he can swap with (subChoices); a tap on one makes
  *  the sub (replaceWith). Choosing restores the plan’s own lineup before highlighting its legal swaps. → bool */

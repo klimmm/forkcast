@@ -64,6 +64,7 @@ import * as kits from '../plan/kits.js';
 import * as pitch from '../plan/pitch.js';
 import * as ui from '../ui.js';
 import { fill, fmt, h } from '../ui.js';
+import { buildFreshSquad, freshSquad } from './fresh-squad.js';
 import * as api from './api.js';
 import * as calls from './calls.js';
 import { attach, release as releaseMemory } from './memory.js';
@@ -103,6 +104,27 @@ const readLookahead = (standard) => {
   const saved = numericOverride(LOOKAHEAD_KEY);
   return saved === standard ? null : saved;
 };
+let guestBuildController = null;
+async function rebuildGuest(lookahead) {
+  if (guestBuildController) return;
+  const controller = new AbortController();
+  guestBuildController = controller;
+  const { signal } = controller;
+  store.set('guestBuild', { pending: true });
+  try {
+    const built = await buildFreshSquad(lookahead, signal);
+    if (!built || signal.aborted || store.get('entry') !== api.GUEST_ENTRY) return;
+    api.local.set(LOOKAHEAD_KEY, lookahead == null ? null : String(lookahead));
+    await loader.load({ manual: true });
+    store.set('guestBuild', null);
+  } catch (error) {
+    if (!signal.aborted) {
+      store.set('guestBuild', { error: error instanceof Error ? error.message : api.plain(error) });
+    }
+  } finally {
+    if (guestBuildController === controller) guestBuildController = null;
+  }
+}
 const GAP_KEY = 'fc:gap2';
 // Settings → Solve ahead (owner, 2026-11-11: "a switch so it makes no pre-solve and every solve is on request - by default
 // without pre-solve"): '1' on, else off
@@ -255,6 +277,10 @@ const ctx = {
     else if (hadHorizon) void ctx.refresh();
   },
   setSolverOption: (option, value) => {
+    if (option === 'lookahead' && ctx.bundle?.guest) {
+      if ((ctx.data?.lookahead ?? null) !== value) void rebuildGuest(value);
+      return;
+    }
     const key = { hitCost: HIT_COST_KEY, lookahead: LOOKAHEAD_KEY }[option];
     api.local.set(key, value == null ? null : String(value));
     const data = store.get('data');
@@ -936,7 +962,19 @@ function showConnect({ error = '', tone = '', retry = null, value = '' } = {}) {
   showGate(
     h('div.m-wordmark', null, h('h1', null, 'Forkcast')),
     // an error sits right under its field
-    h('div.m-form', null, picker.el, err, h('div.m-go', null, go), where),
+    h(
+      'div.m-form',
+      null,
+      picker.el,
+      err,
+      h('div.m-go', null, go),
+      where,
+      h(
+        'button.m-secondary',
+        { type: 'button', onClick: () => showGate(freshSquad(showConnect, firstLoad, readLookahead(null))) },
+        'Build a fresh squad',
+      ),
+    ),
     finder,
     h('div.m-prog', { 'aria-live': 'polite' }),
     picker.recent,
@@ -955,6 +993,9 @@ function showConnect({ error = '', tone = '', retry = null, value = '' } = {}) {
 function signOut() {
   const entry = store.get('entry');
   if (!entry) return null;
+  guestBuildController?.abort();
+  guestBuildController = null;
+  store.set('guestBuild', null);
   const name =
     store.get('bundle')?.entry?.team_name ||
     api.recent.list().find((r) => String(r.entry_id) === String(entry))?.team_name ||
@@ -1076,13 +1117,14 @@ function factPanel(el, lines, one = lines?.at(-1)) {
 /** @param {string | number} entryId @param {FinderTransfer} [transfer] */
 async function firstLoad(entryId, transfer) {
   const entry = String(entryId);
+  const guest = entry === api.GUEST_ENTRY;
   const my = ++loading;
   store.set('finderMessage', null);
   clearTimeout(loader.timer);
   // Change team from a team on screen: a failed lookup goes back to that team, its reason in a toast (Retry where it
   // may work next time)
   const was = gate.hidden && store.get('bundle') ? store.get('entry') : null;
-  if (gate.hidden) showConnect({ value: entry });
+  if (gate.hidden) showConnect({ value: guest ? '' : entry });
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   gate.classList.add('loading');
   const go = $('.m-go .m-primary', gate);
@@ -1097,7 +1139,11 @@ async function firstLoad(entryId, transfer) {
   const show = (b) => {
     fill(
       prog,
-      h('p.m-prog-t.m-num', null, b ? planning(b?.meta ? horizonOf(b.meta) : null) : `Finding team ${entry}…`),
+      h(
+        'p.m-prog-t.m-num',
+        null,
+        b ? planning(b?.meta ? horizonOf(b.meta) : null) : guest ? 'Opening Plan Ahead…' : `Finding team ${entry}…`,
+      ),
       h('div.m-bar', { 'aria-hidden': 'true' }, h('i.m-eta.sweep')),
       b?.state === 'updating' ? h('p.m-prog-t.warn', null, calls.COPY.updating) : null,
       facts,
@@ -1113,7 +1159,7 @@ async function firstLoad(entryId, transfer) {
       ui.toast(api.plain(e, { entry }), 'warn', retry ? { action: { label: 'Retry', onClick: retry } } : {});
       return;
     }
-    showConnect({ error: api.plain(e, { entry }), retry, value: entry });
+    showConnect({ error: api.plain(e, { entry }), retry, value: guest ? '' : entry });
   };
   show(null);
   // a slow tunnel's first bundle (api.FIRST_BUNDLE_TIMEOUT_MS) is on its way: said under the line after SLOW_MS
@@ -1230,7 +1276,7 @@ async function applyFinderTransfers({ gw, source, target }, current) {
  *  ctx.reveal). */
 async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   store.set('entry', entry);
-  api.recent.add(entry, b.entry || {});
+  if (!b.guest) api.recent.add(entry, b.entry || {});
   drop();
   loader.last = '';
   loader.plan = { v: undefined, at: NaN };
