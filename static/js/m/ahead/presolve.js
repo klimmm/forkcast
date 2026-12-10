@@ -4,19 +4,7 @@ import * as E from '../../plan/engine.js';
 import { solveGap } from '../api.js';
 import { fmt, chipName } from '../../ui.js';
 import { COPY, hitCap, shownDelta, statusText, windowWeeks } from '../calls.js';
-import {
-  SOLVES,
-  SWAPS,
-  attach,
-  pinSell,
-  pinHits,
-  pinRefusal,
-  pinRoll,
-  isRoll,
-  isExact,
-  rollKeeps,
-  solveKept,
-} from '../memory.js';
+import { SOLVES, SWAPS, attach, pinSell, pinHits, pinRefusal, pinRoll, isRoll, isExact, rollKeeps } from '../memory.js';
 import {
   MINUS,
   WHY_SHEET,
@@ -79,7 +67,6 @@ import {
   keptFrom,
   removeRule,
   ruleOf,
-  sellOut,
   toastOf,
   withPoints,
   withTaken,
@@ -102,7 +89,6 @@ import {
   forkKept,
   forkPump,
   forkRead,
-  earlierWeeksPin,
   forkValues,
   modelMoves,
   planBaseline,
@@ -112,7 +98,7 @@ import {
   takenBy,
   weekRollOf,
 } from './plans.js';
-import { choosing, setChoice, freedBy, lineupMoved, gwMode, inkAt, isLive } from './buys.js';
+import { freedBy, lineupMoved, gwMode, inkAt, isLive } from './buys.js';
 import { plPays, squadWeek } from './pieces.js';
 import { rulesOf } from './screen.js';
 
@@ -206,6 +192,7 @@ export const manualSales = (P, g) =>
     (p) =>
       p.kind === 'sell' && p.in != null && Number(p.gw) === g && (p.manual || p.must?.some(([, , end]) => end > g)),
   );
+export const pendingSales = (P, g) => P.pins.filter((p) => p.awaitingBuyer && Number(p.gw) === g);
 const suggestionKey = (P, g) =>
   JSON.stringify([P.entry, g, weekOf(P, g)?.chip ?? null, manualSales(P, g).map((p) => [p.player, p.in, p.at])]);
 /** The weeks whose card shows a transfer though the plan rolls them (their Show a transfer, AHEAD.showing; owner, 2026-11-06:
@@ -223,7 +210,7 @@ export const showSuggestion = (P, g, on = true) => {
   PAIR.rev++;
 };
 /** …by your tap on Show suggestion (its Previous back to the choice). */
-export const tappedSuggestion = (P, g) => AHEAD.suggested.has(suggestionKey(P, g));
+export const tappedSuggestion = (P, g) => pendingSales(P, g).length > 0 || AHEAD.suggested.has(suggestionKey(P, g));
 /** Your last tap on this team has asked the 6 it may (SOLVE_MAX). No tap yet is no action, nor the tap that opened it, a
  *  load like any other: its own solves spent the 6 and left Make the swap and Show another unsolved (owner, 2026-11-05,
  *  "Yes, full preparation"). */
@@ -338,48 +325,6 @@ function askOf(ctx, P, t, src) {
     ref,
     ...(src === 'next' && t.kind === 'take' ? { said: 'Transfer preview' } : {}),
   };
-}
-
-/** Keep the weeks before the offer as the standard week suggestion does. */
-export function saleSuggestionTap(ctx, P, g, out, refusals = []) {
-  const extra = [...earlierWeeksPin(P, g), ...refusals];
-  return { kind: 'sell', gw: g, to: g, hold: false, run: () => sellOut(ctx, g, out), extra };
-}
-
-async function saleSuggestion(ctx, P, g, out, refusals) {
-  const ask = askOf(ctx, P, saleSuggestionTap(ctx, P, g, out, refusals), 'sheet');
-  if (!ask) return { suggestion: null, exhausted: false };
-  const cached = memOf(ctx).solvedRoad(ask.values) ?? answeredBy(P, ask.key, ask.values);
-  const result = cached
-    ? { road: cached, error: null }
-    : await solveKept(ctx.api, { entry: Number(P.entry), purpose: 'wish', values: ask.values });
-  if (!result.road) return { suggestion: null, exhausted: result.error?.code === 'infeasible' };
-  const planned = planOfRoad(ctx, P, result.road, g, draftOf(ctx));
-  if (!planned?.choice.moves.some((move) => move.out === out)) return { suggestion: null, exhausted: true };
-  if (!planned.plan) return { suggestion: null, exhausted: false };
-  const pl = { ...planned.plan, state: 'ready', road: result.road, choice: planned.choice };
-  return { suggestion: { pl, refusals }, exhausted: false };
-}
-
-export async function requestSaleSuggestion(ctx, g, out, sale = null) {
-  const P = plan(ctx);
-  if (!P?.editable || (sale && (sale.pending || choosing(ctx, P) !== sale))) return;
-  const refusals = [...(sale?.refusals ?? [])];
-  if (sale?.pl) refusals.push(pinRefusal(sale.pl.choice.moves, g));
-  const previous = sale?.pl ? sale : null;
-  const base = { kind: 'sell', P, g, out };
-  const pending = setChoice(ctx, P, { ...base, pending: true, previous });
-  const current = () => choosing(ctx, plan(ctx)) === pending;
-  const fail = (exhausted = false) =>
-    sale?.pl
-      ? { ...sale, exhausted, error: exhausted ? null : COPY.unfinished }
-      : { ...base, failed: exhausted ? 'infeasible' : 'error' };
-  try {
-    const { suggestion, exhausted } = await saleSuggestion(ctx, P, g, out, refusals);
-    if (current()) setChoice(ctx, P, suggestion ? { ...base, ...suggestion, previous } : fail(exhausted));
-  } catch {
-    if (current()) setChoice(ctx, P, fail());
-  }
 }
 
 /** Source `src`'s taps (most likely first) on plan view P: the first PRESOLVE_MAX[src] that make a solve asked; those
@@ -1013,9 +958,15 @@ function rootValues(ctx, P, g, extra = [], drop = []) {
   drop = [...drop, ...P.pins.filter((p) => p.kind === 'notfor' && Number(p.gw) > g).map((p) => p.id)];
   // (solved to GW g alone, `to`, as a choice's (forkValues): only its GW-g moves are read, the weeks after it your
   // plan's (planOfRoad); owner, 2026-11-03, "why anytime goes to GW11–13": the ✕ and Keep refusals 8-10 s, GW10 0.3 s)
+  const sales = pendingSales(P, g).filter((p) => !drop.includes(p.id));
+  drop.push(...sales.map((p) => p.id));
   const values = valuesFor(
     ctx,
-    [...P.gws.filter((x) => x >= g).map((x) => pinHits(cap, x)), ...extra.filter((p) => p.id !== roll)],
+    [
+      ...P.gws.filter((x) => x >= g).map((x) => pinHits(cap, x)),
+      ...sales.map((p) => ({ ...p, awaitingBuyer: false })),
+      ...extra.filter((p) => p.id !== roll),
+    ],
     [...drop, ...P.pins.filter((p) => p.id === roll).map((p) => p.id)],
   );
   return { ...noHitsFrom(P, g, values), to: g };

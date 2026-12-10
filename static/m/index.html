@@ -3547,6 +3547,7 @@ card is under "Keep" */
 .ah-solvelog.embedded { position: static; max-height: 38vh; padding: 8px; }
 .ah-solvelog > textarea { display: block; box-sizing: border-box; width: 100%; height: 30vh; margin: 2px 0 4px; background: #111; color: #FFFFFF; font: inherit; }
 .ah-solvelog > button { float: right; margin: -2px 0 2px 8px; padding: 2px 10px; border: 1px solid rgb(255 255 255 / .5); border-radius: 6px; background: none; color: #FFFFFF; font: inherit; }
+.ah-solvelog .ah-copy-command { padding: 1px 5px; border: 1px solid rgb(255 255 255 / .5); border-radius: 4px; background: none; color: #FFFFFF; font: inherit; text-indent: 0; }
 .ah-solvelog > div > div { border-top: 1px solid rgb(255 255 255 / .12); padding: 2px 0 2px 1.2em; text-indent: -1.2em; }
 .ah-solvelog > div > .solving { color: #FFD166; }
 .ah-solvelog > div > :is(.cancelled, .error, .superseded) { color: #FF8A80; }
@@ -4137,8 +4138,8 @@ one in the selected look's tint and green ring, 600, with its arrow (a second ta
 .m-banner.offline .m-banner-ic { opacity: .6; }
 
 </style>
-<meta name="forkcast-release" content="v1.3.299">
-<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=c6d11300f9","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=247b580857","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=0a783e6ce1","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=2ec4ea9193","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=204c02d9fd","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=747dc57b6d","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c67d78e6ad","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=71f7c1e749","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=9c3aa81800","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=8f2ba415f5","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7e409206a7","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8eb6ca6648","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=1ee7181189","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=5f7b55dd03","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=2f3ab8d3a4","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=c81b330f52","/js/m/app.js":"/js/m/app.js?v=66e7f6b103","/js/m/calls.js":"/js/m/calls.js?v=6407385a62","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=084ce1588a","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/fresh-squad.js":"/js/m/fresh-squad.js?v=3a21c41cc7","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=88547c7f80","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=3d38e2fe1d","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=c5c24630a0","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=da58664b76","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=79db14f924","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=e9c7a6ba96","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=986e3dda13","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=7edfa5f814","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=b86f4c37b9","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=4398d04451","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=1dcaabe4a9","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
+<meta name="forkcast-release" content="v1.3.300">
+<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=b0e81ac2e9","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=def06f1cee","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=247b580857","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=630bca2e55","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=47557c2955","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=2ec4ea9193","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=204c02d9fd","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=747dc57b6d","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c67d78e6ad","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=7e6941d2f1","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=9c3aa81800","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=8f2ba415f5","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7e409206a7","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8eb6ca6648","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=b6adcd7658","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=5f7b55dd03","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=2f3ab8d3a4","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=950d74ebad","/js/m/api.js":"/js/m/api.js?v=c81b330f52","/js/m/app.js":"/js/m/app.js?v=99fa7cec96","/js/m/calls.js":"/js/m/calls.js?v=6407385a62","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=084ce1588a","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/fresh-squad.js":"/js/m/fresh-squad.js?v=3a21c41cc7","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=88547c7f80","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=3d38e2fe1d","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=9510d56084","/js/m/memory/values.js":"/js/m/memory/values.js?v=eec329fcc2","/js/m/picker.js":"/js/m/picker.js?v=fbf8f6d59b","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=da58664b76","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=79db14f924","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=e9c7a6ba96","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=3adaee0006","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=7edfa5f814","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=b86f4c37b9","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=4398d04451","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=1dcaabe4a9","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
 </head>
 <body>
 <div class="m-app" id="app">
@@ -10079,7 +10080,7 @@ function holdOf(list = [], { A, end, owned = [] } = (
   /** @type {{A?: number, end?: number, owned?: (string|number)[]}} */
   {}
 )) {
-  const user = (list || []).filter((p) => p && p.id !== "hold");
+  const user = (list || []).filter((p) => p && p.id !== "hold" && !p.awaitingBuyer);
   const c = composePins(user, { from: A, to: end });
   const rp = user.find((p) => p.id === "road" && p.locked);
   const frozen = rp ? pinFrozen(rp, A) : [];
@@ -11038,7 +11039,7 @@ function composePins(list = [], { from = 1, to = LAST_ROUND } = {}) {
   const debts = /* @__PURE__ */ new Set();
   const implied = [];
   for (const pin of list) {
-    if (!pin) continue;
+    if (!pin || pin.awaitingBuyer) continue;
     const put = (id, g, want2) => {
       if (!cells.has(id)) cells.set(id, /* @__PURE__ */ new Map());
       const cur = cells.get(id).get(g);
@@ -11046,19 +11047,23 @@ function composePins(list = [], { from = 1, to = LAST_ROUND } = {}) {
         overridden.push({ pin: cur.pin, by: pin.id, id, gw: g, was: cur.want });
       cells.get(id).set(g, { want: want2, pin: pin.id });
     };
-    const hold = kindOf(pin) === "hold";
+    const kind = kindOf(pin);
+    const hold = kind === "hold";
+    const gw = Number(pin.gw);
+    const temporary = fh(gw) && ["sell", "slide", "wish"].includes(kind);
+    const spans = (raw) => temporary ? parseSpans(raw).filter(([, a, b]) => a <= gw && gw <= b).map(([id]) => [id, gw, gw]) : parseSpans(raw);
     const ins = /* @__PURE__ */ new Map();
-    for (const [id, a, b] of parseSpans(pin.must || [])) {
+    for (const [id, a, b] of spans(pin.must || [])) {
       for (const g of range2(Math.max(a, from), Math.min(b, to)))
         if (!fh(g) || !hold && fhIn(pin, g, a, b)) (ins.get(g) || ins.set(g, /* @__PURE__ */ new Set()).get(g)).add(id);
     }
     for (const [g, ids5] of ins)
       if (holds.has(g) && holds.get(g).pin !== pin.id && [...ids5].some((id) => !holds.get(g).ids.has(id))) release2(g);
     for (const [g, ids5] of ins) for (const id of ids5) put(id, g, "in");
-    for (const [id, a, b] of parseSpans(pin.excl || []))
+    for (const [id, a, b] of spans(pin.excl || []))
       for (const g of range2(Math.max(a, from), Math.min(b, to)))
         if (!fh(g) || !hold && fhOut(pin, g, a, b)) put(id, g, "out");
-    const g1 = kindOf(pin) === "sell" && isExact(pin) ? (num3(pin.gw) ?? 0) - 1 : -1;
+    const g1 = !temporary && kind === "sell" && isExact(pin) ? gw - 1 : -1;
     if (g1 >= from && g1 <= to) {
       let own = g1;
       while (own >= from && fh(own)) own--;
@@ -13491,9 +13496,7 @@ function mountSolveLog(ctx2, host = null) {
   let said = [];
   const copy = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy" });
   let shown2 = null;
-  copy.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    const text = [`${location.href} \xB7 ${(/* @__PURE__ */ new Date()).toISOString()}`, ...said].join("\n");
+  const copyText = (text, flash) => {
     const t = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
     t.addEventListener("click", (e) => e.stopPropagation());
     document.body.append(t);
@@ -13505,12 +13508,6 @@ function mountSolveLog(ctx2, host = null) {
       ok = false;
     }
     t.remove();
-    const flash = (w) => {
-      copy.textContent = w;
-      setTimeout(() => {
-        copy.textContent = "Copy";
-      }, 2e3);
-    };
     if (ok) return flash("Copied");
     const byHand = () => {
       shown2?.remove();
@@ -13522,6 +13519,15 @@ function mountSolveLog(ctx2, host = null) {
     };
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => flash("Copied"), byHand);
     else byHand();
+  };
+  copy.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    copyText([`${location.href} \xB7 ${(/* @__PURE__ */ new Date()).toISOString()}`, ...said].join("\n"), (status2) => {
+      copy.textContent = status2;
+      setTimeout(() => {
+        copy.textContent = "Copy";
+      }, 2e3);
+    });
   });
   let cleared = 0;
   const clear = Object.assign(document.createElement("button"), { type: "button", textContent: "Clear" });
@@ -13596,12 +13602,26 @@ function mountSolveLog(ctx2, host = null) {
     said = [head, ...all.map(full)];
     list.replaceChildren(
       Object.assign(document.createElement("b"), { textContent: head }),
-      ...all.slice(0, 30).map(
-        (x) => Object.assign(document.createElement("div"), {
+      ...all.slice(0, 30).map((x) => {
+        const row = Object.assign(document.createElement("div"), {
           className: live(x) ? "solving" : x.state === "done" ? "solved" : x.state,
           textContent: full(x)
-        })
-      )
+        });
+        if (!x.baked && x.flags?.length) {
+          const command = ["python", "-u", "ml/solver/main.py", ...x.flags].map(shellArg).join(" ");
+          const button = Object.assign(document.createElement("button"), {
+            type: "button",
+            className: "ah-copy-command",
+            textContent: "Copy command"
+          });
+          button.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            copyText(command, (status2) => ctx2.ui.toast(status2 === "Copied" ? "Command copied" : "Command selected"));
+          });
+          row.append(" ", button);
+        }
+        return row;
+      })
     );
   };
   ask();
@@ -13614,7 +13634,7 @@ function mountSolveLog(ctx2, host = null) {
     el.remove();
   };
 }
-var HIDDEN_FLAG, PLAYER_FLAG, namedFlag;
+var HIDDEN_FLAG, PLAYER_FLAG, namedFlag, shellArg;
 var init_solvelog = __esm({
   "js/m/ahead/solvelog.js"() {
     init_values();
@@ -13624,6 +13644,7 @@ var init_solvelog = __esm({
     HIDDEN_FLAG = /^--(entry|poll-max-age)=/;
     PLAYER_FLAG = /^--(must-have|exclude|not-for-gw|for-gw|[a-z-]*(keep|sell|buy|captain|vice|bench)[a-z-]*)=/;
     namedFlag = (L2, f) => L2 && PLAYER_FLAG.test(f) ? f.replace(/=(.*)$/, (_, v) => `=${v.replace(/\d{4,}/g, (id) => L2.has(Number(id)) ? L2.name(Number(id)) : id)}`) : f;
+    shellArg = (arg) => /^[\w@%+=:,./-]+$/.test(arg) ? arg : `'${arg.replaceAll("'", "'\\''")}'`;
   }
 });
 
@@ -13984,7 +14005,7 @@ function bringIn(ctx2, id, g, bp) {
 }
 function pitchChoice(ctx2, P, g = null) {
   const pick = choosing(ctx2, P, g);
-  return pick?.kind === "sell" || pick?.bp || pick?.pending ? null : pick;
+  return pick?.bp || pick?.pending ? null : pick;
 }
 function setChoice(ctx2, P, choice) {
   const pick = { ...choice, team: teamKey(P) };
@@ -14402,7 +14423,7 @@ var init_buys = __esm({
       const b = ctx2.store.get("bringing");
       return b && P && b.team === teamKey(P) && (!b.P || sameView(b.P, P)) && (g == null || b.g === g) ? b : null;
     };
-    choiceCanReset = (pick) => !!pick && (pick.kind === "sell" || !!pick.previous);
+    choiceCanReset = (pick) => !!pick?.previous;
     stopChoosing = (ctx2) => ctx2.store.set("bringing", null);
     replaceable = (ctx2, id, g) => saleOptions(ctx2, id, g).filter((x) => !x.problem || x.problem.code === "budget").map((x) => ({ out: x.out, short: x.problem?.short ?? 0 }));
     choosable = (ctx2, b) => b.kind === "sub" ? subChoices(ctx2, plan(ctx2), b.g, b.id).map((c) => c.id) : replaceable(ctx2, b.id, b.g).map((x) => x.out);
@@ -19865,12 +19886,14 @@ function ticketPart(V) {
       setGw(next);
     }) : null;
     const who2 = choosing(ctx2, P, g);
-    const sale = who2?.kind === "sell" ? who2 : null;
     let after = null;
+    const sales = pendingSales(P, g);
     const asked = tappedSuggestion(P, g);
     const refused = P.pins.findLast((p) => Number(p.gw) === g && (p.kind === "notfor" || asked && p.fromSuggestion));
     const swaps = M2?.sq ? 0 : w.moves.filter((m) => pinOfMove(P, { ...m, gw: g })).length, last = cardUndo(ctx2, g);
-    const best = tk.find((t) => t.matches(".mv.lead")), ans = tk.find((t) => t.matches(".ah-ans"));
+    const best = tk.find(
+      (t) => t.matches(".mv.lead") && sales.every((p) => t.move?.e.adds.some((m) => m.out === Number(p.player)))
+    ), ans = tk.find((t) => t.matches(".ah-ans"));
     const none = !best && !!ans && showingAt(P, g) && !!M2?.settled && !M2.shownOut;
     const showing = !swaps && !refused && showingAt(P, g) && !none && (!best || !!best.move?.pl?.forced), shown2 = showing && !last;
     const backButton = (row, run, words = COPY.previous, back = true) => h(
@@ -20002,7 +20025,7 @@ function ticketPart(V) {
       }
       if (placed) after = inPlaces(w, [placed]);
     };
-    const showFailure = (reason, retry = null) => {
+    const showFailure = (reason) => {
       const inf = reason === "infeasible";
       if (yours.length) made();
       else {
@@ -20013,30 +20036,8 @@ function ticketPart(V) {
         inf ? yours.length ? COPY.infeasible(g) : COPY.unchanged : COPY.unfinished,
         yours.length === 1 ? yours[0] : null
       );
-      if (retry) left = askLeft("tk:suggest-sale", retry);
     };
-    const saleOffer = (() => {
-      if (!sale?.pl || sale.pending) return null;
-      const { pl } = sale;
-      clearTimeout(S.swapAsk);
-      S.swapAsk = setTimeout(() => presolveSwap(ctx2, P, g, pl));
-      const { preview, pts: pts2, rounds } = swapForecast(ctx2, P, g, pl);
-      return {
-        candidate: { e: planBack(P, g, pl), pl },
-        preview,
-        pts: pts2,
-        rounds,
-        vs: COPY.planVs(true),
-        another: () => requestSaleSuggestion(ctx2, g, sale.out, sale),
-        exhausted: sale.exhausted,
-        notice: sale.exhausted ? COPY.noOtherPurchase : sale.error,
-        take: () => {
-          if (choosing(ctx2, plan(ctx2), g) !== sale) return;
-          if (addPlan(ctx2, g, pl)) stopChoosing(ctx2);
-        }
-      };
-    })();
-    const constrained = purchaseOffer(ctx2, P, who2) ?? saleOffer;
+    const constrained = purchaseOffer(ctx2, P, who2);
     const offerState = { current: null };
     const offer = (result) => {
       offerState.current = result;
@@ -20055,7 +20056,7 @@ function ticketPart(V) {
       const moves = e.adds, own = pl.road?.weeks?.find((x) => Number(x.gw) === g);
       after = result.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
       diagnosticComparison = { gain: pts2, rounds, vs };
-      const alternatives = moves.length < 2 || who2 && !sale ? null : () => (M2?.plans ?? []).flatMap((single) => {
+      const alternatives = moves.length < 2 || who2 ? null : () => (M2?.plans ?? []).flatMap((single) => {
         if (single.state !== "ready" || single.refRow || Object.keys(single.choice.chips ?? {}).length)
           return [];
         const { adds, taken } = planBack(P, g, single);
@@ -20139,8 +20140,6 @@ function ticketPart(V) {
       left = btn("alt", COPY.bringCancel, "tk:cancel", () => stopChoosing(ctx2));
     } else if (who2?.pending) {
       wait2();
-    } else if (sale?.failed) {
-      showFailure(sale.failed, () => requestSaleSuggestion(ctx2, g, sale.out, sale));
     } else if (who2 && !constrained) {
       const pr = P.L.price(who2.id);
       title = COPY.bringWho(P.L.name(who2.id));
@@ -20196,11 +20195,11 @@ function ticketPart(V) {
       right = next ? onward : null;
     }
     showDiagnostics(ctx2, P, w, {
-      asked: asked || !!sale,
-      wanted: wanted || !!sale,
+      asked,
+      wanted,
       offerable: !!offerState.current,
       solving: who2 ? !!who2.pending : solving,
-      failed: sale ? sale.failed : failed2,
+      failed: failed2,
       short: !!short,
       freeLeft,
       refused,
@@ -20211,7 +20210,7 @@ function ticketPart(V) {
         pl,
         moves: pl.choice.moves.filter((m) => !w.moves.some((y) => y.out === m.out && y.in === m.in))
       })),
-      status: offerState.current ? "Suggestion" : who2?.pending ? "Calculating" : who2 && !sale ? "Choosing a player" : M2?.live ? "Live week" : block.classList.contains("ah-chip-ready") ? chipName(w.chip) : solving ? "Calculating" : yours.length ? "Your transfers" : wanted && ans ? "Save transfers" : "Suggestion not requested"
+      status: offerState.current ? "Suggestion" : who2?.pending ? "Calculating" : who2 ? "Choosing a player" : M2?.live ? "Live week" : block.classList.contains("ah-chip-ready") ? chipName(w.chip) : solving ? "Calculating" : yours.length ? "Your transfers" : wanted && ans ? "Save transfers" : "Suggestion not requested"
     });
     if (S.doors?.g !== g || S.doors.editable !== P.editable) {
       const bring2 = bringDoor(P, g), chips2 = CHIPS_OFF ? null : chipsDoor(P, g);
@@ -20219,7 +20218,7 @@ function ticketPart(V) {
       if (chips2) chips2.textContent = COPY.playAChip;
       S.doors = { g, editable: P.editable, bring: bring2, chips: chips2 };
     }
-    const doors = who2 && !sale && !offerState.current || inkAt2(ctx2, P, g) ? null : S.doors;
+    const doors = who2 && !offerState.current || inkAt2(ctx2, P, g) ? null : S.doors;
     const bring = doors?.bring ?? null, chips = doors?.chips ?? null;
     if (chips) chips.setAttribute("aria-label", COPY.chipsSaid(g, w.chip ?? null));
     const was = P.bare?.has(g) ? tickWas(w, P.bare.get(g)) : null;
@@ -20267,7 +20266,7 @@ function ticketPart(V) {
     for (const old of block.querySelectorAll(":scope > .ah-tksug")) if (old !== sug) old.remove();
     if (sug) acts.after(sug);
     const bringLink = !bringBy ? bring : null;
-    const previousSuggestion = (who2?.previous || sale) && (() => previousChoice(ctx2, who2));
+    const previousSuggestion = who2?.previous && (() => previousChoice(ctx2, who2));
     fill(
       block.querySelector(":scope > .ah-tklinks"),
       h(
@@ -23469,6 +23468,7 @@ __export(presolve_exports, {
   pairMovesOf: () => pairMovesOf,
   pairOf: () => pairOf,
   paysBack: () => paysBack,
+  pendingSales: () => pendingSales,
   pinOfMove: () => pinOfMove,
   planTake: () => planTake,
   planTakeDraft: () => planTakeDraft,
@@ -23478,11 +23478,9 @@ __export(presolve_exports, {
   refusalRoads: () => refusalRoads,
   removeMove: () => removeMove,
   repicks: () => repicks,
-  requestSaleSuggestion: () => requestSaleSuggestion,
   rollingAt: () => rollingAt,
   rootStill: () => rootStill,
   rowGains: () => rowGains,
-  saleSuggestionTap: () => saleSuggestionTap,
   sameWindow: () => sameWindow,
   showSuggestion: () => showSuggestion,
   showTransfer: () => showTransfer,
@@ -23589,39 +23587,6 @@ function askOf(ctx2, P, t, src) {
     ref,
     ...src === "next" && t.kind === "take" ? { said: "Transfer preview" } : {}
   };
-}
-function saleSuggestionTap(ctx2, P, g, out, refusals = []) {
-  const extra = [...earlierWeeksPin(P, g), ...refusals];
-  return { kind: "sell", gw: g, to: g, hold: false, run: () => sellOut(ctx2, g, out), extra };
-}
-async function saleSuggestion(ctx2, P, g, out, refusals) {
-  const ask = askOf(ctx2, P, saleSuggestionTap(ctx2, P, g, out, refusals), "sheet");
-  if (!ask) return { suggestion: null, exhausted: false };
-  const cached2 = memOf(ctx2).solvedRoad(ask.values) ?? answeredBy(P, ask.key, ask.values);
-  const result = cached2 ? { road: cached2, error: null } : await solveKept(ctx2.api, { entry: Number(P.entry), purpose: "wish", values: ask.values });
-  if (!result.road) return { suggestion: null, exhausted: result.error?.code === "infeasible" };
-  const planned = planOfRoad2(ctx2, P, result.road, g, draftOf(ctx2));
-  if (!planned?.choice.moves.some((move) => move.out === out)) return { suggestion: null, exhausted: true };
-  if (!planned.plan) return { suggestion: null, exhausted: false };
-  const pl = { ...planned.plan, state: "ready", road: result.road, choice: planned.choice };
-  return { suggestion: { pl, refusals }, exhausted: false };
-}
-async function requestSaleSuggestion(ctx2, g, out, sale = null) {
-  const P = plan(ctx2);
-  if (!P?.editable || sale && (sale.pending || choosing(ctx2, P) !== sale)) return;
-  const refusals = [...sale?.refusals ?? []];
-  if (sale?.pl) refusals.push(pinRefusal(sale.pl.choice.moves, g));
-  const previous = sale?.pl ? sale : null;
-  const base = { kind: "sell", P, g, out };
-  const pending = setChoice(ctx2, P, { ...base, pending: true, previous });
-  const current2 = () => choosing(ctx2, plan(ctx2)) === pending;
-  const fail3 = (exhausted = false) => sale?.pl ? { ...sale, exhausted, error: exhausted ? null : COPY.unfinished } : { ...base, failed: exhausted ? "infeasible" : "error" };
-  try {
-    const { suggestion, exhausted } = await saleSuggestion(ctx2, P, g, out, refusals);
-    if (current2()) setChoice(ctx2, P, suggestion ? { ...base, ...suggestion, previous } : fail3(exhausted));
-  } catch {
-    if (current2()) setChoice(ctx2, P, fail3());
-  }
 }
 function presolve(ctx2, P, src, taps, { gw = P.A, sig = "", owner = null } = {}) {
   if (DRY || !ctx2.api?.solve || ctx2.store.get("conn")?.state === "offline") return;
@@ -23933,9 +23898,15 @@ function rootStill(was0, now0, road) {
 function rootValues(ctx2, P, g, extra = [], drop2 = []) {
   const cap2 = hitCap(P.base) ?? 2, roll = `roll:${g}`;
   drop2 = [...drop2, ...P.pins.filter((p) => p.kind === "notfor" && Number(p.gw) > g).map((p) => p.id)];
+  const sales = pendingSales(P, g).filter((p) => !drop2.includes(p.id));
+  drop2.push(...sales.map((p) => p.id));
   const values = valuesFor(
     ctx2,
-    [...P.gws.filter((x) => x >= g).map((x) => pinHits(cap2, x)), ...extra.filter((p) => p.id !== roll)],
+    [
+      ...P.gws.filter((x) => x >= g).map((x) => pinHits(cap2, x)),
+      ...sales.map((p) => ({ ...p, awaitingBuyer: false })),
+      ...extra.filter((p) => p.id !== roll)
+    ],
     [...drop2, ...P.pins.filter((p) => p.id === roll).map((p) => p.id)]
   );
   return { ...noHitsFrom(P, g, values), to: g };
@@ -24543,7 +24514,7 @@ function whyFacts(ctx2, P, g, m, withIt, without, { drafts = null, c = null, you
     better ? COPY.instead(`${nm(use.out)} \u2192 ${nm(use.in)}`, onBase(use.cmp.delta, c.delta, head), head ?? c.delta, vs) : null
   ].filter(Boolean);
 }
-var PRESOLVE_MAX, SOLVE_MAX, PRESOLVE_RATE, PRESOLVE_WINDOW_MS, DRY, AHEAD, teamOn, pressedAt, tapNow, manualSales, suggestionKey, showTransfer, showingAt, showSuggestion, tappedSuggestion, tapSpent, swapAsked, movesKey, rulesKey, tookCmp, ownIn, ownSwapIn, ownLeft, sameWindow, windowRounds, cardGain, swapAsk, swapRoad, aheadAsks, aheadWaited, owedAt, paysBack, ROOTS, clearRoots, ROOT_NARROW, sameRest, spanWeeks, buysNoneTo, sideBusy, OWN_ALTS, OWN_ALT_TRIES, OWN_ALTS_ALONE, OWNALTS, choiceGain, tiedBuy, OTHERUSE, PAIR, PAIR_AGAIN_MS, PAIR_HOLD_MS, PAIR_TAKES, PREP_BESIDE, pairChanged, goneIds, madeEarlier, wishWeeks, weekOnto, isYours, yoursTakenBack, rollingAt, pinOfMove, soldBy, boughtBy, moveSaid, ROWGAINS, onBase, pairOf, withFlag;
+var PRESOLVE_MAX, SOLVE_MAX, PRESOLVE_RATE, PRESOLVE_WINDOW_MS, DRY, AHEAD, teamOn, pressedAt, tapNow, manualSales, pendingSales, suggestionKey, showTransfer, showingAt, showSuggestion, tappedSuggestion, tapSpent, swapAsked, movesKey, rulesKey, tookCmp, ownIn, ownSwapIn, ownLeft, sameWindow, windowRounds, cardGain, swapAsk, swapRoad, aheadAsks, aheadWaited, owedAt, paysBack, ROOTS, clearRoots, ROOT_NARROW, sameRest, spanWeeks, buysNoneTo, sideBusy, OWN_ALTS, OWN_ALT_TRIES, OWN_ALTS_ALONE, OWNALTS, choiceGain, tiedBuy, OTHERUSE, PAIR, PAIR_AGAIN_MS, PAIR_HOLD_MS, PAIR_TAKES, PREP_BESIDE, pairChanged, goneIds, madeEarlier, wishWeeks, weekOnto, isYours, yoursTakenBack, rollingAt, pinOfMove, soldBy, boughtBy, moveSaid, ROWGAINS, onBase, pairOf, withFlag;
 var init_presolve = __esm({
   "js/m/ahead/presolve.js"() {
     init_engine();
@@ -24609,6 +24580,7 @@ var init_presolve = __esm({
     manualSales = (P, g) => (P.pins ?? []).filter(
       (p) => p.kind === "sell" && p.in != null && Number(p.gw) === g && (p.manual || p.must?.some(([, , end]) => end > g))
     );
+    pendingSales = (P, g) => P.pins.filter((p) => p.awaitingBuyer && Number(p.gw) === g);
     suggestionKey = (P, g) => JSON.stringify([P.entry, g, weekOf(P, g)?.chip ?? null, manualSales(P, g).map((p) => [p.player, p.in, p.at])]);
     showTransfer = (P, g, on = true) => {
       AHEAD.showing[on ? "add" : "delete"](suggestionKey(P, g));
@@ -24619,7 +24591,7 @@ var init_presolve = __esm({
       AHEAD.suggested[on ? "add" : "delete"](suggestionKey(P, g));
       PAIR.rev++;
     };
-    tappedSuggestion = (P, g) => AHEAD.suggested.has(suggestionKey(P, g));
+    tappedSuggestion = (P, g) => pendingSales(P, g).length > 0 || AHEAD.suggested.has(suggestionKey(P, g));
     tapSpent = (reserve = 0) => AHEAD.tapped !== null && AHEAD.tappedOn === teamOn() && SOLVES.asked - AHEAD.tapped >= SOLVE_MAX - reserve;
     swapAsked = (P, g) => {
       const own = AHEAD.srcs.get("week");
@@ -24987,15 +24959,15 @@ function chainOf(P, g, moves) {
   }
   return { chain, asks };
 }
-function sellFrom(ctx2, g, out, inn) {
+function sellFrom(ctx2, g, out, inn, { week = false } = {}) {
   const P = plan(ctx2);
   const r = addYours(ctx2, P, g, out, inn);
   if (r.problem) {
     toastOf(ctx2)(problemText(ctx2, r.problem, P.L.name(inn)), "warn");
     return false;
   }
-  const label = `${P.L.name(out)} \u2192 ${P.L.name(inn)} from GW${g}`;
-  const pin = pinSell(out, g, P.end, { in: inn, label });
+  const label = `${P.L.name(out)} \u2192 ${P.L.name(inn)} ${week ? "in" : "from"} GW${g}`;
+  const pin = pinSell(out, g, P.end, { in: inn, label, week });
   const { chain, asks } = sellsOn(asksOf(P), out, g);
   const taken = clashing(P, pin, asks);
   const what = withTaken(P, COPY.cameIn([P.L.name(inn)], g === P.A ? null : g), taken);
@@ -25008,6 +24980,12 @@ function sellFrom(ctx2, g, out, inn) {
     inPlace: chain[0]?.id ?? null,
     ending: (Q, prev) => endingOf(Q, prev, g, { own: out })
   });
+}
+function requestSale(ctx2, g, out) {
+  const P = plan(ctx2);
+  const label = `Sell ${P.L.name(out)} from GW${g}`;
+  const pin = { ...pinSell(out, g, P.end, { label }), awaitingBuyer: true };
+  return edit(ctx2, { pins: [pin], from: g, what: label, text: () => label });
 }
 function sellAny(ctx2, g, out) {
   const P = plan(ctx2);
@@ -25117,7 +25095,10 @@ function keep(ctx2, id, options = (
   const sales = P.weeks.filter((w) => w.gw >= a && w.gw <= b).flatMap((w) => w.moves.filter((m) => m.out === id).map((m) => ({ gw: w.gw, ...m })));
   const sc = scopeOf(pin, { start: P.A, end: P.end });
   const when2 = sc === "all weeks" ? "" : sc.startsWith("from") ? ` ${sc}` : ` in ${sc}`;
-  const taken = clashing(P, pin);
+  const taken = [
+    ...clashing(P, pin),
+    ...asksOf(P).filter((q) => q.awaitingBuyer && Number(q.player) === Number(id) && overlaps(q, pin))
+  ];
   const own = taken.filter((q) => q.kind === "sell" && Number(q.player) === Number(id) && q.in != null);
   const what = withTaken(
     P,
@@ -26768,6 +26749,7 @@ __export(ahead_exports, {
   repicks: () => repicks,
   replaceWith: () => replaceWith,
   replaceable: () => replaceable,
+  requestSale: () => requestSale,
   reroute: () => reroute,
   rescope: () => rescope,
   resetForks: () => resetForks,
@@ -28977,7 +28959,7 @@ function open4(ctx2, rawOut, rawGw) {
           presolveTaps(
             ctx2,
             [
-              () => saleSuggestionTap(ctx2, P, g, out),
+              { kind: "sell", gw: g, run: () => requestSale(ctx2, g, out) },
               ...shown2.filter((o) => !o.blocked).map(({ id: inn }) => ({
                 kind: "sell",
                 gw: g,
@@ -28998,9 +28980,9 @@ function open4(ctx2, rawOut, rawGw) {
       }
       function showSuggestion2() {
         const g = st.g;
+        if (!requestSale(ctx2, g, out)) return;
         sheet.close();
         ctx2.navigate("ahead", { gw: g }, { replace: true, top: true });
-        requestSaleSuggestion(ctx2, g, out);
       }
       function pick(o) {
         if (o.blocked && o.code === "budget") {
@@ -29071,7 +29053,6 @@ var init_replace = __esm({
     init_calls();
     init_ahead();
     init_buylist();
-    init_presolve();
     CAP = 30;
     hitsFrom = (ev, g) => ev.gws.filter((s) => s.gw >= g).reduce((n, s) => n + (s.hits || 0), 0);
     POS_WORD2 = { GK: "goalkeeper", DEF: "defender", MID: "midfielder", FWD: "forward" };
@@ -31166,17 +31147,17 @@ var SEARCH = Object.freeze({ debounceMs: 150, min: 1, max: 40, limit: 8 });
 var COPY2 = Object.freeze({
   placeholder: "Such as 41 or Let's Talk FPL",
   placeholderId: "Such as 41",
-  label: "FPL team ID or team name",
+  label: "FPL team ID, team name or manager name",
   where: "Where do I find my ID?",
   recent: "Recent",
-  none: (q) => `No team called \u201C${q}\u201D. Use your team ID.`,
+  none: (q) => `No team or manager matches \u201C${q}\u201D. Use your team ID.`,
   // one character matches whole names only (api/search.py PREFIX_MIN); thousands share some: only the ID tells them
   // apart
   named: (n, q) => `${n.toLocaleString("en")} teams are called \u201C${q}\u201D. Use your team ID.`,
   tooFast: "Searching too fast. One moment.",
   offline: "Team search isn't available. Type your team ID.",
   pick: "Pick your team from the list, or type your team ID.",
-  empty: "Type your team name or your FPL team ID.",
+  empty: "Type your team name, manager name or FPL team ID.",
   confirm: (r) => `${r.name}${r.region ? ` \xB7 ${r.region}` : ""}`,
   idOnly: (id) => `Team ID ${id}`
 });
@@ -33171,7 +33152,7 @@ async function applyFinderTransfers({ gw, source: source2, target }, current2) {
     const next = moves.find(
       (m) => !week?.moves.some(({ out, in: inn }) => out === m.out && inn === m.in) && !ahead.addYours(ctx, plan2, gw, m.out, m.in).problem
     );
-    if (!next || !ahead.sellOut(ctx, gw, next.out, next.in)) break;
+    if (!next || !ahead.sellFrom(ctx, gw, next.out, next.in, { week: true })) break;
     changed = true;
     plan2 = await settledPlan();
     if (!ahead.weekOf(plan2, gw)?.moves.some(({ out, in: inn }) => out === next.out && inn === next.in)) break;
@@ -33182,7 +33163,7 @@ async function applyFinderTransfers({ gw, source: source2, target }, current2) {
 }
 async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   store.set("entry", entry);
-  if (!b.guest) recent.add(entry, b.entry || {});
+  if (!b.guest) recent.add(entry, { ...b.entry, total: b.rank?.total ?? b.entry?.total });
   drop();
   loader.last = "";
   loader.plan = { v: void 0, at: NaN };
@@ -33240,7 +33221,7 @@ async function boot() {
 }
 boot();
 
-// ../../../../../../work/public-v1.3.299/forkcast/ui/state/releases/v1.3.299/tmpshg75973/static/js/m/entry.js
+// ../../../../../../work/public-v1.3.300/forkcast/ui/state/releases/v1.3.300/tmph8c9p77t/static/js/m/entry.js
 globalThis.__forkcastQa = () => Promise.resolve().then(() => (init_qa_mods(), qa_mods_exports));
 </script>
 </body>

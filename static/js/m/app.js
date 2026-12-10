@@ -1262,7 +1262,7 @@ async function applyFinderTransfers({ gw, source, target }, current) {
         !week?.moves.some(({ out, in: inn }) => out === m.out && inn === m.in) &&
         !ahead.addYours(ctx, plan, gw, m.out, m.in).problem,
     );
-    if (!next || !ahead.sellOut(ctx, gw, next.out, next.in)) break;
+    if (!next || !ahead.sellFrom(ctx, gw, next.out, next.in, { week: true })) break;
     changed = true;
     plan = await settledPlan();
     if (!ahead.weekOf(plan, gw)?.moves.some(({ out, in: inn }) => out === next.out && inn === next.in)) break;
@@ -1276,7 +1276,7 @@ async function applyFinderTransfers({ gw, source, target }, current) {
  *  ctx.reveal). */
 async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   store.set('entry', entry);
-  if (!b.guest) api.recent.add(entry, b.entry || {});
+  if (!b.guest) api.recent.add(entry, { ...b.entry, total: b.rank?.total ?? b.entry?.total });
   drop();
   loader.last = '';
   loader.plan = { v: undefined, at: NaN };

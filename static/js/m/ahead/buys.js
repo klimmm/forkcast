@@ -317,7 +317,7 @@ export const choosing = (ctx, P, g = null) => {
 };
 export function pitchChoice(ctx, P, g = null) {
   const pick = choosing(ctx, P, g);
-  return pick?.kind === 'sell' || pick?.bp || pick?.pending ? null : pick;
+  return pick?.bp || pick?.pending ? null : pick;
 }
 export function setChoice(ctx, P, choice) {
   const pick = { ...choice, team: teamKey(P) };
@@ -327,7 +327,7 @@ export function setChoice(ctx, P, choice) {
 export function previousChoice(ctx, pick) {
   if (choosing(ctx, plan(ctx)) === pick) ctx.store.set('bringing', pick.previous ?? null);
 }
-export const choiceCanReset = (pick) => !!pick && (pick.kind === 'sell' || !!pick.previous);
+export const choiceCanReset = (pick) => !!pick?.previous;
 export const stopChoosing = (ctx) => ctx.store.set('bringing', null);
 /** Who player `id` can replace in GW g: every sale of his position but one the club limit stops, `short` what the money
  *  lacks (saleBuy makes it all the same). → [{out, short}] */
