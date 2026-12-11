@@ -20,7 +20,6 @@ import {
 } from '../../memory.js';
 import {
   baked,
-  ids,
   inputs,
   noteRemoved,
   num,
@@ -31,6 +30,7 @@ import {
   sum,
   weekOf,
   wishDrop,
+  solverWeeks,
 } from '../core.js';
 import { addYours, pinOfMove, removeMove, repicks, withFlag } from '../presolve.js';
 import { bringIn, captainMoved, holdBuy, liftFrom, liftsLive, sayBuyProblem, takenBack } from '../buys.js';
@@ -107,15 +107,15 @@ export function chainOf(P, g, moves) {
 
 /** Sell `out` from GW g for `inn` (§5.7; memory.pinSell). The verdict names what the pick did to the rest of GW g
  *  (sideEffects); one Undo. addYours checks first: a pick that can't fit is refused before any solve. */
-export function sellFrom(ctx, g, out, inn) {
+export function sellFrom(ctx, g, out, inn, { week = false } = {}) {
   const P = plan(ctx);
   const r = addYours(ctx, P, g, out, inn);
   if (r.problem) {
     toastOf(ctx)(problemText(ctx, r.problem, P.L.name(inn)), 'warn');
     return false;
   }
-  const label = `${P.L.name(out)} → ${P.L.name(inn)} from GW${g}`;
-  const pin = pinSell(out, g, P.end, { in: inn, label });
+  const label = `${P.L.name(out)} → ${P.L.name(inn)} ${week ? 'in' : 'from'} GW${g}`;
+  const pin = pinSell(out, g, P.end, { in: inn, label, week });
   // a wish of the player you pick is said by the pick; a Keep of the one you sell, a veto of the one you pick, a Roll
   // of that GW go, named in the verdict (withTaken). Your transfer that bought him stays, its hold ending the GW before
   // (sellsOn)
@@ -136,6 +136,13 @@ export function sellFrom(ctx, g, out, inn) {
 /** Replace's "Let Forkcast choose": memory.pinSell without a pick, from GW g on; until the heal names the buy the plan
  *  before it shows (owner, 2026-10-26). Under the hold the week keeps the rest of its squad and takes one buy
  *  (memory.holdOf). */
+export function requestSale(ctx, g, out) {
+  const P = plan(ctx);
+  const label = `Sell ${P.L.name(out)} from GW${g}`;
+  const pin = { ...pinSell(out, g, P.end, { label }), awaitingBuyer: true };
+  return edit(ctx, { pins: [pin], from: g, what: label, text: () => label });
+}
+
 export function sellAny(ctx, g, out) {
   const P = plan(ctx);
   const nm = P.L.name;
@@ -283,7 +290,10 @@ export function keep(ctx, id, options = /** @type {Parameters<typeof keepPin>[2]
   const sc = scopeOf(pin, { start: P.A, end: P.end });
   const when = sc === 'all weeks' ? '' : sc.startsWith('from') ? ` ${sc}` : ` in ${sc}`;
   // what it overrules goes (a sale or a veto of him then, named in its verdict), and a keep of him whose weeks meet it
-  const taken = clashing(P, pin);
+  const taken = [
+    ...clashing(P, pin),
+    ...asksOf(P).filter((q) => q.awaitingBuyer && Number(q.player) === Number(id) && overlaps(q, pin)),
+  ];
   // The act done: "Raya kept in GW6", "Raya kept", "Raya kept from GW8"; a sale of his it takes back said with him
   // ("Saka kept in GW8 instead of Palmer": owner, 2026-10-22, two lines at most), other rules it takes back after it
   const own = taken.filter((q) => q.kind === 'sell' && Number(q.player) === Number(id) && q.in != null);
@@ -356,7 +366,7 @@ export function rescope(ctx, pin, scope) {
 
 /**
  * The buys the phone may guess for an edit: buyable players of `pos` the plan doesn't have, never one your rules keep
- * out from GW `from` on (barred) nor one of `not`, best mean xP over the planned GWs first: [id] (at most `limit`).
+ * out from GW `from` on (barred) nor one of `not`, best xP over the solver window first: [id] (at most `limit`).
  */
 export function buyCandidates(
   P,
@@ -369,7 +379,8 @@ export function buyCandidates(
 ) {
   const have = new Set(P.weeks.flatMap((w) => w.squad));
   const no = new Set([...barred(P, from), ...not.map(Number)]);
-  const gain = (r) => sum(ids(r.xp).slice(0, P.gws.length));
+  const gws = solverWeeks(P, from ?? P.A);
+  const gain = (r) => sum(gws.map((gw) => P.L.xp(Number(r.id), gw) ?? 0));
   return P.d.rows
     .filter((r) => r.buyable && P.L.pos(r.id) === pos && !have.has(Number(r.id)) && !no.has(Number(r.id)))
     .sort((a, b) => gain(b) - gain(a))

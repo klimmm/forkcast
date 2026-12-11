@@ -58,6 +58,7 @@ export {
   barringRules,
   barringRule,
   sellOut,
+  requestSale,
   liftAsk,
   removeRule,
   captain,

@@ -121,7 +121,7 @@ export function derive(b, receivedAt) {
     receivedAt,
   };
   data.lineup = squad.length ? lineupNow(e, data) : { xi: [], bench: [], captain: null, vice: null };
-  data.fpl = fplTeam(e, gw);
+  data.fpl = b.guest ? null : fplTeam(e, gw);
   try {
     data.seeds = engine.decodeSeeds(b.seeds);
   } catch (err) {

@@ -12,24 +12,23 @@ import {
   stopChoosing,
   suggestPurchase,
 } from './buys.js';
-import { adjacentWeek, freeTransfersLeft, MINUS, plan, viewOfRoadWeek, weekOf } from './core.js';
+import { adjacentWeek, freeTransfersLeft, MINUS, solverWeeks, viewOfRoadWeek, weekOf } from './core.js';
 import { showDiagnostics } from './diagnostics.js';
 import { cardUndo, keep, removeRule, takingBack, tickWas, veto } from './edits.js';
 import { chipGain, squadWeek } from './pieces.js';
 import { forkRead } from './plans/forks.js';
 import { planBack } from './plans/lit.js';
 import {
-  addPlan,
   cardGain,
   extraWeek,
   forecastGain,
   owedAt,
   owedRoad,
   presolveSwap,
+  pendingSales,
   refusalRoads,
   pinOfMove,
   undoLastTransfer,
-  requestSaleSuggestion,
   sameWindow,
   showingAt,
   showSuggestion,
@@ -38,7 +37,6 @@ import {
   tappedSuggestion,
   tookOf,
   tookSaid,
-  windowRounds,
 } from './presolve.js';
 import { fitNum, MOVE_KINDS } from './screen.js';
 
@@ -376,6 +374,7 @@ export function ticketPart(V) {
     const block = strip.querySelector(':scope > .ah-ticket'),
       waited = S.cardWait;
     S.cardWait = null;
+    block?.classList.remove('ah-chip-ready');
     if (!block || !w) {
       if (waited != null) V.paintWait();
       return;
@@ -402,14 +401,16 @@ export function ticketPart(V) {
     // did; the left button where the card has nothing else there, a word beside Reset all weeks where it does (owner,
     // 2026-11-05, "why no undo button")
     const who = choosing(ctx, P, g);
-    const sale = who?.kind === 'sell' ? who : null;
     let after = null;
+    const sales = pendingSales(P, g);
     const asked = tappedSuggestion(P, g);
     const refused = P.pins.findLast((p) => Number(p.gw) === g && (p.kind === 'notfor' || (asked && p.fromSuggestion)));
     const swaps = M?.sq ? 0 : w.moves.filter((m) => pinOfMove(P, { ...m, gw: g })).length,
       last = cardUndo(ctx, g);
     // (a transfer Show a transfer drew: its Previous back to the plan's card)
-    const best = tk.find((t) => t.matches('.mv.lead')),
+    const best = tk.find(
+        (t) => t.matches('.mv.lead') && sales.every((p) => t.move?.e.adds.some((m) => m.out === Number(p.player))),
+      ),
       ans = tk.find((t) => t.matches('.ah-ans'));
     // (Show a transfer with none to show, every row gone: the plan's card, no wait and no button that does nothing)
     const none = !best && !!ans && showingAt(P, g) && !!M?.settled && !M.shownOut;
@@ -611,7 +612,7 @@ export function ticketPart(V) {
     const yoursLine = () => {
       if (placed) return null;
       const took = tookOf(P, w),
-        from = P.gws.filter((x) => x >= g),
+        from = solverWeeks(P, g, P.gws),
         r = V.weekRoll(P, w);
       if (took?.said) {
         const pts = took.said.pts ?? forecastGain(from, took.said.before, P.weeks);
@@ -628,10 +629,11 @@ export function ticketPart(V) {
           : null;
       if (tabs != null) return moveLine(ctx, tabs, !!took?.forced, from.length, COPY.planVs(false), true, tabs);
       const win = r?.shown != null && r.counted ? sameWindow(...r.counted, g) : 0;
-      const pts = win ? r.shown : r?.pts?.delta;
+      const forecast = r?.pts ?? r;
+      const pts = win ? r.shown : forecast?.delta;
       return pts == null
         ? null
-        : moveLine(ctx, pts, !!took?.forced, win || from.length, COPY.planVsRoll, true, pts, null, {
+        : moveLine(ctx, pts, !!took?.forced, win || forecast.gws.length, COPY.planVsRoll, true, pts, null, {
             objective: win ? objectiveScore(r) : null,
           });
     };
@@ -653,7 +655,7 @@ export function ticketPart(V) {
       }
       if (placed) after = inPlaces(w, [placed]);
     };
-    const showFailure = (reason, retry = null) => {
+    const showFailure = (reason) => {
       const inf = reason === 'infeasible';
       if (yours.length) made();
       else {
@@ -664,30 +666,8 @@ export function ticketPart(V) {
         inf ? (yours.length ? COPY.infeasible(g) : COPY.unchanged) : COPY.unfinished,
         yours.length === 1 ? yours[0] : null,
       );
-      if (retry) left = askLeft('tk:suggest-sale', retry);
     };
-    const saleOffer = (() => {
-      if (!sale?.pl || sale.pending) return null;
-      const { pl } = sale;
-      clearTimeout(S.swapAsk);
-      S.swapAsk = setTimeout(() => presolveSwap(ctx, P, g, pl));
-      const { preview, pts, rounds } = swapForecast(ctx, P, g, pl);
-      return {
-        candidate: { e: planBack(P, g, pl), pl },
-        preview,
-        pts,
-        rounds,
-        vs: COPY.planVs(true),
-        another: () => requestSaleSuggestion(ctx, g, sale.out, sale),
-        exhausted: sale.exhausted,
-        notice: sale.exhausted ? COPY.noOtherPurchase : sale.error,
-        take: () => {
-          if (choosing(ctx, plan(ctx), g) !== sale) return;
-          if (addPlan(ctx, g, pl)) stopChoosing(ctx);
-        },
-      };
-    })();
-    const constrained = purchaseOffer(ctx, P, who) ?? saleOffer;
+    const constrained = purchaseOffer(ctx, P, who);
     const offerState = { current: null };
     const offer = (result) => {
       offerState.current = result;
@@ -708,7 +688,7 @@ export function ticketPart(V) {
       after = result.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
       diagnosticComparison = { gain: pts, rounds, vs };
       const alternatives =
-        moves.length < 2 || (who && !sale)
+        moves.length < 2 || who
           ? null
           : () =>
               (M?.plans ?? []).flatMap((single) => {
@@ -769,7 +749,7 @@ export function ticketPart(V) {
       S.swapAsk = setTimeout(() => presolveSwap(ctx, P, g, pl));
       const { preview } = swapForecast(ctx, P, g, pl);
       const pts = cardGain(ctx, P, g, pl),
-        rounds = windowRounds(pl.road, g) || P.gws.filter((x) => x >= g).length;
+        rounds = pl.cmp?.gws.length || solverWeeks(P, g, P.gws).length;
       const displayPts = shownDelta(pl.cmp);
       const ms = e.adds,
         vs = COPY.planVs(true);
@@ -809,8 +789,6 @@ export function ticketPart(V) {
       left = btn('alt', COPY.bringCancel, 'tk:cancel', () => stopChoosing(ctx));
     } else if (who?.pending) {
       wait();
-    } else if (sale?.failed) {
-      showFailure(sale.failed, () => requestSaleSuggestion(ctx, g, sale.out, sale));
     } else if (who && !constrained) {
       const pr = P.L.price(who.id);
       title = COPY.bringWho(P.L.name(who.id));
@@ -835,6 +813,7 @@ export function ticketPart(V) {
       // Bench Boost and Triple Captain leave the same week's transfers available. Once asked, use the regular
       // transfer suggestion flow.
       const cmp = chipGain(ctx, P, g);
+      block.classList.toggle('ah-chip-ready', !!cmp);
       const changes = chipSquad ? lineRow(plural(w.moves.length, 'change')) : null;
       const gain = cmp
         ? moveLine(ctx, cmp.delta, false, cmp.gws.length, COPY.planVs(true), true, shownDelta(cmp), null, {
@@ -877,11 +856,11 @@ export function ticketPart(V) {
       right = next ? onward : null;
     }
     showDiagnostics(ctx, P, w, {
-      asked: asked || !!sale,
-      wanted: wanted || !!sale,
+      asked,
+      wanted,
       offerable: !!offerState.current,
       solving: who ? !!who.pending : solving,
-      failed: sale ? sale.failed : failed,
+      failed,
       short: !!short,
       freeLeft,
       refused,
@@ -900,17 +879,19 @@ export function ticketPart(V) {
         ? 'Suggestion'
         : who?.pending
           ? 'Calculating'
-          : who && !sale
+          : who
             ? 'Choosing a player'
             : M?.live
               ? 'Live week'
-              : solving
-                ? 'Calculating'
-                : yours.length
-                  ? 'Your transfers'
-                  : wanted && ans
-                    ? 'Save transfers'
-                    : 'Suggestion not requested',
+              : block.classList.contains('ah-chip-ready')
+                ? chipName(w.chip)
+                : solving
+                  ? 'Calculating'
+                  : yours.length
+                    ? 'Your transfers'
+                    : wanted && ans
+                      ? 'Save transfers'
+                      : 'Suggestion not requested',
     });
     // Keep the week's buttons through repaints so a solve landing cannot take their taps.
     if (S.doors?.g !== g || S.doors.editable !== P.editable) {
@@ -920,7 +901,7 @@ export function ticketPart(V) {
       if (chips) chips.textContent = COPY.playAChip;
       S.doors = { g, editable: P.editable, bring, chips };
     }
-    const doors = (who && !sale && !offerState.current) || inkAt(ctx, P, g) ? null : S.doors;
+    const doors = (who && !offerState.current) || inkAt(ctx, P, g) ? null : S.doors;
     const bring = doors?.bring ?? null,
       chips = doors?.chips ?? null;
     if (chips) chips.setAttribute('aria-label', COPY.chipsSaid(g, w.chip ?? null));
@@ -994,7 +975,7 @@ export function ticketPart(V) {
     // top of them only took the ask off, to a made card never shown (dynamics D4), with Undo transfer beside it the row
     // ran to two lines and the card grew; owner 2026-11-10)
     const bringLink = !bringBy ? bring : null;
-    const previousSuggestion = (who?.previous || sale) && (() => previousChoice(ctx, who));
+    const previousSuggestion = who?.previous && (() => previousChoice(ctx, who));
     fill(
       block.querySelector(':scope > .ah-tklinks'),
       h(

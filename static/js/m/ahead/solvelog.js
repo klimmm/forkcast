@@ -18,6 +18,8 @@ const namedFlag = (L, f) =>
     ? f.replace(/=(.*)$/, (_, v) => `=${v.replace(/\d{4,}/g, (id) => (L.has(Number(id)) ? L.name(Number(id)) : id))}`)
     : f;
 
+const shellArg = (arg) => (/^[\w@%+=:,./-]+$/.test(arg) ? arg : `'${arg.replaceAll("'", "'\\''")}'`);
+
 export function mountSolveLog(ctx, host = null) {
   const setting = new URLSearchParams(location.search).get('solves');
   if (setting === '0' || (!host && setting !== '1') || document.querySelector('.ah-solvelog')) return;
@@ -45,9 +47,7 @@ export function mountSolveLog(ctx, host = null) {
   // (first the copy inside the tap itself, then the clipboard's; a browser that allows neither, as the Claude app's
   // pane, gets the text shown selected in the panel, to copy by hand)
   let shown = null;
-  copy.addEventListener('click', (ev) => {
-    ev.stopPropagation();
-    const text = [`${location.href} · ${new Date().toISOString()}`, ...said].join('\n');
+  const copyText = (text, flash) => {
     const t = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
     t.addEventListener('click', (e) => e.stopPropagation());
     document.body.append(t);
@@ -59,12 +59,6 @@ export function mountSolveLog(ctx, host = null) {
       ok = false;
     }
     t.remove();
-    const flash = (w) => {
-      copy.textContent = w;
-      setTimeout(() => {
-        copy.textContent = 'Copy';
-      }, 2000);
-    };
     if (ok) return flash('Copied');
     const byHand = () => {
       shown?.remove();
@@ -76,6 +70,15 @@ export function mountSolveLog(ctx, host = null) {
     };
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => flash('Copied'), byHand);
     else byHand();
+  };
+  copy.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    copyText([`${location.href} · ${new Date().toISOString()}`, ...said].join('\n'), (status) => {
+      copy.textContent = status;
+      setTimeout(() => {
+        copy.textContent = 'Copy';
+      }, 2000);
+    });
   });
   // (Clear: the team's list emptied where it is kept, on the server, so a reload starts from it too; owner, 2026-11-03,
   // "add button clear next to copy", "why it increased to 15 after i cleared and reload")
@@ -204,12 +207,26 @@ export function mountSolveLog(ctx, host = null) {
     said = [head, ...all.map(full)];
     list.replaceChildren(
       Object.assign(document.createElement('b'), { textContent: head }),
-      ...all.slice(0, 30).map((x) =>
-        Object.assign(document.createElement('div'), {
+      ...all.slice(0, 30).map((x) => {
+        const row = Object.assign(document.createElement('div'), {
           className: live(x) ? 'solving' : x.state === 'done' ? 'solved' : x.state,
           textContent: full(x),
-        }),
-      ),
+        });
+        if (!x.baked && x.flags?.length) {
+          const command = ['python', '-u', 'ml/solver/main.py', ...x.flags].map(shellArg).join(' ');
+          const button = Object.assign(document.createElement('button'), {
+            type: 'button',
+            className: 'ah-copy-command',
+            textContent: 'Copy command',
+          });
+          button.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            copyText(command, (status) => ctx.ui.toast(status === 'Copied' ? 'Command copied' : 'Command selected'));
+          });
+          row.append(' ', button);
+        }
+        return row;
+      }),
     );
   };
   ask();
