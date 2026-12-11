@@ -12,7 +12,6 @@
 // yours?}], facts: [text], when?, acts?: [{label, act, fill, disabled}], changes?: {head, rows: [node]}, later?: {head,
 // lines: [text]}, a: {road, label}, b: {road, label, short}}) → sheet.
 
-import { solverWeeks } from '../ahead/core.js';
 import * as C from '../calls.js';
 import { h, svg, fmt, fill, posCode, posName, xpNum, xpGain, xpMark } from '../../ui.js';
 import { inputsOf, plan, xpShown, presolveTaps } from '../ahead.js';
@@ -41,12 +40,10 @@ export function open(ctx, spec = {}) {
   const inputs = ctx.bundle?.entry && ctx.data ? inputsOf(ctx) : null;
   const P = inputs ? plan(ctx) : null;
   if (!P || !spec.a || !spec.b) return null;
-  const g = spec.gw ?? P.A;
-  const gws = spec.gws ?? solverWeeks(P, g);
   const why = {
     a: spec.a,
     b: spec.b,
-    cmp: C.compare(inputs, spec.a.road, spec.b.road, gws),
+    cmp: C.compare(inputs, spec.a.road, spec.b.road),
     noise: num(inputs.noise) ?? 0,
     A: inputs.A,
   };
@@ -101,6 +98,8 @@ export function open(ctx, spec = {}) {
           );
         for (const a of links) body.append(btn(a, 'button.m-nav'));
       }
+      const g = spec.gw ?? P.A,
+        gws = P.gws.filter((x) => x >= g);
       // under the tables, once, what the stats are against the forecast (COPY.statsPast; owner, 2026-10-21), there once
       // a table draws its stats
       const past = h('p.m-foot.wy-fn.wy-past', { hidden: true }, C.COPY.statsPast(gws));
@@ -155,7 +154,7 @@ export function open(ctx, spec = {}) {
       // (a local page alone: the runs come for it, ctx.localRuns)
       Promise.resolve(ctx.localRuns?.())
         .then((seeds) => {
-          const cmp = seeds && runs.isConnected ? C.compare({ ...inputs, seeds }, spec.a.road, spec.b.road, gws) : null;
+          const cmp = seeds && runs.isConnected ? C.compare({ ...inputs, seeds }, spec.a.road, spec.b.road) : null;
           if (cmp?.runs) runs.replaceWith(runStrip({ ...why, cmp }, sheet));
         })
         .catch(() => {});

@@ -145,7 +145,7 @@ export function composePins(list = [], { from = 1, to = E.LAST_ROUND } = {}) {
   const debts = new Set(); // bank may go below 0 (the hold's, holdOf)
   const implied = []; // [id, gw, pin]: what an exact sale implies before its week (the seller kept, the buy not yet)
   for (const pin of list) {
-    if (!pin || pin.awaitingBuyer) continue;
+    if (!pin) continue;
     const put = (id, g, want) => {
       if (!cells.has(id)) cells.set(id, new Map());
       const cur = cells.get(id).get(g);
@@ -153,33 +153,22 @@ export function composePins(list = [], { from = 1, to = E.LAST_ROUND } = {}) {
         overridden.push({ pin: cur.pin, by: pin.id, id, gw: g, was: cur.want });
       cells.get(id).set(g, { want, pin: pin.id });
     };
-    const kind = kindOf(pin);
-    const hold = kind === 'hold';
-    const gw = Number(pin.gw);
-    // Moves made in a Free Hit change only its temporary squad, including
-    // older saved move pins with spans extending past the chip.
-    const temporary = fh(gw) && ['sell', 'slide', 'wish'].includes(kind);
-    const spans = (raw) =>
-      temporary
-        ? parseSpans(raw)
-            .filter(([, a, b]) => a <= gw && gw <= b)
-            .map(([id]) => [id, gw, gw])
-        : parseSpans(raw);
+    const hold = kindOf(pin) === 'hold';
     const ins = new Map(); // gw → this pin's must-haves that week
-    for (const [id, a, b] of spans(pin.must || [])) {
+    for (const [id, a, b] of parseSpans(pin.must || [])) {
       for (const g of range(Math.max(a, from), Math.min(b, to)))
         if (!fh(g) || (!hold && fhIn(pin, g, a, b))) (ins.get(g) || ins.set(g, new Set()).get(g)).add(id);
     }
     for (const [g, ids] of ins)
       if (holds.has(g) && holds.get(g).pin !== pin.id && [...ids].some((id) => !holds.get(g).ids.has(id))) release(g);
     for (const [g, ids] of ins) for (const id of ids) put(id, g, 'in');
-    for (const [id, a, b] of spans(pin.excl || []))
+    for (const [id, a, b] of parseSpans(pin.excl || []))
       for (const g of range(Math.max(a, from), Math.min(b, to)))
         if (!fh(g) || (!hold && fhOut(pin, g, a, b))) put(id, g, 'out');
     // your exact sale from GW g (a pick, isExact) is made in g, never sooner: the player sold stays yours in g − 1 and
     // the one bought is not before g (holdOf); "not before g" runs from his last exact sale of yours before g. A Free
     // Hit in g − 1: still yours in the last week before it, and the buy free to be in the Free Hit's fifteen
-    const g1 = !temporary && kind === 'sell' && isExact(pin) ? gw - 1 : -1;
+    const g1 = kindOf(pin) === 'sell' && isExact(pin) ? (num(pin.gw) ?? 0) - 1 : -1;
     if (g1 >= from && g1 <= to) {
       let own = g1;
       while (own >= from && fh(own)) own--;

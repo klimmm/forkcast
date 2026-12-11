@@ -1,6 +1,6 @@
 // screen.js mount: a place's cards and the Week sheet's opening
 
-import { solverWeeks, weekOf } from './core.js';
+import { weekOf } from './core.js';
 import {
   PLACE_SLOTS,
   failedWords,
@@ -352,7 +352,14 @@ export function placePart(V) {
         'span.ah-wl',
         { 'aria-hidden': 'true' },
         h('span.ah-wl1', null, n > 1 ? `${place} · ${COPY.placeAt(i + 1, n)}` : place),
-        h('span.ah-wl2', null, COPY.placeNumbers(plansVs(P, g), solverWeeks(P, g, P.gws))),
+        h(
+          'span.ah-wl2',
+          null,
+          COPY.placeNumbers(
+            plansVs(P, g),
+            P.gws.filter((x) => x >= g),
+          ),
+        ),
         onBench ? h('span.ah-wl2.ah-wl3', null, onBench) : null,
       ),
       n > 1

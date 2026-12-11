@@ -109,19 +109,17 @@ export function open(ctx, what = null) {
                 null,
                 e.manager || null,
                 e.manager && e.id ? ' · ' : null,
-                ctx.bundle?.guest
-                  ? 'Guest plan'
-                  : e.id
-                    ? h(
-                        'a',
-                        {
-                          href: `https://fantasy.premierleague.com/entry/${e.id}/history`,
-                          target: '_blank',
-                          rel: 'noopener',
-                        },
-                        `Team ID ${e.id}`,
-                      )
-                    : null,
+                e.id
+                  ? h(
+                      'a',
+                      {
+                        href: `https://fantasy.premierleague.com/entry/${e.id}/history`,
+                        target: '_blank',
+                        rel: 'noopener',
+                      },
+                      `Team ID ${e.id}`,
+                    )
+                  : null,
               ),
             ),
           ),
@@ -359,20 +357,13 @@ function planSettings(ctx, planSec, offs) {
   }
   function lookaheadCtl() {
     const standard = ctx.bundle?.meta?.lookahead ?? 4;
-    const build = ctx.bundle?.guest ? ctx.store.get('guestBuild') : null;
     return choiceCtl(
       'lookahead',
       'Solver lookahead (--w)',
-      build?.pending
-        ? 'Rebuilding your starting squad…'
-        : build?.error ||
-            (ctx.bundle?.guest
-              ? 'Changing this rebuilds your starting squad. Plan ahead sets how many gameweeks you can browse.'
-              : 'Weeks the solver considers for each decision. Plan ahead sets how many gameweeks you can browse.'),
+      'Weeks the solver considers for each decision. Plan ahead sets how many gameweeks you can browse.',
       ctx.data?.lookahead ?? standard,
       [1, 2, 3, 4, 5, 6, 7].map((n) => [n, String(n)]),
       (n) => ctx.setSolverOption('lookahead', n === standard ? null : n),
-      !!build?.pending,
     );
   }
   function hitCostCtl() {
@@ -520,11 +511,7 @@ function settingsSheet(ctx) {
         ),
       );
       paintPlan();
-      offs.push(
-        ctx.store.on('data', paintPlan),
-        ctx.store.on('memory', paintPlan),
-        ctx.store.on('guestBuild', paintPlan),
-      );
+      offs.push(ctx.store.on('data', paintPlan), ctx.store.on('memory', paintPlan));
     },
   });
 }

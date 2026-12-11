@@ -20,17 +20,17 @@ export const SEARCH = Object.freeze({ debounceMs: 150, min: 1, max: 40, limit: 8
 export const COPY = Object.freeze({
   placeholder: "Such as 41 or Let's Talk FPL",
   placeholderId: 'Such as 41',
-  label: 'FPL team ID, team name or manager name',
+  label: 'FPL team ID or team name',
   where: 'Where do I find my ID?',
   recent: 'Recent',
-  none: (q) => `No team or manager matches “${q}”. Use your team ID.`,
+  none: (q) => `No team called “${q}”. Use your team ID.`,
   // one character matches whole names only (api/search.py PREFIX_MIN); thousands share some: only the ID tells them
   // apart
   named: (n, q) => `${n.toLocaleString('en')} teams are called “${q}”. Use your team ID.`,
   tooFast: 'Searching too fast. One moment.',
   offline: "Team search isn't available. Type your team ID.",
   pick: 'Pick your team from the list, or type your team ID.',
-  empty: 'Type your team name, manager name or FPL team ID.',
+  empty: 'Type your team name or your FPL team ID.',
   confirm: (r) => `${r.name}${r.region ? ` · ${r.region}` : ''}`,
   idOnly: (id) => `Team ID ${id}`,
 });

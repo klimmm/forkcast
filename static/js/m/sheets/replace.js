@@ -20,7 +20,6 @@ import {
   planBaseline,
   takenBy,
   sellOut,
-  requestSale,
   problemText,
   problemShort,
   barred,
@@ -35,6 +34,7 @@ import {
   presolveTaps,
 } from '../ahead.js';
 import { weekPills, sortsOf, orderOf, sortChips, barTop, bars, playerWeeks, who, found, SORTS } from './buylist.js';
+import { requestSaleSuggestion, saleSuggestionTap } from '../ahead/presolve.js';
 
 const CAP = 30;
 /** Hits the estimate takes from GW g on. */
@@ -248,7 +248,7 @@ export function open(ctx, rawOut, rawGw) {
           presolveTaps(
             ctx,
             [
-              { kind: 'sell', gw: g, run: () => requestSale(ctx, g, out) },
+              () => saleSuggestionTap(ctx, P, g, out),
               ...shown
                 .filter((o) => !o.blocked)
                 .map(({ id: inn }) => ({
@@ -274,9 +274,9 @@ export function open(ctx, rawOut, rawGw) {
 
       function showSuggestion() {
         const g = st.g;
-        if (!requestSale(ctx, g, out)) return;
         sheet.close();
         ctx.navigate('ahead', { gw: g }, { replace: true, top: true });
+        requestSaleSuggestion(ctx, g, out);
       }
 
       function pick(o) {

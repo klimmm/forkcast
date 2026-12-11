@@ -3547,7 +3547,6 @@ card is under "Keep" */
 .ah-solvelog.embedded { position: static; max-height: 38vh; padding: 8px; }
 .ah-solvelog > textarea { display: block; box-sizing: border-box; width: 100%; height: 30vh; margin: 2px 0 4px; background: #111; color: #FFFFFF; font: inherit; }
 .ah-solvelog > button { float: right; margin: -2px 0 2px 8px; padding: 2px 10px; border: 1px solid rgb(255 255 255 / .5); border-radius: 6px; background: none; color: #FFFFFF; font: inherit; }
-.ah-solvelog .ah-copy-command { padding: 1px 5px; border: 1px solid rgb(255 255 255 / .5); border-radius: 4px; background: none; color: #FFFFFF; font: inherit; text-indent: 0; }
 .ah-solvelog > div > div { border-top: 1px solid rgb(255 255 255 / .12); padding: 2px 0 2px 1.2em; text-indent: -1.2em; }
 .ah-solvelog > div > .solving { color: #FFD166; }
 .ah-solvelog > div > :is(.cancelled, .error, .superseded) { color: #FF8A80; }
@@ -3809,9 +3808,9 @@ back the next card rises over it */
 .m-screen.ah .ah-blockhost { flex: 1 0 auto; position: relative; z-index: 2; display: flex; min-height: 0; margin: 0; --ah-bar-h: 0px; }
 .m-screen.ah :is(.ah-ticket, .ah-tkghost) { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding: 0; background: var(--tk-paper); border-radius: 6px; box-shadow: none; color: var(--tk-ink); overflow: hidden; }
 .m-screen.ah .ah-ticket > .ah-pbar { display: none; }
-/* A background solve gets a status row below the card body. A pending suggestion uses its own wait line. */
-.m-screen.ah .ah-ticket.ah-waiting:not(.ah-awaiting-suggestion) > .ah-pbar { display: flex; height: auto; min-height: 0; margin: 0 14px; padding: 0; border-top: 0; background: none; box-shadow: none; }
-.m-screen.ah .ah-ticket > .ah-pbar > .m-wlb { flex: 0 0 100%; }
+/* (the week bar inside the card only while the first plan solves (firstCard's .ah-pbake): never its words on a card
+   whose own line says "planning…"; owner, 2026-11-10, design_1109b review 9) */
+.m-screen.ah .ah-ticket.ah-waiting > .ah-pbar.ah-pbake { display: flex; height: auto; min-height: 0; margin: 0 14px; padding: 0; border-top: 0; background: none; box-shadow: none; }
 .m-screen.ah .ah-ticket > .ah-pbar .ah-pbt { padding-inline: 0; }
 .m-screen.ah .ah-tkbody { padding: 10px 14px 8px; }
 .m-screen.ah .ah-tkrow { position: relative; z-index: 1; display: flex; width: 100%; padding: 10px 0 18px; margin: -10px 0 -18px; border: 0; background: none; text-align: left; cursor: pointer; align-items: baseline; gap: 8px; font: 500 var(--tk3)/1.2 var(--f-text); color: var(--tk-mute); }
@@ -4138,8 +4137,8 @@ one in the selected look's tint and green ring, 600, with its arrow (a second ta
 .m-banner.offline .m-banner-ic { opacity: .6; }
 
 </style>
-<meta name="forkcast-release" content="v1.3.300">
-<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=b0e81ac2e9","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=def06f1cee","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=247b580857","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=630bca2e55","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=47557c2955","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=2ec4ea9193","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=204c02d9fd","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=747dc57b6d","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c67d78e6ad","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=7e6941d2f1","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=9c3aa81800","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=8f2ba415f5","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7e409206a7","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8eb6ca6648","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=b6adcd7658","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=5f7b55dd03","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=2f3ab8d3a4","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=950d74ebad","/js/m/api.js":"/js/m/api.js?v=c81b330f52","/js/m/app.js":"/js/m/app.js?v=99fa7cec96","/js/m/calls.js":"/js/m/calls.js?v=6407385a62","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=084ce1588a","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/fresh-squad.js":"/js/m/fresh-squad.js?v=3a21c41cc7","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=88547c7f80","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=3d38e2fe1d","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=9510d56084","/js/m/memory/values.js":"/js/m/memory/values.js?v=eec329fcc2","/js/m/picker.js":"/js/m/picker.js?v=fbf8f6d59b","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=da58664b76","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=79db14f924","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=e9c7a6ba96","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=3adaee0006","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=7edfa5f814","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=b86f4c37b9","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=4398d04451","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=1dcaabe4a9","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
+<meta name="forkcast-release" content="v1.3.294">
+<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=377664cc09","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=7907fbc00e","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=111d9c6f5b","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=25d9060ef2","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=ce966824d3","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=83bc93161a","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=acaecafa38","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=4ecc322cf6","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c1b0640160","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=0b16fb170b","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=5174744d47","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=2a9e0549cd","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7fb2528090","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8ba72c082d","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=7f20eab750","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e73fd9c009","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=2f3ab8d3a4","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=54e715f47a","/js/m/api.js":"/js/m/api.js?v=07e733330e","/js/m/app.js":"/js/m/app.js?v=eec97ad4f9","/js/m/calls.js":"/js/m/calls.js?v=cc25e4f961","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=ffb43c2fa2","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=af3520eb90","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=bd1bdca283","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=c1188126bc","/js/m/memory/values.js":"/js/m/memory/values.js?v=c5c24630a0","/js/m/picker.js":"/js/m/picker.js?v=9c1b5d917c","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=10c8da1ad9","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=02796e4cbd","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=6692ffc76c","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=986e3dda13","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=516f9dd0c3","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=4394a993f5","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=e0ecdf6961","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=19877756a7","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
 </head>
 <body>
 <div class="m-app" id="app">
@@ -6083,7 +6082,6 @@ function roadFromResult(result, { key = "base", job = null, values = null } = {}
     job,
     values,
     argv: result?.meta?.argv || result?.argv || [],
-    lookahead: num(result?.meta?.w),
     weeks: rows.map(({ gw, t }) => ({
       gw,
       in: ids(t?.in),
@@ -6104,15 +6102,13 @@ function roadFromResult(result, { key = "base", job = null, values = null } = {}
   };
 }
 function resultOfRoad(road) {
-  const weeks = (road?.weeks || []).filter((w2) => num(w2?.gw) !== null).sort((a, b) => a.gw - b.gw);
+  const weeks = (road?.weeks || []).filter((w) => num(w?.gw) !== null).sort((a, b) => a.gw - b.gw);
   const first = weeks[0];
   if (!first) return { meta: {}, committed: {}, anchors: {} };
-  const argv = road.argv || [];
-  const w = num(road.lookahead ?? road.values?.lookahead ?? argv.find((arg) => arg.startsWith("--w="))?.slice(4));
   return {
-    meta: { from: first.gw, to: first.gw, w, argv, pool: road.values?.dir ?? null },
+    meta: { from: first.gw, to: first.gw, w: weeks.length, argv: road.argv || [], pool: road.values?.dir ?? null },
     committed: { [first.gw]: { team: first } },
-    anchors: { [first.gw]: { plan: Object.fromEntries(weeks.slice(1).map((w2) => [w2.gw, w2])) } }
+    anchors: { [first.gw]: { plan: Object.fromEntries(weeks.slice(1).map((w) => [w.gw, w])) } }
   };
 }
 function roadToDraft(road, base, {
@@ -7800,7 +7796,6 @@ __export(api_exports, {
   CARDS_TIMEOUT_MS: () => CARDS_TIMEOUT_MS,
   CARD_POLL_MS: () => CARD_POLL_MS,
   FIRST_BUNDLE_TIMEOUT_MS: () => FIRST_BUNDLE_TIMEOUT_MS,
-  GUEST_ENTRY: () => GUEST_ENTRY,
   LOOPBACK: () => LOOPBACK,
   SOLVE_CLASS: () => SOLVE_CLASS,
   SOLVE_POLL_MS: () => SOLVE_POLL_MS,
@@ -7826,7 +7821,6 @@ __export(api_exports, {
   loadSnapshot: () => loadSnapshot,
   local: () => local,
   offlineNow: () => offlineNow,
-  openFreshSquad: () => openFreshSquad,
   plain: () => plain,
   putMemory: () => putMemory,
   readAccess: () => readAccess,
@@ -8228,7 +8222,7 @@ function plain(err, { entry } = (
   console.warn("Forkcast:", err.message || String(err), err.detail || "");
   return SERVER_ERROR;
 }
-var KEYS, local, SCALE_KEY, scalingOn, setScaling, CLIENT_ID, clientMemo, LOOPBACK, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, RECENT_MAX, isEntry, recent, TIMEOUT_MS, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, get2, post2, getMeta2, GUEST_ENTRY, openFreshSquad, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getHistoricalLineup, getPlayer, getScouts, getSolves, clearSolves, SOLVE_POLL_MS, CARD_POLL_MS, FINAL, SOLVE_CLASS, inflight, slotBusy, slotHolder, freed, cancelSolve, urgentSolve, BARE, BARE_WAIT, settleBare, holdBare, waitBare, endBareWait, BARE_KEYS, isBare, bareFor, bareDone, FULL_WAIT_S, FULL_ASKS, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
+var KEYS, local, SCALE_KEY, scalingOn, setScaling, CLIENT_ID, clientMemo, LOOPBACK, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, RECENT_MAX, isEntry, recent, TIMEOUT_MS, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, get2, post2, getMeta2, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getHistoricalLineup, getPlayer, getScouts, getSolves, clearSolves, SOLVE_POLL_MS, CARD_POLL_MS, FINAL, SOLVE_CLASS, inflight, slotBusy, slotHolder, freed, cancelSolve, urgentSolve, BARE, BARE_WAIT, settleBare, holdBare, waitBare, endBareWait, BARE_KEYS, isBare, bareFor, bareDone, FULL_WAIT_S, FULL_ASKS, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
 var init_api2 = __esm({
   "js/m/api.js"() {
     init_api();
@@ -8302,8 +8296,6 @@ var init_api2 = __esm({
     get2 = (path, query, opts) => request2("GET", path, { ...opts, query });
     post2 = (path, body, opts) => request2("POST", path, { ...opts, body: body ?? {} });
     getMeta2 = () => get2("/api/meta");
-    GUEST_ENTRY = "-1";
-    openFreshSquad = (key, signal) => post2("/api/m/fresh-squad", { key }, { signal });
     getBundle = (entry, {
       refresh,
       have,
@@ -8536,15 +8528,6 @@ function planInputs(bundle, data, model2 = null) {
     noise: num2(model2?.noise) ?? noiseFloor(meta, A) ?? 0
   };
 }
-function compare(ctx2, a, b, gws = null) {
-  const scope = (plan2) => gws ? { weeks: (plan2?.gws ?? plan2?.weeks ?? plan2 ?? []).filter((w) => gws.includes(Number(w.gw))) } : plan2;
-  return compareRoads(scope(a), scope(b), {
-    seeds: ctx2.seeds,
-    noise: ctx2.noise,
-    xp: lookupOf(ctx2).xp,
-    ref: anchorRef(ctx2.meta?.scale?.k_h, ctx2.A)
-  });
-}
 function plannerOf(a, b) {
   const oa = objectiveOf(a), ob = objectiveOf(b);
   if (!oa || !ob) return null;
@@ -8576,7 +8559,6 @@ function counted(ctx2, cmp, a, b, g) {
     delta: w.ref,
     ref: w.ref,
     shown: w.pts,
-    gws: [.../* @__PURE__ */ new Set([...windowWeeks(a, g), ...windowWeeks(b, g)])].sort((a2, b2) => a2 - b2),
     ...w.bookingPreference ? { bookingPreference: w.bookingPreference } : {},
     label: verdictLabel(w.ref, ctx2.noise),
     winner: w.ref > EPS2 ? "a" : w.ref < -EPS2 ? "b" : null,
@@ -8697,18 +8679,21 @@ function planFromRoad(ctx2, road, lineup2 = {}) {
   const evaluation = evaluate({ base: ctx2.base, players: ctx2.players, draft, horizon: ctx2.gws });
   return { draft, evaluation, week: evaluation.gws.find((s) => s.gw === ctx2.A) ?? null };
 }
-var transfersOf, hitsOf, windowWeeks, shownDelta, hitGap, unpricedHits, SLACK, BOOKING_PREFERENCE, POINTS, LEVEL, CROWD, forcedNew, lineupRoad, captainGap, subGap, handoffMoves;
+var compare, transfersOf, hitsOf, shownDelta, hitGap, unpricedHits, SLACK, BOOKING_PREFERENCE, POINTS, LEVEL, CROWD, forcedNew, lineupRoad, captainGap, subGap, handoffMoves;
 var init_measure = __esm({
   "js/m/calls/measure.js"() {
     init_engine();
     init_copy();
     init_helpers();
     init_prices();
+    compare = (ctx2, a, b) => compareRoads(a, b, {
+      seeds: ctx2.seeds,
+      noise: ctx2.noise,
+      xp: lookupOf(ctx2).xp,
+      ref: anchorRef(ctx2.meta?.scale?.k_h, ctx2.A)
+    });
     transfersOf = (plan2) => (plan2?.weeks ?? plan2?.gws ?? []).reduce((n, w) => n + (w.moves ?? w.bought ?? w.in ?? []).length, 0);
     hitsOf = (plan2) => (plan2?.weeks ?? plan2?.gws ?? []).reduce((n, w) => n + (num2(w.hits) ?? 0), 0);
-    windowWeeks = (road, g) => [...new Set(Object.values(road?.windows?.[g] ?? {}).flatMap((by) => Object.keys(by ?? {}).map(Number)))].sort(
-      (a, b) => a - b
-    );
     shownDelta = (cmp) => cmp?.shown ?? cmp?.delta;
     hitGap = (road) => (road?.weeks || []).reduce(
       (s, w) => s + HIT_COST * (num2(w.hits) ?? 0) + (num2(road.objective?.hit?.[w.gw]) ?? 0),
@@ -10059,7 +10044,6 @@ __export(calls_exports, {
   waitLines: () => waitLines,
   waitedText: () => waitedText,
   windowGap: () => windowGap,
-  windowWeeks: () => windowWeeks,
   withForced: () => withForced,
   withPrices: () => withPrices
 });
@@ -10080,7 +10064,7 @@ function holdOf(list = [], { A, end, owned = [] } = (
   /** @type {{A?: number, end?: number, owned?: (string|number)[]}} */
   {}
 )) {
-  const user = (list || []).filter((p) => p && p.id !== "hold" && !p.awaitingBuyer);
+  const user = (list || []).filter((p) => p && p.id !== "hold");
   const c = composePins(user, { from: A, to: end });
   const rp = user.find((p) => p.id === "road" && p.locked);
   const frozen = rp ? pinFrozen(rp, A) : [];
@@ -10968,8 +10952,7 @@ var init_drift = __esm({
     madeOn = (acc) => acc?.roads_version ?? acc?.data_version ?? null;
     solvedKey = (version, values) => {
       const sent = solveGap(values);
-      const v = { ...sent };
-      if (v.to != null && v.max_hits == null) delete v.w;
+      const v = sent.to != null && sent.max_hits == null ? { ...sent, w: sent.lookahead ?? 4 } : sent;
       return `${version}|${JSON.stringify(
         Object.keys(v).sort().map((k) => [k, v[k]])
       )}`;
@@ -11039,7 +11022,7 @@ function composePins(list = [], { from = 1, to = LAST_ROUND } = {}) {
   const debts = /* @__PURE__ */ new Set();
   const implied = [];
   for (const pin of list) {
-    if (!pin || pin.awaitingBuyer) continue;
+    if (!pin) continue;
     const put = (id, g, want2) => {
       if (!cells.has(id)) cells.set(id, /* @__PURE__ */ new Map());
       const cur = cells.get(id).get(g);
@@ -11047,23 +11030,19 @@ function composePins(list = [], { from = 1, to = LAST_ROUND } = {}) {
         overridden.push({ pin: cur.pin, by: pin.id, id, gw: g, was: cur.want });
       cells.get(id).set(g, { want: want2, pin: pin.id });
     };
-    const kind = kindOf(pin);
-    const hold = kind === "hold";
-    const gw = Number(pin.gw);
-    const temporary = fh(gw) && ["sell", "slide", "wish"].includes(kind);
-    const spans = (raw) => temporary ? parseSpans(raw).filter(([, a, b]) => a <= gw && gw <= b).map(([id]) => [id, gw, gw]) : parseSpans(raw);
+    const hold = kindOf(pin) === "hold";
     const ins = /* @__PURE__ */ new Map();
-    for (const [id, a, b] of spans(pin.must || [])) {
+    for (const [id, a, b] of parseSpans(pin.must || [])) {
       for (const g of range2(Math.max(a, from), Math.min(b, to)))
         if (!fh(g) || !hold && fhIn(pin, g, a, b)) (ins.get(g) || ins.set(g, /* @__PURE__ */ new Set()).get(g)).add(id);
     }
     for (const [g, ids5] of ins)
       if (holds.has(g) && holds.get(g).pin !== pin.id && [...ids5].some((id) => !holds.get(g).ids.has(id))) release2(g);
     for (const [g, ids5] of ins) for (const id of ids5) put(id, g, "in");
-    for (const [id, a, b] of spans(pin.excl || []))
+    for (const [id, a, b] of parseSpans(pin.excl || []))
       for (const g of range2(Math.max(a, from), Math.min(b, to)))
         if (!fh(g) || !hold && fhOut(pin, g, a, b)) put(id, g, "out");
-    const g1 = !temporary && kind === "sell" && isExact(pin) ? gw - 1 : -1;
+    const g1 = kindOf(pin) === "sell" && isExact(pin) ? (num3(pin.gw) ?? 0) - 1 : -1;
     if (g1 >= from && g1 <= to) {
       let own = g1;
       while (own >= from && fh(own)) own--;
@@ -12915,11 +12894,7 @@ function modelPart(V) {
     }
     if (m.error?.code === "unreachable" && Date.now() - m.error.at > AGAIN_MS) m.error = null;
     const conn = ctx2.store.get("conn");
-    const accepted = S.doc?.accepted;
-    const viewed = Number(ctx2.store.get("gw") ?? S.A);
-    const chip = accepted?.plan?.weeks?.find((week) => Number(week.gw) === viewed)?.chip;
-    const viewingSavedChip = V.holdNow() && madeOn(accepted) === ctx2.bundle?.version && (chip === "fh" || chip === "wc");
-    const want2 = m.want || ctx2.presolveOn?.() !== false && !viewingSavedChip;
+    const want2 = ctx2.presolveOn?.() !== false || m.want;
     const canAsk = retry || conn?.state !== "offline" && !conn?.snapshot;
     if (want2 && canAsk && !m.road && !m.p && !m.error && ctx2.api?.solve) {
       m.since = Date.now();
@@ -13496,7 +13471,9 @@ function mountSolveLog(ctx2, host = null) {
   let said = [];
   const copy = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy" });
   let shown2 = null;
-  const copyText = (text, flash) => {
+  copy.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const text = [`${location.href} \xB7 ${(/* @__PURE__ */ new Date()).toISOString()}`, ...said].join("\n");
     const t = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
     t.addEventListener("click", (e) => e.stopPropagation());
     document.body.append(t);
@@ -13508,6 +13485,12 @@ function mountSolveLog(ctx2, host = null) {
       ok = false;
     }
     t.remove();
+    const flash = (w) => {
+      copy.textContent = w;
+      setTimeout(() => {
+        copy.textContent = "Copy";
+      }, 2e3);
+    };
     if (ok) return flash("Copied");
     const byHand = () => {
       shown2?.remove();
@@ -13519,15 +13502,6 @@ function mountSolveLog(ctx2, host = null) {
     };
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => flash("Copied"), byHand);
     else byHand();
-  };
-  copy.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    copyText([`${location.href} \xB7 ${(/* @__PURE__ */ new Date()).toISOString()}`, ...said].join("\n"), (status2) => {
-      copy.textContent = status2;
-      setTimeout(() => {
-        copy.textContent = "Copy";
-      }, 2e3);
-    });
   });
   let cleared = 0;
   const clear = Object.assign(document.createElement("button"), { type: "button", textContent: "Clear" });
@@ -13602,26 +13576,12 @@ function mountSolveLog(ctx2, host = null) {
     said = [head, ...all.map(full)];
     list.replaceChildren(
       Object.assign(document.createElement("b"), { textContent: head }),
-      ...all.slice(0, 30).map((x) => {
-        const row = Object.assign(document.createElement("div"), {
+      ...all.slice(0, 30).map(
+        (x) => Object.assign(document.createElement("div"), {
           className: live(x) ? "solving" : x.state === "done" ? "solved" : x.state,
           textContent: full(x)
-        });
-        if (!x.baked && x.flags?.length) {
-          const command = ["python", "-u", "ml/solver/main.py", ...x.flags].map(shellArg).join(" ");
-          const button = Object.assign(document.createElement("button"), {
-            type: "button",
-            className: "ah-copy-command",
-            textContent: "Copy command"
-          });
-          button.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            copyText(command, (status2) => ctx2.ui.toast(status2 === "Copied" ? "Command copied" : "Command selected"));
-          });
-          row.append(" ", button);
-        }
-        return row;
-      })
+        })
+      )
     );
   };
   ask();
@@ -13634,7 +13594,7 @@ function mountSolveLog(ctx2, host = null) {
     el.remove();
   };
 }
-var HIDDEN_FLAG, PLAYER_FLAG, namedFlag, shellArg;
+var HIDDEN_FLAG, PLAYER_FLAG, namedFlag;
 var init_solvelog = __esm({
   "js/m/ahead/solvelog.js"() {
     init_values();
@@ -13644,7 +13604,6 @@ var init_solvelog = __esm({
     HIDDEN_FLAG = /^--(entry|poll-max-age)=/;
     PLAYER_FLAG = /^--(must-have|exclude|not-for-gw|for-gw|[a-z-]*(keep|sell|buy|captain|vice|bench)[a-z-]*)=/;
     namedFlag = (L2, f) => L2 && PLAYER_FLAG.test(f) ? f.replace(/=(.*)$/, (_, v) => `=${v.replace(/\d{4,}/g, (id) => L2.has(Number(id)) ? L2.name(Number(id)) : id)}`) : f;
-    shellArg = (arg) => /^[\w@%+=:,./-]+$/.test(arg) ? arg : `'${arg.replaceAll("'", "'\\''")}'`;
   }
 });
 
@@ -13855,11 +13814,7 @@ function saleTries(ctx2, P, id, g, fixed = null) {
   const d0 = draftFor(ctx2, P, id, g);
   const mine = movedBesides(P, id, g);
   const sells = fixed != null ? [fixed] : squadBefore(P, g).filter((p) => P.L.pos(p) === P.L.pos(id) && !mine.has(p));
-  const gws = solverWeeks(P, g);
-  return sells.map((o) => {
-    const r = addMove(ctx2, d0, g, o, id, takenBy(ctx2, P));
-    return { o, r, points: decisionPoints(r.ev, gws) };
-  }).sort((a, b) => b.points - a.points);
+  return sells.map((o) => ({ o, r: addMove(ctx2, d0, g, o, id, takenBy(ctx2, P)) })).sort((a, b) => b.r.ev.total - a.r.ev.total);
 }
 function saleProblem(ctx2, result, g) {
   if (result.problem?.code !== "budget") return result.problem;
@@ -13880,7 +13835,7 @@ function saleOptions(ctx2, id, g) {
       k,
       saleTries(ctx2, P, Number(id), Number(g)).map(({ o, r }) => ({
         out: o,
-        cmp: r.problem ? null : compareDecision(ctx2, P, g, r.ev, ev0),
+        cmp: r.problem ? null : compare2(ctx2, r.ev, ev0),
         problem: saleProblem(ctx2, r, g)
       }))
     );
@@ -13901,7 +13856,7 @@ function findBuy(ctx2, P, id, g, fixed) {
     in: id,
     draft: r.draft,
     ev: r.ev,
-    cmp: compareDecision(ctx2, P, g, r.ev, ev0),
+    cmp: compare2(ctx2, r.ev, ev0),
     hits: Math.max(0, hitsAt(r.ev) - hitsAt(ev0)),
     ...extra
   });
@@ -13914,17 +13869,16 @@ function findBuy(ctx2, P, id, g, fixed) {
   const broke = tries.filter((t) => t.r.problem?.code === "budget");
   if (!fits && !broke.length) return { kind: "none", short: null, problem: tries[0]?.r.problem ?? null };
   const d0 = draftFor(ctx2, P, id, g);
-  const gws = solverWeeks(P, g);
-  const fromG = (p) => gws.reduce((s, x) => s + (P.L.xp(p, x) ?? 0), 0);
+  const fromG = (p) => P.gws.filter((x) => x >= g).reduce((s, x) => s + (P.L.xp(p, x) ?? 0), 0);
   const prev = ev0.gws.find((s) => s.gw === g - 1);
   const sale = (p) => prev?.sell?.[p] ?? (P.L.sellT(p) ?? P.L.priceT(p) ?? 0) / 10;
   const pool = /* @__PURE__ */ new Map();
   const buysOf = (pos) => pool.get(pos) ?? pool.set(pos, buyCandidates(P, { pos, from: g, not: [id], limit: 80 })).get(pos);
   const solo = /* @__PURE__ */ new Map();
   const aloneOf = (y, z) => solo.get(`${y}>${z}`) ?? solo.set(`${y}>${z}`, addMove(ctx2, d0, g, y, z, by)).get(`${y}>${z}`);
-  const ev1 = by(d0, g), base = decisionPoints(ev1, gws);
+  const ev1 = by(d0, g), base = ev1.total;
   let best = null;
-  for (const t of broke.filter((x) => !fits || x.points > fits.points).slice(0, FUND_MAINS)) {
+  for (const t of broke.filter((x) => !fits || x.r.ev.total > fits.r.ev.total).slice(0, FUND_MAINS)) {
     const need = t.r.problem.short;
     const held2 = into.filter((p) => p !== t.o && !mine.has(p) && !kept.has(p)).sort((a, b) => fromG(a) - fromG(b)).map((y) => [
       y,
@@ -13935,14 +13889,14 @@ function findBuy(ctx2, P, id, g, fixed) {
         const r = addMove(ctx2, t.r.draft, g, y, z, by);
         if (r.problem) continue;
         const a = aloneOf(y, z);
-        const net = decisionPoints(r.ev, gws) - (a.problem ? base : decisionPoints(a.ev, gws));
+        const net = r.ev.total - (a.problem ? base : a.ev.total);
         if (!best || net > best.net) best = { o: t.o, need, y, z, r, net };
       }
     }
   }
   const two3 = best && done("two", best.r, { out: best.o, fund: { out: best.y, in: best.z }, short: best.need });
   if (fits) {
-    const gap = best ? best.net - (fits.points - base) : 0;
+    const gap = best ? best.net - (fits.r.ev.total - base) : 0;
     return best && gap > 0 && verdictLabel(gap, P.noise) !== "coin" ? two3 : done("one", fits.r, { out: fits.o });
   }
   const short = Math.min(...broke.map((t) => t.r.problem.short));
@@ -13964,7 +13918,7 @@ function saleBuy(ctx2, id, g, out) {
     in: Number(id),
     draft: t.r.draft,
     ev: t.r.ev,
-    cmp: compareDecision(ctx2, P, g, t.r.ev, ev0),
+    cmp: compare2(ctx2, t.r.ev, ev0),
     hits: Math.max(0, hitsAt(t.r.ev) - hitsAt(ev0)),
     short: t.r.problem?.short ?? 0
   };
@@ -14005,7 +13959,7 @@ function bringIn(ctx2, id, g, bp) {
 }
 function pitchChoice(ctx2, P, g = null) {
   const pick = choosing(ctx2, P, g);
-  return pick?.bp || pick?.pending ? null : pick;
+  return pick?.kind === "sell" || pick?.bp || pick?.pending ? null : pick;
 }
 function setChoice(ctx2, P, choice) {
   const pick = { ...choice, team: teamKey(P) };
@@ -14077,7 +14031,7 @@ function purchaseOffer(ctx2, P, pick) {
   if (!pick?.bp || pick.pending) return null;
   const { bp, id, g } = pick;
   const { moves } = weekWith(P, g, { bp });
-  const gws = solverWeeks(P, g, P.gws);
+  const gws = P.gws.filter((x) => x >= g);
   return {
     candidate: { pl: bp, e: { adds: moves } },
     pts: forecastGain(gws, P.weeks, asYours(ctx2, bp.road).weeks),
@@ -14132,7 +14086,7 @@ function pickOfRoad(ctx2, P, id, g, road) {
     kind: "pick",
     in: Number(id),
     road,
-    cmp: compareDecision(ctx2, P, g, asYours(ctx2, road), { weeks: P.weeks }),
+    cmp: compare2(ctx2, asYours(ctx2, road), { weeks: P.weeks }),
     hits: Math.max(0, (rw?.hits ?? 0) - (weekOf(P, g)?.hits ?? 0))
   };
 }
@@ -14423,11 +14377,11 @@ var init_buys = __esm({
       const b = ctx2.store.get("bringing");
       return b && P && b.team === teamKey(P) && (!b.P || sameView(b.P, P)) && (g == null || b.g === g) ? b : null;
     };
-    choiceCanReset = (pick) => !!pick?.previous;
+    choiceCanReset = (pick) => !!pick && (pick.kind === "sell" || !!pick.previous);
     stopChoosing = (ctx2) => ctx2.store.set("bringing", null);
     replaceable = (ctx2, id, g) => saleOptions(ctx2, id, g).filter((x) => !x.problem || x.problem.code === "budget").map((x) => ({ out: x.out, short: x.problem?.short ?? 0 }));
     choosable = (ctx2, b) => b.kind === "sub" ? subChoices(ctx2, plan(ctx2), b.g, b.id).map((c) => c.id) : replaceable(ctx2, b.id, b.g).map((x) => x.out);
-    canChooseSub = (ctx2, P, id, g) => !!P?.editable && !inkAt(ctx2, P, g) && subChoices(ctx2, P, g, id).length > 0;
+    canChooseSub = (ctx2, P, id, g) => !!P?.editable && !inkAt(ctx2, P, g) && !squadWeek(weekOf(P, g)) && subChoices(ctx2, P, g, id).length > 0;
     PLACED = null;
     placedAt = (g) => PLACED?.g === g ? PLACED : null;
     placedDone = () => {
@@ -14543,7 +14497,7 @@ function suggestionsOf(ctx2, P, g) {
   const fits = (m) => into.includes(m.out) && squad.includes(m.out) && !squad.includes(m.in) && !mine.has(m.out) && !mine.has(m.in) && !no.has(m.in) && !refused.has(`${m.out}>${m.in}`) && !kept.has(m.out);
   const measured = (m) => {
     const r = addYours(ctx2, P, g, m.out, m.in, d0);
-    return r.problem ? null : { ...m, r, cmp: compareDecision(ctx2, P, g, r.ev, before) };
+    return r.problem ? null : { ...m, r, cmp: compare2(ctx2, r.ev, before) };
   };
   const out = [];
   const push = ({ r, ...m }) => {
@@ -14576,7 +14530,7 @@ function suggestionsOf(ctx2, P, g) {
 }
 function earlyOf(ctx2, P, g, ms, ev, before, d0, measure2 = null) {
   if (!P.mem?.hold || extraWeek(P, g) || owedAt(P, weekOf(P, g))) return null;
-  if (compareDecision(ctx2, P, g, ev, before).delta <= 0.05) return true;
+  if (compare2(ctx2, ev, before).delta <= 0.05) return true;
   return waitsAWeek(ctx2, P, g, ms, ev, before, d0, measure2) ? P.gws.find((x) => x > g) : null;
 }
 function waitsAWeek(ctx2, P, g, ms, ev, before, d0, measure2 = null) {
@@ -14590,7 +14544,7 @@ function waitsAWeek(ctx2, P, g, ms, ev, before, d0, measure2 = null) {
     if (r.problem) return false;
     d = r.draft;
   }
-  return compareDecision(ctx2, P, g, measure2 ? measure2(d, g) : estimate(ctx2, d, g), ev).delta >= -0.05;
+  return compare2(ctx2, measure2 ? measure2(d, g) : estimate(ctx2, d, g), ev).delta >= -0.05;
 }
 function modelMoves(P, g, { now = false } = {}) {
   const pool = /* @__PURE__ */ new Map();
@@ -14758,7 +14712,7 @@ function measurePlan(ctx2, P, g, p, before, held2 = true) {
   const hits = Object.fromEntries(
     P.gws.map((x) => [x, Math.max(0, hitsAt(ev, x) - hitsAt(before, x))]).filter(([, n]) => n > 0)
   );
-  return { ...p, ev, cmp: compareDecision(ctx2, P, g, ev, before), hits };
+  return { ...p, ev, cmp: compare2(ctx2, ev, before), hits };
 }
 function earlierWeeksPin(P, g, rolled = /* @__PURE__ */ new Set()) {
   const must = P.gws.filter((x) => x < g && !rolled.has(x)).flatMap((x) => (weekOf(P, x)?.squad ?? []).map((id) => [id, x, x]));
@@ -15481,7 +15435,7 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
     chips: c.chips,
     draft: d0,
     ev: asIs,
-    cmp: compareDecision(ctx2, P, g, asIs, asIs),
+    cmp: compare2(ctx2, asIs, asIs),
     hits: {},
     road: null,
     model: false,
@@ -15635,10 +15589,10 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
     if (r?.state === "solving") return { state: "solving", choice: x.choice, wait: r.wait };
     if (r?.state !== "ready") return { ...x, cmp: x.alone };
     if (own?.state === "solving" && !heldOf(x.choice)) return { state: "solving", choice: x.choice, wait: own.wait };
-    const vsMine = chipMine || now.length && (heldOf(x.choice) || !yoursToo) ? ownCount(ctx2, x.alone, x.road, yourRoad, g) : yoursToo ? ownCount(ctx2, compareDecision(ctx2, P, g, x.fullEv, yoursToo.ev), x.road, countRoad(yoursToo), g) : null;
+    const vsMine = chipMine || now.length && (heldOf(x.choice) || !yoursToo) ? ownCount(ctx2, x.alone, x.road, yourRoad, g) : yoursToo ? ownCount(ctx2, compare2(ctx2, x.fullEv, yoursToo.ev), x.road, countRoad(yoursToo), g) : null;
     return {
       ...x,
-      cmp: vsMine ?? ownCount(ctx2, compareDecision(ctx2, P, g, x.fullEv, r.ev), x.road, countRoad(r), g),
+      cmp: vsMine ?? ownCount(ctx2, compare2(ctx2, x.fullEv, r.ev), x.road, countRoad(r), g),
       refEv: r.ev,
       refRoad: countRoad(r),
       vsRoll: true,
@@ -15664,18 +15618,12 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
   const against = (x) => {
     const cs = [
       top && {
-        vsBest: ownCount(ctx2, compareDecision(ctx2, P, g, x.fullEv, top.fullEv), countRoad(x), top.road, g),
+        vsBest: ownCount(ctx2, compare2(ctx2, x.fullEv, top.fullEv), countRoad(x), top.road, g),
         best: top,
         bestFrom: x.fullEv
       },
       topHeld && {
-        vsBest: ownCount(
-          ctx2,
-          compareDecision(ctx2, P, g, topHeld.refEv, topHeld.fullEv),
-          topHeld.refRoad,
-          topHeld.road,
-          g
-        ),
+        vsBest: ownCount(ctx2, compare2(ctx2, topHeld.refEv, topHeld.fullEv), topHeld.refRoad, topHeld.road, g),
         best: topHeld,
         bestFrom: topHeld.refEv
       }
@@ -15721,7 +15669,7 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
     if (!m) return null;
     if (now.length && !chipMine && own?.state === "solving") return { wait: true };
     if (chipMine || now.length) {
-      const v = chip === "fh" && !chipMine && yoursToo ? ownCount(ctx2, compareDecision(ctx2, P, g, m.ev, yoursToo.ev), road, countRoad(yoursToo), g) : ownCount(
+      const v = chip === "fh" && !chipMine && yoursToo ? ownCount(ctx2, compare2(ctx2, m.ev, yoursToo.ev), road, countRoad(yoursToo), g) : ownCount(
         ctx2,
         alone({ ...m, state: "ready", choice: { moves: [], chips: { [g]: chip } } }).alone,
         road,
@@ -15730,7 +15678,7 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
       );
       return v ? { cmp: v, vs: COPY.planVs(true) } : null;
     }
-    return { cmp: vsRollOf(ctx2, P, m, r, g, road, countRoad(r)), vs: COPY.planVsRoll };
+    return { cmp: vsRollOf(ctx2, m, r, g, road, countRoad(r)), vs: COPY.planVsRoll };
   };
   list.chipOf = (chip, road) => {
     if (followed || !road || !SQUAD_CHIPS.has(chip)) return null;
@@ -15786,7 +15734,7 @@ function weekRollOf(ctx2, P, w, listed = (g) => plansOf(ctx2, P, g)) {
   if (!sq && !w.moves.length || approxAt(P, w.gw)) return null;
   const L2 = listed(w.gw) ?? {};
   const ref = sq ? L2.mineRef : L2.ref;
-  const r = ref && L2.mine ? vsRollOf(ctx2, P, L2.mine, ref, w.gw, L2.mineRoad, L2.countRoad?.(ref)) : null;
+  const r = ref && L2.mine ? vsRollOf(ctx2, L2.mine, ref, w.gw, L2.mineRoad, L2.countRoad?.(ref)) : null;
   const took = r && !sq && tookCmp(P, w);
   return took ? { ...r, delta: took.delta, ref: took.ref, shown: took.shown, label: took.label } : r;
 }
@@ -15806,11 +15754,8 @@ function planWeeks3(P, pl, from, tag = true) {
     return ms.length || chip ? [x, `${at2}${[moves, chip ? chipName(chip) : ""].filter(Boolean).join(" \xB7 ")}${hit}`] : null;
   }).filter(Boolean);
 }
-function countedAfter(P, g, sides2, gws = solverWeeks(P, g)) {
-  const weeks = sides2.map(([name, ev]) => [
-    name,
-    planWeeks3(P, planOfEv(ev), g + 1).filter(([gw]) => gws.includes(gw)).map(([, t]) => t)
-  ]);
+function countedAfter(P, g, sides2) {
+  const weeks = sides2.map(([name, ev]) => [name, planWeeks3(P, planOfEv(ev), g + 1).map(([, t]) => t)]);
   return weeks.some(([, ws]) => ws.length) ? { head: COPY.countedAfter(g), lines: weeks.map(([name, ws]) => COPY.countedLine(name, ws)) } : null;
 }
 function squadChanges(P, g, ev, keep2 = []) {
@@ -15870,8 +15815,8 @@ var init_choices = __esm({
     choiceVs = (P, pl) => pl.vsMine ? COPY.planVs(true) : pl.vsRoll ? COPY.planVsRoll : COPY.planVs(mineAny(P));
     yoursAt = (w) => !!w && (SQUAD_CHIPS.has(w.chip) || w.moves.length > 0);
     approxAt = (P, g) => (P.mark ?? P.approx).has(g);
-    vsRollOf = (ctx2, P, mine, ref, g, a, b) => ({
-      ...ownCount(ctx2, compareDecision(ctx2, P, g, mine.ev, ref.ev), a, b, g),
+    vsRollOf = (ctx2, mine, ref, g, a, b) => ({
+      ...ownCount(ctx2, compare2(ctx2, mine.ev, ref.ev), a, b, g),
       road: ref.road,
       ev: ref.ev,
       mine: mine.ev,
@@ -15938,7 +15883,7 @@ function ticketNames(adds, nm) {
   return [h("span.ah-tn", null, ...list(adds, "o"), " \u2192"), h("span.ah-tn", null, ...list(adds, "i"))];
 }
 function decksPart(V) {
-  const spanOf = (P, g, pl) => pl.cmp?.gws.length || solverWeeks(P, g, P.gws).length;
+  const spanOf = (P, g, pl) => Object.keys(pl.road?.windows?.[g]?.xi ?? {}).length || P.gws.filter((x) => x >= g).length;
   function renderDecks() {
     const {
       S,
@@ -17760,14 +17705,14 @@ function headPart(V) {
   }
   function paintWait() {
     const { S, fitFacts, strip, waitSaid, waitV } = V;
-    const block = strip.querySelector(":scope > .ah-block:not(.ah-fitprobe)"), W = block?.classList.contains("ah-chip-ready") ? null : waitNow(), pbt = block?.querySelector(".ah-pbt");
+    const W = waitNow(), block = strip.querySelector(":scope > .ah-block:not(.ah-fitprobe)"), pbt = block?.querySelector(".ah-pbt");
     const on = !!W && !!pbt, was = !!block?.classList.contains("ah-waiting");
     block?.classList.toggle("ah-waiting", on);
     block?.classList.toggle("ah-wkeep", on && !!S.lineKeep);
     paintDim(W);
     if (on) {
       if (waitV.t.parentNode !== pbt) pbt.append(waitV.t);
-      const host = block.matches(".ah-awaiting-suggestion") ? block.querySelector(":scope > .ah-tkbody .ah-tkline") ?? block : block.matches(".ah-ticket") ? pbt.closest(".ah-pbar") ?? block : block;
+      const host = block.querySelector(":scope > .ah-tkbody .ah-tkline") ?? block;
       if (waitV.bar.parentNode !== host) host.append(waitV.bar);
       paintWaitView(waitV, W);
     } else {
@@ -17883,8 +17828,8 @@ function headPart(V) {
     return n;
   };
   const plansHeading = (P, g) => {
-    const gws = solverWeeks(P, g, P.gws);
-    return COPY.suggested(gws, null, COPY.plansHead, gws.length < solverWeeks(P, P.A).length);
+    const gws = P.gws.filter((x) => x >= g);
+    return COPY.suggested(gws, null, COPY.plansHead, gws.length < P.gws.length);
   };
   const plansListed2 = (M2) => M2.plans.some((pl) => !pl.refRow);
   return {
@@ -18977,7 +18922,14 @@ function placePart(V) {
         "span.ah-wl",
         { "aria-hidden": "true" },
         h("span.ah-wl1", null, n > 1 ? `${place} \xB7 ${COPY.placeAt(i + 1, n)}` : place),
-        h("span.ah-wl2", null, COPY.placeNumbers(plansVs(P, g), solverWeeks(P, g, P.gws))),
+        h(
+          "span.ah-wl2",
+          null,
+          COPY.placeNumbers(
+            plansVs(P, g),
+            P.gws.filter((x) => x >= g)
+          )
+        ),
         onBench ? h("span.ah-wl2.ah-wl3", null, onBench) : null
       ),
       n > 1 ? h(
@@ -19443,7 +19395,7 @@ function rowsPart(V) {
     const head = back ? `${base} ${back}` : base;
     const wait2 = pl.state === "ready" ? null : pl.state === "failed" ? failedWords(P, pl).row : { flight: COPY.waitShort, heal: COPY.pairAfterEdit }[pl.wait] ?? COPY.pairWaiting;
     const who2 = pl.removed ? `${head}, ${COPY.removedByYou}` : head;
-    const label = wait2 ? `${who2}: ${wait2}` : pl.refRow ? `${who2}, ${COPY.planRefSaid}` : `${who2}, ${fmt.signed(shownDelta(pl.cmp))} points over ${span3(pl.cmp.gws)} vs ${pl.vsRoll ? choiceVs(P, pl) : plansVs(P, g)}`;
+    const label = wait2 ? `${who2}: ${wait2}` : pl.refRow ? `${who2}, ${COPY.planRefSaid}` : `${who2}, ${fmt.signed(shownDelta(pl.cmp))} points over ${span3(P.gws.filter((x) => x >= g))} vs ${pl.vsRoll ? choiceVs(P, pl) : plansVs(P, g)}`;
     return { head, label, wait: wait2, pays: !wait2 && plPays(pl) };
   }
   const takePlan = (P, g, pl, then = null) => {
@@ -19519,7 +19471,7 @@ function rowsPart(V) {
     }
     const nm = P.L.name;
     const without = planBaseline(ctx2, P, g);
-    const gws = solverWeeks(P, g, P.gws);
+    const gws = P.gws.filter((x) => x >= g);
     const moved = (x) => SQUAD_CHIPS.has(x.chips?.[g]) ? [] : x.moves.filter((m) => m.gw === g);
     const titleOf = (x) => planWeeks3(P, { ...x, moves: moved(x), hits: {} }, g, false).find(([y]) => y === g)?.[1] ?? COPY.planRoll(null);
     const now = moved(pl);
@@ -19571,8 +19523,7 @@ function rowsPart(V) {
       ] : [
         [short[0].toUpperCase() + short.slice(1), other2],
         [title, ev]
-      ],
-      cmp?.gws ?? gws
+      ]
     );
     const sq = SQUAD_CHIPS.has(pl.chips?.[g]) ? squadChanges(P, g, pl.ev, takenKeep(P, g, pl)) : [];
     const swapLook = S.M?.lit?.move === pl ? "best" : lit ? "pays" : "quiet";
@@ -19581,9 +19532,8 @@ function rowsPart(V) {
       b: { road: roadOfEv(other2, g), label: short, short },
       // its players each a link to his card where the title names its moves (movesTitle)
       title: several ? movesTitle2(P, g, added, { nb: true, tail: undone }) : now.length === 1 && title === `${nm(now[0].out)} \u2192 ${nm(now[0].in)}` ? movesTitle2(P, g, now) : title,
-      sub: whySub(g, shownDelta(cmp), `over ${span3(cmp?.gws ?? gws)} vs ${vs}`),
+      sub: whySub(g, shownDelta(cmp), `over ${span3(gws)} vs ${vs}`),
       gw: g,
-      gws: cmp?.gws ?? gws,
       reason: room.join(". ") || null,
       // each GW-g move's two players: a move in place of your buy of the same seller (planBack's `taken`), its buy
       // against YOURS it replaces, each at his buy price (sheets/why.js `yours`; the seller leaves in both plans, so
@@ -19870,7 +19820,6 @@ function ticketPart(V) {
     const { S, ctx: ctx2, dlEl, bringDoor, chipsDoor, inkAt: inkAt2, openWeek, rsBtn, setGw, strip } = V;
     const block = strip.querySelector(":scope > .ah-ticket"), waited = S.cardWait;
     S.cardWait = null;
-    block?.classList.remove("ah-chip-ready");
     if (!block || !w) {
       if (waited != null) V.paintWait();
       return;
@@ -19886,14 +19835,12 @@ function ticketPart(V) {
       setGw(next);
     }) : null;
     const who2 = choosing(ctx2, P, g);
+    const sale = who2?.kind === "sell" ? who2 : null;
     let after = null;
-    const sales = pendingSales(P, g);
     const asked = tappedSuggestion(P, g);
     const refused = P.pins.findLast((p) => Number(p.gw) === g && (p.kind === "notfor" || asked && p.fromSuggestion));
     const swaps = M2?.sq ? 0 : w.moves.filter((m) => pinOfMove(P, { ...m, gw: g })).length, last = cardUndo(ctx2, g);
-    const best = tk.find(
-      (t) => t.matches(".mv.lead") && sales.every((p) => t.move?.e.adds.some((m) => m.out === Number(p.player)))
-    ), ans = tk.find((t) => t.matches(".ah-ans"));
+    const best = tk.find((t) => t.matches(".mv.lead")), ans = tk.find((t) => t.matches(".ah-ans"));
     const none = !best && !!ans && showingAt(P, g) && !!M2?.settled && !M2.shownOut;
     const showing = !swaps && !refused && showingAt(P, g) && !none && (!best || !!best.move?.pl?.forced), shown2 = showing && !last;
     const backButton = (row, run, words = COPY.previous, back = true) => h(
@@ -19990,7 +19937,7 @@ function ticketPart(V) {
     };
     const yoursLine = () => {
       if (placed) return null;
-      const took = tookOf(P, w), from = solverWeeks(P, g, P.gws), r = V.weekRoll(P, w);
+      const took = tookOf(P, w), from = P.gws.filter((x) => x >= g), r = V.weekRoll(P, w);
       if (took?.said) {
         const pts3 = took.said.pts ?? forecastGain(from, took.said.before, P.weeks);
         const rounds = took.said.rounds ?? from.length;
@@ -20001,9 +19948,8 @@ function ticketPart(V) {
       const tabs3 = !from.some((x) => x > g && weekOf(P, x)?.moves.length) && P.bare ? forecastGain(from, [...P.bare.values()], P.weeks) : null;
       if (tabs3 != null) return moveLine(ctx2, tabs3, !!took?.forced, from.length, COPY.planVs(false), true, tabs3);
       const win = r?.shown != null && r.counted ? sameWindow(...r.counted, g) : 0;
-      const forecast = r?.pts ?? r;
-      const pts2 = win ? r.shown : forecast?.delta;
-      return pts2 == null ? null : moveLine(ctx2, pts2, !!took?.forced, win || forecast.gws.length, COPY.planVsRoll, true, pts2, null, {
+      const pts2 = win ? r.shown : r?.pts?.delta;
+      return pts2 == null ? null : moveLine(ctx2, pts2, !!took?.forced, win || from.length, COPY.planVsRoll, true, pts2, null, {
         objective: win ? objectiveScore(r) : null
       });
     };
@@ -20025,7 +19971,7 @@ function ticketPart(V) {
       }
       if (placed) after = inPlaces(w, [placed]);
     };
-    const showFailure = (reason) => {
+    const showFailure = (reason, retry = null) => {
       const inf = reason === "infeasible";
       if (yours.length) made();
       else {
@@ -20036,8 +19982,30 @@ function ticketPart(V) {
         inf ? yours.length ? COPY.infeasible(g) : COPY.unchanged : COPY.unfinished,
         yours.length === 1 ? yours[0] : null
       );
+      if (retry) left = askLeft("tk:suggest-sale", retry);
     };
-    const constrained = purchaseOffer(ctx2, P, who2);
+    const saleOffer = (() => {
+      if (!sale?.pl || sale.pending) return null;
+      const { pl } = sale;
+      clearTimeout(S.swapAsk);
+      S.swapAsk = setTimeout(() => presolveSwap(ctx2, P, g, pl));
+      const { preview, pts: pts2, rounds } = swapForecast(ctx2, P, g, pl);
+      return {
+        candidate: { e: planBack(P, g, pl), pl },
+        preview,
+        pts: pts2,
+        rounds,
+        vs: COPY.planVs(true),
+        another: () => requestSaleSuggestion(ctx2, g, sale.out, sale),
+        exhausted: sale.exhausted,
+        notice: sale.exhausted ? COPY.noOtherPurchase : sale.error,
+        take: () => {
+          if (choosing(ctx2, plan(ctx2), g) !== sale) return;
+          if (addPlan(ctx2, g, pl)) stopChoosing(ctx2);
+        }
+      };
+    })();
+    const constrained = purchaseOffer(ctx2, P, who2) ?? saleOffer;
     const offerState = { current: null };
     const offer = (result) => {
       offerState.current = result;
@@ -20056,7 +20024,7 @@ function ticketPart(V) {
       const moves = e.adds, own = pl.road?.weeks?.find((x) => Number(x.gw) === g);
       after = result.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
       diagnosticComparison = { gain: pts2, rounds, vs };
-      const alternatives = moves.length < 2 || who2 ? null : () => (M2?.plans ?? []).flatMap((single) => {
+      const alternatives = moves.length < 2 || who2 && !sale ? null : () => (M2?.plans ?? []).flatMap((single) => {
         if (single.state !== "ready" || single.refRow || Object.keys(single.choice.chips ?? {}).length)
           return [];
         const { adds, taken } = planBack(P, g, single);
@@ -20108,7 +20076,7 @@ function ticketPart(V) {
       clearTimeout(S.swapAsk);
       S.swapAsk = setTimeout(() => presolveSwap(ctx2, P, g, pl));
       const { preview } = swapForecast(ctx2, P, g, pl);
-      const pts2 = cardGain(ctx2, P, g, pl), rounds = pl.cmp?.gws.length || solverWeeks(P, g, P.gws).length;
+      const pts2 = cardGain(ctx2, P, g, pl), rounds = windowRounds(pl.road, g) || P.gws.filter((x) => x >= g).length;
       const displayPts = shownDelta(pl.cmp);
       const ms = e.adds, vs = COPY.planVs(true);
       const not = best.dataset.notIn ? { gw: g, moves: ms, out: Number(best.dataset.notOut), in: Number(best.dataset.notIn) } : null;
@@ -20140,6 +20108,8 @@ function ticketPart(V) {
       left = btn("alt", COPY.bringCancel, "tk:cancel", () => stopChoosing(ctx2));
     } else if (who2?.pending) {
       wait2();
+    } else if (sale?.failed) {
+      showFailure(sale.failed, () => requestSaleSuggestion(ctx2, g, sale.out, sale));
     } else if (who2 && !constrained) {
       const pr = P.L.price(who2.id);
       title = COPY.bringWho(P.L.name(who2.id));
@@ -20162,7 +20132,6 @@ function ticketPart(V) {
       offer(constrained);
     } else if (w.chip && (chipSquad ? w.moves.length : !asked && !showing)) {
       const cmp = chipGain(ctx2, P, g);
-      block.classList.toggle("ah-chip-ready", !!cmp);
       const changes = chipSquad ? lineRow(plural(w.moves.length, "change")) : null;
       const gain = cmp ? moveLine(ctx2, cmp.delta, false, cmp.gws.length, COPY.planVs(true), true, shownDelta(cmp), null, {
         explanation: `Projected points gained or lost by playing ${chipName(w.chip)} in GW${g}, compared over ${COPY.span(cmp.gws)}. Transfer costs are included.` + (cmp.gws.at(-1) > P.end ? ` After GW${P.end}, both plans keep their permanent squads.` : "")
@@ -20195,11 +20164,11 @@ function ticketPart(V) {
       right = next ? onward : null;
     }
     showDiagnostics(ctx2, P, w, {
-      asked,
-      wanted,
+      asked: asked || !!sale,
+      wanted: wanted || !!sale,
       offerable: !!offerState.current,
       solving: who2 ? !!who2.pending : solving,
-      failed: failed2,
+      failed: sale ? sale.failed : failed2,
       short: !!short,
       freeLeft,
       refused,
@@ -20210,7 +20179,7 @@ function ticketPart(V) {
         pl,
         moves: pl.choice.moves.filter((m) => !w.moves.some((y) => y.out === m.out && y.in === m.in))
       })),
-      status: offerState.current ? "Suggestion" : who2?.pending ? "Calculating" : who2 ? "Choosing a player" : M2?.live ? "Live week" : block.classList.contains("ah-chip-ready") ? chipName(w.chip) : solving ? "Calculating" : yours.length ? "Your transfers" : wanted && ans ? "Save transfers" : "Suggestion not requested"
+      status: offerState.current ? "Suggestion" : who2?.pending ? "Calculating" : who2 && !sale ? "Choosing a player" : M2?.live ? "Live week" : solving ? "Calculating" : yours.length ? "Your transfers" : wanted && ans ? "Save transfers" : "Suggestion not requested"
     });
     if (S.doors?.g !== g || S.doors.editable !== P.editable) {
       const bring2 = bringDoor(P, g), chips2 = CHIPS_OFF ? null : chipsDoor(P, g);
@@ -20218,7 +20187,7 @@ function ticketPart(V) {
       if (chips2) chips2.textContent = COPY.playAChip;
       S.doors = { g, editable: P.editable, bring: bring2, chips: chips2 };
     }
-    const doors = who2 && !offerState.current || inkAt2(ctx2, P, g) ? null : S.doors;
+    const doors = who2 && !sale && !offerState.current || inkAt2(ctx2, P, g) ? null : S.doors;
     const bring = doors?.bring ?? null, chips = doors?.chips ?? null;
     if (chips) chips.setAttribute("aria-label", COPY.chipsSaid(g, w.chip ?? null));
     const was = P.bare?.has(g) ? tickWas(w, P.bare.get(g)) : null;
@@ -20266,7 +20235,7 @@ function ticketPart(V) {
     for (const old of block.querySelectorAll(":scope > .ah-tksug")) if (old !== sug) old.remove();
     if (sug) acts.after(sug);
     const bringLink = !bringBy ? bring : null;
-    const previousSuggestion = who2?.previous && (() => previousChoice(ctx2, who2));
+    const previousSuggestion = (who2?.previous || sale) && (() => previousChoice(ctx2, who2));
     fill(
       block.querySelector(":scope > .ah-tklinks"),
       h(
@@ -21255,11 +21224,11 @@ function weekPart(V) {
       withIt = planBaseline(ctx2, P, g);
       without = asTaken(ctx2, P, drafts[1], g);
     }
-    const own = compareDecision(ctx2, P, g, withIt, without);
+    const own = compare2(ctx2, withIt, without);
     const c = vr ?? own;
     const rolls = !!vr || !(without.gws.find((x) => x.gw === g)?.moves || []).some((x) => x.ok);
     const vs = rolls ? `vs ${rolling(P, g, vr?.ev ?? without)}` : "vs without it";
-    const sub2 = shares ? COPY.whyOneOf(g, w.moves.length) : whySub(g, c.delta, `over ${span3(c.gws)}${label ? ` ${label}` : ""} ${vs}`);
+    const sub2 = shares ? COPY.whyOneOf(g, w.moves.length) : whySub(g, c.delta, `over ${span3(P.gws.filter((x) => x >= g))}${label ? ` ${label}` : ""} ${vs}`);
     const others = P.weeks.some((x) => x.moves.some((y) => !(x.gw === g && y.out === m.out && y.in === m.in)));
     const moved = vr && !shares && !lead && Math.abs(own.delta - shownDelta(vr)) >= 0.05 ? h("span.wy-tot", null, COPY.totalMoved(own.delta, others)) : null;
     return ctx2.openSheet("why", {
@@ -21272,7 +21241,6 @@ function weekPart(V) {
       title: movesTitle2(P, g, [m]),
       sub: moved ? [...[sub2].flat(), moved] : sub2,
       gw: g,
-      gws: c.gws,
       // the two players side by side, the one bought first (owner, 2026-10-14), each with the price the move pays and
       // gets
       pairs: pairs ?? [pairOf(withIt, g, m)],
@@ -22803,7 +22771,7 @@ function withoutScoringChip(P, g) {
   };
 }
 function chipCompare(ctx2, P, g, candidate, reference) {
-  const gws = solverWeeks(P, g);
+  const gws = ownWeeks(P, g);
   const window2 = (road) => {
     if (!road?.weeks?.length) return null;
     const squad = road.weeks.findLast((w) => w.gw <= P.end && w.chip !== "fh")?.squad ?? P.owned;
@@ -23468,7 +23436,6 @@ __export(presolve_exports, {
   pairMovesOf: () => pairMovesOf,
   pairOf: () => pairOf,
   paysBack: () => paysBack,
-  pendingSales: () => pendingSales,
   pinOfMove: () => pinOfMove,
   planTake: () => planTake,
   planTakeDraft: () => planTakeDraft,
@@ -23478,9 +23445,11 @@ __export(presolve_exports, {
   refusalRoads: () => refusalRoads,
   removeMove: () => removeMove,
   repicks: () => repicks,
+  requestSaleSuggestion: () => requestSaleSuggestion,
   rollingAt: () => rollingAt,
   rootStill: () => rootStill,
   rowGains: () => rowGains,
+  saleSuggestionTap: () => saleSuggestionTap,
   sameWindow: () => sameWindow,
   showSuggestion: () => showSuggestion,
   showTransfer: () => showTransfer,
@@ -23587,6 +23556,39 @@ function askOf(ctx2, P, t, src) {
     ref,
     ...src === "next" && t.kind === "take" ? { said: "Transfer preview" } : {}
   };
+}
+function saleSuggestionTap(ctx2, P, g, out, refusals = []) {
+  const extra = [...earlierWeeksPin(P, g), ...refusals];
+  return { kind: "sell", gw: g, to: g, hold: false, run: () => sellOut(ctx2, g, out), extra };
+}
+async function saleSuggestion(ctx2, P, g, out, refusals) {
+  const ask = askOf(ctx2, P, saleSuggestionTap(ctx2, P, g, out, refusals), "sheet");
+  if (!ask) return { suggestion: null, exhausted: false };
+  const cached2 = memOf(ctx2).solvedRoad(ask.values) ?? answeredBy(P, ask.key, ask.values);
+  const result = cached2 ? { road: cached2, error: null } : await solveKept(ctx2.api, { entry: Number(P.entry), purpose: "wish", values: ask.values });
+  if (!result.road) return { suggestion: null, exhausted: result.error?.code === "infeasible" };
+  const planned = planOfRoad2(ctx2, P, result.road, g, draftOf(ctx2));
+  if (!planned?.choice.moves.some((move) => move.out === out)) return { suggestion: null, exhausted: true };
+  if (!planned.plan) return { suggestion: null, exhausted: false };
+  const pl = { ...planned.plan, state: "ready", road: result.road, choice: planned.choice };
+  return { suggestion: { pl, refusals }, exhausted: false };
+}
+async function requestSaleSuggestion(ctx2, g, out, sale = null) {
+  const P = plan(ctx2);
+  if (!P?.editable || sale && (sale.pending || choosing(ctx2, P) !== sale)) return;
+  const refusals = [...sale?.refusals ?? []];
+  if (sale?.pl) refusals.push(pinRefusal(sale.pl.choice.moves, g));
+  const previous = sale?.pl ? sale : null;
+  const base = { kind: "sell", P, g, out };
+  const pending = setChoice(ctx2, P, { ...base, pending: true, previous });
+  const current2 = () => choosing(ctx2, plan(ctx2)) === pending;
+  const fail3 = (exhausted = false) => sale?.pl ? { ...sale, exhausted, error: exhausted ? null : COPY.unfinished } : { ...base, failed: exhausted ? "infeasible" : "error" };
+  try {
+    const { suggestion, exhausted } = await saleSuggestion(ctx2, P, g, out, refusals);
+    if (current2()) setChoice(ctx2, P, suggestion ? { ...base, ...suggestion, previous } : fail3(exhausted));
+  } catch {
+    if (current2()) setChoice(ctx2, P, fail3());
+  }
 }
 function presolve(ctx2, P, src, taps, { gw = P.A, sig = "", owner = null } = {}) {
   if (DRY || !ctx2.api?.solve || ctx2.store.get("conn")?.state === "offline") return;
@@ -23722,7 +23724,7 @@ function swapComing(ctx2, P, g, pl) {
 function swapForecast(ctx2, P, g, pl) {
   const road = swapRoad(ctx2, P, g, pl);
   const weeks = road ? asYours(ctx2, road).weeks : [];
-  const gws = solverWeeks(P, g, P.gws);
+  const gws = P.gws.filter((x) => x >= g);
   return { preview: weeks.find((w) => Number(w.gw) === g), pts: forecastGain(gws, P.weeks, weeks), rounds: gws.length };
 }
 function presolveTaps(ctx2, taps, { gw = null, sig = "", owner = null } = {}) {
@@ -23898,15 +23900,9 @@ function rootStill(was0, now0, road) {
 function rootValues(ctx2, P, g, extra = [], drop2 = []) {
   const cap2 = hitCap(P.base) ?? 2, roll = `roll:${g}`;
   drop2 = [...drop2, ...P.pins.filter((p) => p.kind === "notfor" && Number(p.gw) > g).map((p) => p.id)];
-  const sales = pendingSales(P, g).filter((p) => !drop2.includes(p.id));
-  drop2.push(...sales.map((p) => p.id));
   const values = valuesFor(
     ctx2,
-    [
-      ...P.gws.filter((x) => x >= g).map((x) => pinHits(cap2, x)),
-      ...sales.map((p) => ({ ...p, awaitingBuyer: false })),
-      ...extra.filter((p) => p.id !== roll)
-    ],
+    [...P.gws.filter((x) => x >= g).map((x) => pinHits(cap2, x)), ...extra.filter((p) => p.id !== roll)],
     [...drop2, ...P.pins.filter((p) => p.id === roll).map((p) => p.id)]
   );
   return { ...noHitsFrom(P, g, values), to: g };
@@ -24068,7 +24064,7 @@ function ownAltsOf(ctx2, P, w, m, all = false) {
   } else {
     const r = addMove(ctx2, d0, g, m.out, m.in, takenBy(ctx2, P)), without = planBaseline(ctx2, P, g);
     if (!r.problem) {
-      rg = { cmp: compareDecision(ctx2, P, g, r.ev, without), without };
+      rg = { cmp: compare2(ctx2, r.ev, without), without };
       d = r.draft;
       bank = r.ev.gws.find((s) => s.gw === g)?.bank ?? 0;
     }
@@ -24083,7 +24079,7 @@ function ownAltsOf(ctx2, P, w, m, all = false) {
         return [];
       const r = addMove(ctx2, d, g, m.out, id, takenBy(ctx2, P));
       if (r.problem || cut2 && addMove(ctx2, d0, g, m.out, id).problem) return [];
-      return [{ out: m.out, in: id, cmp: compareDecision(ctx2, P, g, r.ev, rg.without) }];
+      return [{ out: m.out, in: id, cmp: compare2(ctx2, r.ev, rg.without) }];
     }).sort((a, b) => b.cmp.delta - a.cmp.delta);
     const model2 = measure2([...new Set([...modelMoves(P, g).values()].filter((x) => x.out === m.out).map((x) => x.in))]);
     const room = bank + (P.L.price(m.in) ?? 0) + 1e-6;
@@ -24128,7 +24124,7 @@ function otherUseOf(ctx2, P, w, m) {
         continue;
       const r = addYours(ctx2, P, g, x.out, x.in, rg.dWithout, takenBy(ctx2, P));
       if (r.problem) continue;
-      const cmp = compareDecision(ctx2, P, g, r.ev, rg.without);
+      const cmp = compare2(ctx2, r.ev, rg.without);
       if (!best || cmp.delta > best.cmp.delta) best = { out: x.out, in: x.in, cmp };
     }
   }
@@ -24156,7 +24152,7 @@ function whenOf(ctx2, P, m) {
     if (!wx || inkAt(ctx2, P, x) || squadWeek(wx) || inkAt(ctx2, P, g)) return no;
     const r = addMove(ctx2, d, x, m.out, m.in);
     if (r.problem) return no;
-    const c = compareDecision(ctx2, P, x, r.ev, without);
+    const c = compare2(ctx2, r.ev, without);
     return { gw: x, ok: true, current: current2, delta: c.delta, label: c.label };
   });
 }
@@ -24462,7 +24458,7 @@ function rowGains(ctx2, P, w) {
     ms.map((m, k) => [
       `${m.out}>${m.in}`,
       {
-        cmp: compareDecision(ctx2, P, g, evs[k + 1], evs[k]),
+        cmp: compare2(ctx2, evs[k + 1], evs[k]),
         hit: Math.max(0, hitsAt(evs[k + 1]) - hitsAt(evs[k])),
         withIt: evs[k + 1],
         without: evs[k],
@@ -24480,8 +24476,8 @@ function whenOnBase(weeks, head = null) {
 }
 function ifMisses(ctx2, P, g, m, dWith, dWithout) {
   const score = { xp: (id, x) => id === m.in && x === g ? 0 : P.L.xp(id, x), fixedLineups: true };
-  const base = compareDecision(ctx2, P, g, asTaken(ctx2, P, dWith, g), asTaken(ctx2, P, dWithout, g)).delta;
-  return { ...compareDecision(ctx2, P, g, asTaken(ctx2, P, dWith, g, score), asTaken(ctx2, P, dWithout, g, score)), base };
+  const base = compare2(ctx2, asTaken(ctx2, P, dWith, g), asTaken(ctx2, P, dWithout, g)).delta;
+  return { ...compare2(ctx2, asTaken(ctx2, P, dWith, g, score), asTaken(ctx2, P, dWithout, g, score)), base };
 }
 function whyFacts(ctx2, P, g, m, withIt, without, { drafts = null, c = null, yours = false, vs = null, head = null } = {}) {
   const nm = P.L.name;
@@ -24514,7 +24510,7 @@ function whyFacts(ctx2, P, g, m, withIt, without, { drafts = null, c = null, you
     better ? COPY.instead(`${nm(use.out)} \u2192 ${nm(use.in)}`, onBase(use.cmp.delta, c.delta, head), head ?? c.delta, vs) : null
   ].filter(Boolean);
 }
-var PRESOLVE_MAX, SOLVE_MAX, PRESOLVE_RATE, PRESOLVE_WINDOW_MS, DRY, AHEAD, teamOn, pressedAt, tapNow, manualSales, pendingSales, suggestionKey, showTransfer, showingAt, showSuggestion, tappedSuggestion, tapSpent, swapAsked, movesKey, rulesKey, tookCmp, ownIn, ownSwapIn, ownLeft, sameWindow, windowRounds, cardGain, swapAsk, swapRoad, aheadAsks, aheadWaited, owedAt, paysBack, ROOTS, clearRoots, ROOT_NARROW, sameRest, spanWeeks, buysNoneTo, sideBusy, OWN_ALTS, OWN_ALT_TRIES, OWN_ALTS_ALONE, OWNALTS, choiceGain, tiedBuy, OTHERUSE, PAIR, PAIR_AGAIN_MS, PAIR_HOLD_MS, PAIR_TAKES, PREP_BESIDE, pairChanged, goneIds, madeEarlier, wishWeeks, weekOnto, isYours, yoursTakenBack, rollingAt, pinOfMove, soldBy, boughtBy, moveSaid, ROWGAINS, onBase, pairOf, withFlag;
+var PRESOLVE_MAX, SOLVE_MAX, PRESOLVE_RATE, PRESOLVE_WINDOW_MS, DRY, AHEAD, teamOn, pressedAt, tapNow, manualSales, suggestionKey, showTransfer, showingAt, showSuggestion, tappedSuggestion, tapSpent, swapAsked, movesKey, rulesKey, tookCmp, ownIn, ownSwapIn, ownLeft, sameWindow, windowRounds, cardGain, swapAsk, swapRoad, aheadAsks, aheadWaited, owedAt, paysBack, ROOTS, clearRoots, ROOT_NARROW, sameRest, spanWeeks, buysNoneTo, sideBusy, OWN_ALTS, OWN_ALT_TRIES, OWN_ALTS_ALONE, OWNALTS, choiceGain, tiedBuy, OTHERUSE, PAIR, PAIR_AGAIN_MS, PAIR_HOLD_MS, PAIR_TAKES, PREP_BESIDE, pairChanged, goneIds, madeEarlier, wishWeeks, weekOnto, isYours, yoursTakenBack, rollingAt, pinOfMove, soldBy, boughtBy, moveSaid, ROWGAINS, onBase, pairOf, withFlag;
 var init_presolve = __esm({
   "js/m/ahead/presolve.js"() {
     init_engine();
@@ -24580,7 +24576,6 @@ var init_presolve = __esm({
     manualSales = (P, g) => (P.pins ?? []).filter(
       (p) => p.kind === "sell" && p.in != null && Number(p.gw) === g && (p.manual || p.must?.some(([, , end]) => end > g))
     );
-    pendingSales = (P, g) => P.pins.filter((p) => p.awaitingBuyer && Number(p.gw) === g);
     suggestionKey = (P, g) => JSON.stringify([P.entry, g, weekOf(P, g)?.chip ?? null, manualSales(P, g).map((p) => [p.player, p.in, p.at])]);
     showTransfer = (P, g, on = true) => {
       AHEAD.showing[on ? "add" : "delete"](suggestionKey(P, g));
@@ -24591,7 +24586,7 @@ var init_presolve = __esm({
       AHEAD.suggested[on ? "add" : "delete"](suggestionKey(P, g));
       PAIR.rev++;
     };
-    tappedSuggestion = (P, g) => pendingSales(P, g).length > 0 || AHEAD.suggested.has(suggestionKey(P, g));
+    tappedSuggestion = (P, g) => AHEAD.suggested.has(suggestionKey(P, g));
     tapSpent = (reserve = 0) => AHEAD.tapped !== null && AHEAD.tappedOn === teamOn() && SOLVES.asked - AHEAD.tapped >= SOLVE_MAX - reserve;
     swapAsked = (P, g) => {
       const own = AHEAD.srcs.get("week");
@@ -24611,11 +24606,11 @@ var init_presolve = __esm({
       return AHEAD.srcs.get("week").asks.filter((a) => !ownIn(mem, a) && !flying.has(a.key)).length;
     };
     sameWindow = (a, b, g) => {
-      const ra = windowWeeks(a, g);
-      const rb = windowWeeks(b, g);
-      return ra.length === rb.length && ra.every((r, i) => r === rb[i]) ? ra.length : 0;
+      const ra = new Set(Object.values(a?.windows?.[g] ?? {}).flatMap((by) => Object.keys(by ?? {})));
+      const rb = new Set(Object.values(b?.windows?.[g] ?? {}).flatMap((by) => Object.keys(by ?? {})));
+      return ra.size && ra.size === rb.size && [...ra].every((r) => rb.has(r)) ? ra.size : 0;
     };
-    windowRounds = (road, g) => windowWeeks(road, g).length;
+    windowRounds = (road, g) => new Set(Object.values(road?.windows?.[g] ?? {}).flatMap((by) => Object.keys(by ?? {}))).size;
     cardGain = (_ctx, _P, _g, pl) => pl?.state === "ready" && pl.cmp ? pl.cmp.delta : null;
     swapAsk = (ctx2, P, _g, take) => askOf(ctx2, P, { ...take, bare: true }, "week");
     swapRoad = (ctx2, P, g, pl) => {
@@ -24959,15 +24954,15 @@ function chainOf(P, g, moves) {
   }
   return { chain, asks };
 }
-function sellFrom(ctx2, g, out, inn, { week = false } = {}) {
+function sellFrom(ctx2, g, out, inn) {
   const P = plan(ctx2);
   const r = addYours(ctx2, P, g, out, inn);
   if (r.problem) {
     toastOf(ctx2)(problemText(ctx2, r.problem, P.L.name(inn)), "warn");
     return false;
   }
-  const label = `${P.L.name(out)} \u2192 ${P.L.name(inn)} ${week ? "in" : "from"} GW${g}`;
-  const pin = pinSell(out, g, P.end, { in: inn, label, week });
+  const label = `${P.L.name(out)} \u2192 ${P.L.name(inn)} from GW${g}`;
+  const pin = pinSell(out, g, P.end, { in: inn, label });
   const { chain, asks } = sellsOn(asksOf(P), out, g);
   const taken = clashing(P, pin, asks);
   const what = withTaken(P, COPY.cameIn([P.L.name(inn)], g === P.A ? null : g), taken);
@@ -24980,12 +24975,6 @@ function sellFrom(ctx2, g, out, inn, { week = false } = {}) {
     inPlace: chain[0]?.id ?? null,
     ending: (Q, prev) => endingOf(Q, prev, g, { own: out })
   });
-}
-function requestSale(ctx2, g, out) {
-  const P = plan(ctx2);
-  const label = `Sell ${P.L.name(out)} from GW${g}`;
-  const pin = { ...pinSell(out, g, P.end, { label }), awaitingBuyer: true };
-  return edit(ctx2, { pins: [pin], from: g, what: label, text: () => label });
 }
 function sellAny(ctx2, g, out) {
   const P = plan(ctx2);
@@ -25095,10 +25084,7 @@ function keep(ctx2, id, options = (
   const sales = P.weeks.filter((w) => w.gw >= a && w.gw <= b).flatMap((w) => w.moves.filter((m) => m.out === id).map((m) => ({ gw: w.gw, ...m })));
   const sc = scopeOf(pin, { start: P.A, end: P.end });
   const when2 = sc === "all weeks" ? "" : sc.startsWith("from") ? ` ${sc}` : ` in ${sc}`;
-  const taken = [
-    ...clashing(P, pin),
-    ...asksOf(P).filter((q) => q.awaitingBuyer && Number(q.player) === Number(id) && overlaps(q, pin))
-  ];
+  const taken = clashing(P, pin);
   const own = taken.filter((q) => q.kind === "sell" && Number(q.player) === Number(id) && q.in != null);
   const what = withTaken(
     P,
@@ -25163,8 +25149,7 @@ function buyCandidates(P, {
 )) {
   const have = new Set(P.weeks.flatMap((w) => w.squad));
   const no = /* @__PURE__ */ new Set([...barred(P, from), ...not.map(Number)]);
-  const gws = solverWeeks(P, from ?? P.A);
-  const gain = (r) => sum2(gws.map((gw) => P.L.xp(Number(r.id), gw) ?? 0));
+  const gain = (r) => sum2(ids4(r.xp).slice(0, P.gws.length));
   return P.d.rows.filter((r) => r.buyable && P.L.pos(r.id) === pos && !have.has(Number(r.id)) && !no.has(Number(r.id))).sort((a, b) => gain(b) - gain(a)).slice(0, limit).map((r) => Number(r.id));
 }
 function keptFrom(P, g) {
@@ -25883,8 +25868,6 @@ __export(core_exports, {
   closedOf: () => closedOf,
   clubCounts: () => clubCounts,
   compare: () => compare2,
-  compareDecision: () => compareDecision,
-  decisionPoints: () => decisionPoints,
   draftOf: () => draftOf,
   dropDrafted: () => dropDrafted,
   dropMove: () => dropMove,
@@ -25912,6 +25895,7 @@ __export(core_exports, {
   num: () => num4,
   openRules: () => openRules,
   ownCount: () => ownCount,
+  ownWeeks: () => ownWeeks,
   paintWaitView: () => paintWaitView,
   pairedMoves: () => pairedMoves,
   pairsOf: () => pairsOf,
@@ -25931,7 +25915,6 @@ __export(core_exports, {
   setLineups: () => setLineups,
   showTipsAgain: () => showTipsAgain,
   solveFor: () => solveFor,
-  solverWeeks: () => solverWeeks,
   span: () => span3,
   squadBefore: () => squadBefore,
   stepShare: () => stepShare,
@@ -25951,10 +25934,6 @@ __export(core_exports, {
   withLaterChipSquads: () => withLaterChipSquads,
   withMoves: () => withMoves
 });
-function solverWeeks(P, from, weeks = P.d.players.horizon) {
-  const lookahead = P.d.lookahead ?? P.b?.meta?.lookahead ?? 4;
-  return weeks.filter((gw) => gw >= from && gw <= LAST_ROUND).slice(0, lookahead);
-}
 function waitView() {
   return {
     t: h("span.m-wl", { "aria-hidden": "true" }, h("b"), h("span")),
@@ -26291,9 +26270,6 @@ function inputsOf(ctx2) {
   }
   return c.inputs;
 }
-function compareDecision(ctx2, P, g, a, b) {
-  return compare(inputs(ctx2), a, b, solverWeeks(P, g));
-}
 function baseline(ctx2, from) {
   const P = plan(ctx2);
   if (!P) return null;
@@ -26377,11 +26353,10 @@ function addMove(ctx2, draft, g, out, inn, measure2 = null) {
   );
 }
 function bestOf(ctx2, drafts, from, measure2 = null) {
-  const gws = solverWeeks(info(ctx2), from);
   return drafts.map((d) => {
     const ev = measure2 ? measure2(d, from) : estimate(ctx2, d, from);
-    return { draft: d, ev, problem: problemOf(ctx2, ev, from), points: decisionPoints(ev, gws) };
-  }).sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || b.points - a.points)[0];
+    return { draft: d, ev, problem: problemOf(ctx2, ev, from) };
+  }).sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || b.ev.total - a.ev.total)[0];
 }
 function dropMove(draft, m) {
   const list = flatMoves(draft);
@@ -26432,7 +26407,7 @@ function baked(ctx2, extra = [], drop2 = [], P = plan(ctx2)) {
   const c = composePins([...P.pins.filter((p) => !drop2.includes(p.id)), ...extra], { from: P.A, to: P.end });
   return findRoad(P.base, { ...c, lookahead: ctx2.data?.lookahead, hitCost: ctx2.data?.hitCost }, P.gws);
 }
-var LONG_MS, SWIPE_PX, SWIPE_MS, GRIP_MS, TC_MS, EDGE_PX, SPENT_PX, MINUS4, afterPaint, num4, ids4, sum2, span3, sameSet, clone2, capFirst, ownFirst, editable, lockedFrom, leftBehind, OFFLINE_EDIT, memOf, memPlan, RULES_ASK, FLASH, viewedGw, WHY_SHEET, whyAct, closedOf, setFlash, REMOVED, removedBy, removedAt, LU, rev, bump, luKey, laterGws, luWindow, WAIT_KEY, NIGHT_KEY, LEARN_KEY, baseOf, roadId, DRAFTS, BANKS, pairsOf, pairedMoves, sameList, lineupOf, frozenOf, isFrozen, memo2, SAME_SKIP, sameMemPlan, sameView, OPTIONS, valuesKey, specOk, weekOf, freeTransfersLeft, squadBefore, inTeamAt, placesTaken, INPUTS, inputs, compare2, decisionPoints, ownCount, BASELINES, clubCounts, problemOf, problemShort, flatMoves, withMoves, sameMove, movedFrom, draftMove, dropDrafted, isPick, wishDrop, picksAt, valuesFor;
+var LONG_MS, SWIPE_PX, SWIPE_MS, GRIP_MS, TC_MS, EDGE_PX, SPENT_PX, MINUS4, afterPaint, num4, ids4, sum2, span3, ownWeeks, sameSet, clone2, capFirst, ownFirst, editable, lockedFrom, leftBehind, OFFLINE_EDIT, memOf, memPlan, RULES_ASK, FLASH, viewedGw, WHY_SHEET, whyAct, closedOf, setFlash, REMOVED, removedBy, removedAt, LU, rev, bump, luKey, laterGws, luWindow, WAIT_KEY, NIGHT_KEY, LEARN_KEY, baseOf, roadId, DRAFTS, BANKS, pairsOf, pairedMoves, sameList, lineupOf, frozenOf, isFrozen, memo2, SAME_SKIP, sameMemPlan, sameView, OPTIONS, valuesKey, specOk, weekOf, freeTransfersLeft, squadBefore, inTeamAt, placesTaken, INPUTS, inputs, compare2, ownCount, BASELINES, clubCounts, problemOf, problemShort, flatMoves, withMoves, sameMove, movedFrom, draftMove, dropDrafted, isPick, wishDrop, picksAt, valuesFor;
 var init_core = __esm({
   "js/m/ahead/core.js"() {
     init_engine();
@@ -26457,6 +26432,7 @@ var init_core = __esm({
     ids4 = (xs) => Array.isArray(xs) ? xs.map(Number).filter(Number.isFinite) : [];
     sum2 = (xs) => xs.reduce((s, x) => s + x, 0);
     span3 = (gws) => COPY.span(gws);
+    ownWeeks = (P, g) => P.d.players.horizon.filter((x) => x >= g && x <= LAST_ROUND).slice(0, P.gws.length);
     sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
     clone2 = (x) => x == null ? x : JSON.parse(JSON.stringify(x));
     capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -26550,7 +26526,6 @@ var init_core = __esm({
     INPUTS = /* @__PURE__ */ new WeakMap();
     inputs = inputsOf;
     compare2 = (ctx2, a, b) => compare(inputs(ctx2), a, b);
-    decisionPoints = (ev, gws) => sum2(ev.gws.filter((w) => gws.includes(w.gw)).map((w) => w.points));
     ownCount = (ctx2, cmp, a, b, g) => counted(inputs(ctx2), cmp, a, b, g);
     BASELINES = /* @__PURE__ */ new WeakMap();
     clubCounts = (L2, squad) => {
@@ -26749,7 +26724,6 @@ __export(ahead_exports, {
   repicks: () => repicks,
   replaceWith: () => replaceWith,
   replaceable: () => replaceable,
-  requestSale: () => requestSale,
   reroute: () => reroute,
   rescope: () => rescope,
   resetForks: () => resetForks,
@@ -27189,7 +27163,7 @@ function open2(ctx2, { gw } = (
       presolveTaps(ctx2, null, { owner: offs });
     },
     build(body, sheet) {
-      const sub2 = h("p.rs-sub", null, COPY.chipsSub(solverWeeks(P0, g)));
+      const sub2 = h("p.rs-sub", null, COPY.chipsSub(ownWeeks(P0, g)));
       const list = h("div.ah-list", { role: "group", "aria-label": COPY.chipsIn(g) });
       const buttons = /* @__PURE__ */ new Map();
       const foot = h("p.m-foot", { hidden: true });
@@ -27753,22 +27727,16 @@ function open3(ctx2, rawId, {
         const b = (label, onClick, cls = "", off2 = false) => h("button", { type: "button", class: cls, disabled: !P.editable || off2, onClick }, label);
         let grid;
         if (owns(P)) {
-          const week = weekOf(P, g);
-          const freeHitPlayer = squadWeek(week) === "fh" && week.squad.includes(id);
           const from = pinOf(P, "sell", id) ? null : sellWeek(ctx2, P, id, g);
           grid = [
             b(
-              freeHitPlayer ? "Replace" : COPY.replaceGo,
+              COPY.replaceGo,
               () => {
-                if (freeHitPlayer) {
-                  if (veto(ctx2, { gw: g, out: null, in: id })) close();
-                  return;
-                }
                 close();
                 ctx2.openSheet("replace", id, from);
               },
               "",
-              freeHitPlayer ? inkAt(ctx2, P, g) : from == null
+              from == null
             ),
             b(
               COPY.subGo,
@@ -28630,6 +28598,10 @@ var init_player = __esm({
 });
 
 // js/m/sheets/buylist.js
+function playerWeeks(P, from, weeks = P.d.players.horizon) {
+  const lookahead = P.d.lookahead ?? P.b.meta?.lookahead ?? 4;
+  return weeks.filter((gw) => gw >= from && gw <= LAST_ROUND).slice(0, lookahead);
+}
 function sortChips(host, list, st, P, g, draw) {
   const cur = list.find((x) => x.key === st.sort) ?? list[0];
   fill(
@@ -28702,16 +28674,16 @@ var init_buylist = __esm({
     init_ui();
     init_calls();
     init_ahead();
-    init_core();
+    init_engine();
     two2 = (v) => Number(v).toFixed(2);
     SORTS = [
       {
         key: "pts",
         xp: true,
-        name: (P, g) => `Predicted ${COPY.span(solverWeeks(P, g))}`,
-        val: (P, r, g) => solverWeeks(P, g).reduce((t, x) => t + (P.L.xp(Number(r.id), x) ?? 0), 0),
+        name: (P, g) => `Predicted ${COPY.span(playerWeeks(P, g))}`,
+        val: (P, r, g) => playerWeeks(P, g).reduce((t, x) => t + (P.L.xp(Number(r.id), x) ?? 0), 0),
         num: (v) => fmt.pts(v),
-        unit: (P, g) => `xP ${COPY.span(solverWeeks(P, g))}`
+        unit: (P, g) => `xP ${COPY.span(playerWeeks(P, g))}`
       },
       {
         key: "week",
@@ -28818,7 +28790,7 @@ function open4(ctx2, rawOut, rawGw) {
     q: "",
     busy: false
   };
-  const pickerWeeks = solverWeeks(P0, st.g, P0.gws);
+  const pickerWeeks = playerWeeks(P0, st.g, P0.gws);
   const cache = /* @__PURE__ */ new Map();
   const pos = P0.L.pos(out);
   const word = POS_WORD2[pos] || "player";
@@ -28924,7 +28896,7 @@ function open4(ctx2, rawOut, rawGw) {
         const by = orderOf(x, st.flip, P, st.g, (o) => o.row);
         const last = (o) => !!o.blocked && o.code !== "budget";
         const shown2 = all.filter((o) => !q || found(o.row, q)).sort((a, b) => Number(last(a)) - Number(last(b)) || by(a, b)).filter((_o, i) => i < CAP);
-        const weeks = solverWeeks(P, st.g), top = barTop(L2, shown2, weeks);
+        const weeks = playerWeeks(P, st.g), top = barTop(L2, shown2, weeks);
         fill(
           list,
           shown2.length ? shown2.map((o) => {
@@ -28959,7 +28931,7 @@ function open4(ctx2, rawOut, rawGw) {
           presolveTaps(
             ctx2,
             [
-              { kind: "sell", gw: g, run: () => requestSale(ctx2, g, out) },
+              () => saleSuggestionTap(ctx2, P, g, out),
               ...shown2.filter((o) => !o.blocked).map(({ id: inn }) => ({
                 kind: "sell",
                 gw: g,
@@ -28980,9 +28952,9 @@ function open4(ctx2, rawOut, rawGw) {
       }
       function showSuggestion2() {
         const g = st.g;
-        if (!requestSale(ctx2, g, out)) return;
         sheet.close();
         ctx2.navigate("ahead", { gw: g }, { replace: true, top: true });
+        requestSaleSuggestion(ctx2, g, out);
       }
       function pick(o) {
         if (o.blocked && o.code === "budget") {
@@ -29053,6 +29025,7 @@ var init_replace = __esm({
     init_calls();
     init_ahead();
     init_buylist();
+    init_presolve();
     CAP = 30;
     hitsFrom = (ev, g) => ev.gws.filter((s) => s.gw >= g).reduce((n, s) => n + (s.hits || 0), 0);
     POS_WORD2 = { GK: "goalkeeper", DEF: "defender", MID: "midfielder", FWD: "forward" };
@@ -29068,12 +29041,10 @@ function open5(ctx2, spec = {}) {
   const inputs2 = ctx2.bundle?.entry && ctx2.data ? inputsOf(ctx2) : null;
   const P = inputs2 ? plan(ctx2) : null;
   if (!P || !spec.a || !spec.b) return null;
-  const g = spec.gw ?? P.A;
-  const gws = spec.gws ?? solverWeeks(P, g);
   const why = {
     a: spec.a,
     b: spec.b,
-    cmp: compare(inputs2, spec.a.road, spec.b.road, gws),
+    cmp: compare(inputs2, spec.a.road, spec.b.road),
     noise: num5(inputs2.noise) ?? 0,
     A: inputs2.A
   };
@@ -29118,6 +29089,7 @@ function open5(ctx2, spec = {}) {
           );
         for (const a of links) body.append(btn(a, "button.m-nav"));
       }
+      const g = spec.gw ?? P.A, gws = P.gws.filter((x) => x >= g);
       const past = h("p.m-foot.wy-fn.wy-past", { hidden: true }, COPY.statsPast(gws));
       for (const pr of spec.pairs || [])
         body.append(
@@ -29164,7 +29136,7 @@ function open5(ctx2, spec = {}) {
       const runs = h("div");
       body.append(runs);
       Promise.resolve(ctx2.localRuns?.()).then((seeds) => {
-        const cmp = seeds && runs.isConnected ? compare({ ...inputs2, seeds }, spec.a.road, spec.b.road, gws) : null;
+        const cmp = seeds && runs.isConnected ? compare({ ...inputs2, seeds }, spec.a.road, spec.b.road) : null;
         if (cmp?.runs) runs.replaceWith(runStrip({ ...why, cmp }, sheet));
       }).catch(() => {
       });
@@ -29567,7 +29539,6 @@ function linesSvg(c, noise) {
 var num5, span4, DASH3, cap, runGaps, runTones;
 var init_why = __esm({
   "js/m/sheets/why.js"() {
-    init_core();
     init_calls();
     init_ui();
     init_ahead();
@@ -29671,7 +29642,7 @@ function open6(ctx2, preId = null, { gw = null, pos = null, out = null, compare:
                 ].filter(Boolean).join(" \xB7 ")
               )
             ),
-            sub2 ? null : bars(P.L, id, solverWeeks(P, st.g), st.g, top, x.key),
+            sub2 ? null : bars(P.L, id, playerWeeks(P, st.g), st.g, top, x.key),
             // (a forecast sort's number in the forecast's blue, its unit under it naming the weeks: ui.js xpNum; owner,
             // 2026-10-22)
             sub2 ? null : h(
@@ -29740,7 +29711,7 @@ function open6(ctx2, preId = null, { gw = null, pos = null, out = null, compare:
         const P = plan(ctx2);
         if (!P) return;
         const L2 = P.L, g = st.g, q = norm(st.q.trim());
-        weekPills(pillsEl, solverWeeks(P, G, P.gws), g, live, (x) => {
+        weekPills(pillsEl, playerWeeks(P, G, P.gws), g, live, (x) => {
           st.g = x;
           draw();
         });
@@ -29757,7 +29728,7 @@ function open6(ctx2, preId = null, { gw = null, pos = null, out = null, compare:
         posEl.hidden = !!q;
         sortChips(sortEl, sorts(), st, P, g, draw);
         const items = players(P).map((o) => ({ ...o, id: Number(o.row.id) }));
-        const top = barTop(L2, items, solverWeeks(P, st.g));
+        const top = barTop(L2, items, playerWeeks(P, st.g));
         const later = P.weeks.filter((w) => w.gw > g).flatMap((w) => w.in.map((id) => ({ id, gw: w.gw }))).filter((x) => !st.lock || L2.pos(x.id) === st.pos);
         const n = ++drawn;
         const list = h(
@@ -30523,7 +30494,7 @@ function open7(ctx2, what = null) {
                 null,
                 e.manager || null,
                 e.manager && e.id ? " \xB7 " : null,
-                ctx2.bundle?.guest ? "Guest plan" : e.id ? h2(
+                e.id ? h2(
                   "a",
                   {
                     href: `https://fantasy.premierleague.com/entry/${e.id}/history`,
@@ -30728,15 +30699,13 @@ function planSettings(ctx2, planSec, offs) {
   }
   function lookaheadCtl() {
     const standard = ctx2.bundle?.meta?.lookahead ?? 4;
-    const build = ctx2.bundle?.guest ? ctx2.store.get("guestBuild") : null;
     return choiceCtl(
       "lookahead",
       "Solver lookahead (--w)",
-      build?.pending ? "Rebuilding your starting squad\u2026" : build?.error || (ctx2.bundle?.guest ? "Changing this rebuilds your starting squad. Plan ahead sets how many gameweeks you can browse." : "Weeks the solver considers for each decision. Plan ahead sets how many gameweeks you can browse."),
+      "Weeks the solver considers for each decision. Plan ahead sets how many gameweeks you can browse.",
       ctx2.data?.lookahead ?? standard,
       [1, 2, 3, 4, 5, 6, 7].map((n) => [n, String(n)]),
-      (n) => ctx2.setSolverOption("lookahead", n === standard ? null : n),
-      !!build?.pending
+      (n) => ctx2.setSolverOption("lookahead", n === standard ? null : n)
     );
   }
   function hitCostCtl() {
@@ -30879,11 +30848,7 @@ function settingsSheet(ctx2) {
         )
       );
       paintPlan();
-      offs.push(
-        ctx2.store.on("data", paintPlan),
-        ctx2.store.on("memory", paintPlan),
-        ctx2.store.on("guestBuild", paintPlan)
-      );
+      offs.push(ctx2.store.on("data", paintPlan), ctx2.store.on("memory", paintPlan));
     }
   });
 }
@@ -31083,61 +31048,6 @@ init_kits();
 init_pitch();
 init_ui();
 init_ui();
-
-// js/m/fresh-squad.js
-init_ui();
-init_api2();
-async function buildFreshSquad(lookahead, signal) {
-  const result = await solve({ entry: null, purpose: "fresh", values: { lookahead } }, { signal });
-  if (signal?.aborted || result.state === "superseded") return null;
-  if (!result.road || !result.key) {
-    throw new Error(result.error?.plain || "The fresh squad could not be built.");
-  }
-  return openFreshSquad(result.key, signal);
-}
-function freshSquad(back, enter2, lookahead) {
-  const body = h("div.m-prog");
-  let controller;
-  const backButton = h(
-    "button.m-where",
-    {
-      type: "button",
-      onClick: () => {
-        controller?.abort();
-        back();
-      }
-    },
-    "Back to team search"
-  );
-  const root = h("section", null, backButton, h("div.m-wordmark", null, h("h1", null, "Fresh squad")), body);
-  function failed2(message) {
-    fill(
-      body,
-      h("p.m-err", { role: "alert" }, message),
-      h("button.m-secondary", { type: "button", onClick: load }, "Retry")
-    );
-  }
-  async function load() {
-    backButton.disabled = false;
-    controller = new AbortController();
-    const { signal } = controller;
-    fill(body, h("p", { role: "status" }, "Building your squad\u2026"));
-    try {
-      const built = await buildFreshSquad(lookahead, signal);
-      if (built && !signal.aborted) {
-        backButton.disabled = true;
-        await enter2(built.entry);
-      }
-    } catch (error) {
-      backButton.disabled = false;
-      if (!signal.aborted) failed2(plain(error));
-    }
-  }
-  void load();
-  return root;
-}
-
-// js/m/app.js
 init_api2();
 init_calls();
 init_memory();
@@ -31147,17 +31057,17 @@ var SEARCH = Object.freeze({ debounceMs: 150, min: 1, max: 40, limit: 8 });
 var COPY2 = Object.freeze({
   placeholder: "Such as 41 or Let's Talk FPL",
   placeholderId: "Such as 41",
-  label: "FPL team ID, team name or manager name",
+  label: "FPL team ID or team name",
   where: "Where do I find my ID?",
   recent: "Recent",
-  none: (q) => `No team or manager matches \u201C${q}\u201D. Use your team ID.`,
+  none: (q) => `No team called \u201C${q}\u201D. Use your team ID.`,
   // one character matches whole names only (api/search.py PREFIX_MIN); thousands share some: only the ID tells them
   // apart
   named: (n, q) => `${n.toLocaleString("en")} teams are called \u201C${q}\u201D. Use your team ID.`,
   tooFast: "Searching too fast. One moment.",
   offline: "Team search isn't available. Type your team ID.",
   pick: "Pick your team from the list, or type your team ID.",
-  empty: "Type your team name, manager name or FPL team ID.",
+  empty: "Type your team name or your FPL team ID.",
   confirm: (r) => `${r.name}${r.region ? ` \xB7 ${r.region}` : ""}`,
   idOnly: (id) => `Team ID ${id}`
 });
@@ -31898,7 +31808,7 @@ function derive(b, receivedAt) {
     receivedAt
   };
   data.lineup = squad.length ? lineupNow(e, data) : { xi: [], bench: [], captain: null, vice: null };
-  data.fpl = b.guest ? null : fplTeam(e, gw);
+  data.fpl = fplTeam(e, gw);
   try {
     data.seeds = decodeSeeds(b.seeds);
   } catch (err) {
@@ -32203,31 +32113,6 @@ var numericOverride = (key) => {
   const saved = local.get(key);
   return saved == null ? null : Number(saved);
 };
-var readLookahead = (standard) => {
-  const saved = numericOverride(LOOKAHEAD_KEY);
-  return saved === standard ? null : saved;
-};
-var guestBuildController = null;
-async function rebuildGuest(lookahead) {
-  if (guestBuildController) return;
-  const controller = new AbortController();
-  guestBuildController = controller;
-  const { signal } = controller;
-  store.set("guestBuild", { pending: true });
-  try {
-    const built = await buildFreshSquad(lookahead, signal);
-    if (!built || signal.aborted || store.get("entry") !== GUEST_ENTRY) return;
-    local.set(LOOKAHEAD_KEY, lookahead == null ? null : String(lookahead));
-    await loader.load({ manual: true });
-    store.set("guestBuild", null);
-  } catch (error) {
-    if (!signal.aborted) {
-      store.set("guestBuild", { error: error instanceof Error ? error.message : plain(error) });
-    }
-  } finally {
-    if (guestBuildController === controller) guestBuildController = null;
-  }
-}
 var GAP_KEY = "fc:gap2";
 var PRESOLVE_KEY = "fc:presolve";
 var GAP_DEFAULT = Object.freeze({ now: 0, later: 0 });
@@ -32348,10 +32233,6 @@ var ctx = {
     else if (hadHorizon) void ctx.refresh();
   },
   setSolverOption: (option, value) => {
-    if (option === "lookahead" && ctx.bundle?.guest) {
-      if ((ctx.data?.lookahead ?? null) !== value) void rebuildGuest(value);
-      return;
-    }
     const key = { hitCost: HIT_COST_KEY, lookahead: LOOKAHEAD_KEY }[option];
     local.set(key, value == null ? null : String(value));
     const data = store.get("data");
@@ -32718,7 +32599,7 @@ function accept(entry, b, { at: at2 = Date.now(), offline = false, snapshot: sna
       ...derive(b, at2),
       gap: gapOf(),
       hitCost: numericOverride(HIT_COST_KEY),
-      lookahead: readLookahead(b.meta?.lookahead)
+      lookahead: numericOverride(LOOKAHEAD_KEY)
     };
     const gw = store.get("gw");
     if (wantA || !Number.isFinite(gw) || !data.horizon.includes(gw) && !b.entry?.history?.some((week) => week.gw === gw && gw < data.gw))
@@ -32902,19 +32783,7 @@ function showConnect({ error = "", tone = "", retry = null, value = "" } = {}) {
   showGate(
     h("div.m-wordmark", null, h("h1", null, "Forkcast")),
     // an error sits right under its field
-    h(
-      "div.m-form",
-      null,
-      picker.el,
-      err,
-      h("div.m-go", null, go),
-      where,
-      h(
-        "button.m-secondary",
-        { type: "button", onClick: () => showGate(freshSquad(showConnect, firstLoad, readLookahead(null))) },
-        "Build a fresh squad"
-      )
-    ),
+    h("div.m-form", null, picker.el, err, h("div.m-go", null, go), where),
     finder,
     h("div.m-prog", { "aria-live": "polite" }),
     picker.recent,
@@ -32928,9 +32797,6 @@ function showConnect({ error = "", tone = "", retry = null, value = "" } = {}) {
 function signOut() {
   const entry = store.get("entry");
   if (!entry) return null;
-  guestBuildController?.abort();
-  guestBuildController = null;
-  store.set("guestBuild", null);
   const name = store.get("bundle")?.entry?.team_name || recent.list().find((r) => String(r.entry_id) === String(entry))?.team_name || `Team ${entry}`;
   release(api_exports, entry);
   const keys = [
@@ -33025,12 +32891,11 @@ function factPanel(el, lines, one = lines?.at(-1)) {
 }
 async function firstLoad(entryId, transfer) {
   const entry = String(entryId);
-  const guest = entry === GUEST_ENTRY;
   const my = ++loading;
   store.set("finderMessage", null);
   clearTimeout(loader.timer);
   const was = gate.hidden && store.get("bundle") ? store.get("entry") : null;
-  if (gate.hidden) showConnect({ value: guest ? "" : entry });
+  if (gate.hidden) showConnect({ value: entry });
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   gate.classList.add("loading");
   const go = $(".m-go .m-primary", gate);
@@ -33043,11 +32908,7 @@ async function firstLoad(entryId, transfer) {
   const show = (b2) => {
     fill(
       prog,
-      h(
-        "p.m-prog-t.m-num",
-        null,
-        b2 ? planning(b2?.meta ? horizonOf(b2.meta) : null) : guest ? "Opening Plan Ahead\u2026" : `Finding team ${entry}\u2026`
-      ),
+      h("p.m-prog-t.m-num", null, b2 ? planning(b2?.meta ? horizonOf(b2.meta) : null) : `Finding team ${entry}\u2026`),
       h("div.m-bar", { "aria-hidden": "true" }, h("i.m-eta.sweep")),
       b2?.state === "updating" ? h("p.m-prog-t.warn", null, COPY.updating) : null,
       facts
@@ -33063,7 +32924,7 @@ async function firstLoad(entryId, transfer) {
       toast(plain(e, { entry }), "warn", retry ? { action: { label: "Retry", onClick: retry } } : {});
       return;
     }
-    showConnect({ error: plain(e, { entry }), retry, value: guest ? "" : entry });
+    showConnect({ error: plain(e, { entry }), retry, value: entry });
   };
   show(null);
   const slow = setTimeout(() => {
@@ -33152,7 +33013,7 @@ async function applyFinderTransfers({ gw, source: source2, target }, current2) {
     const next = moves.find(
       (m) => !week?.moves.some(({ out, in: inn }) => out === m.out && inn === m.in) && !ahead.addYours(ctx, plan2, gw, m.out, m.in).problem
     );
-    if (!next || !ahead.sellFrom(ctx, gw, next.out, next.in, { week: true })) break;
+    if (!next || !ahead.sellOut(ctx, gw, next.out, next.in)) break;
     changed = true;
     plan2 = await settledPlan();
     if (!ahead.weekOf(plan2, gw)?.moves.some(({ out, in: inn }) => out === next.out && inn === next.in)) break;
@@ -33163,7 +33024,7 @@ async function applyFinderTransfers({ gw, source: source2, target }, current2) {
 }
 async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   store.set("entry", entry);
-  if (!b.guest) recent.add(entry, { ...b.entry, total: b.rank?.total ?? b.entry?.total });
+  recent.add(entry, b.entry || {});
   drop();
   loader.last = "";
   loader.plan = { v: void 0, at: NaN };
@@ -33221,7 +33082,7 @@ async function boot() {
 }
 boot();
 
-// ../../../../../../work/public-v1.3.300/forkcast/ui/state/releases/v1.3.300/tmph8c9p77t/static/js/m/entry.js
+// js/m/entry.js
 globalThis.__forkcastQa = () => Promise.resolve().then(() => (init_qa_mods(), qa_mods_exports));
 </script>
 </body>

@@ -496,22 +496,16 @@ export function open(
           h('button', { type: 'button', class: cls, disabled: !P.editable || off, onClick }, label);
         let grid;
         if (owns(P)) {
-          const week = weekOf(P, g);
-          const freeHitPlayer = AH.squadWeek(week) === 'fh' && week.squad.includes(id);
           const from = pinOf(P, 'sell', id) ? null : AH.sellWeek(ctx, P, id, g);
           grid = [
             b(
-              freeHitPlayer ? 'Replace' : COPY.replaceGo,
+              COPY.replaceGo,
               () => {
-                if (freeHitPlayer) {
-                  if (AH.veto(ctx, { gw: g, out: null, in: id })) close();
-                  return;
-                }
                 close();
                 ctx.openSheet('replace', id, from);
               },
               '',
-              freeHitPlayer ? AH.inkAt(ctx, P, g) : from == null,
+              from == null,
             ),
             b(
               COPY.subGo,

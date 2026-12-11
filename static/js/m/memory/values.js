@@ -53,7 +53,7 @@ export function holdOf(
   list = [],
   { A, end, owned = [] } = /** @type {{A?: number, end?: number, owned?: (string|number)[]}} */ ({}),
 ) {
-  const user = (list || []).filter((p) => p && p.id !== 'hold' && !p.awaitingBuyer);
+  const user = (list || []).filter((p) => p && p.id !== 'hold');
   const c = composePins(user, { from: A, to: end });
   const rp = user.find((p) => p.id === 'road' && p.locked);
   const frozen = rp ? pinFrozen(rp, A) : [];
