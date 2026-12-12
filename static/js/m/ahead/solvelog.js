@@ -11,7 +11,7 @@ import { info } from './core.js';
 
 /** A player-carrying solver flag (--must-have=71824@6-6, --not-for-gw=12:301440:439533, …): each player id in it by his
  *  name; any other flag as it is (a season or GW never read as a player). */
-const HIDDEN_FLAG = /^--(entry|poll-max-age)=/;
+const HIDDEN_FLAG = /^--(entry|cap-poll-max-age)=/;
 const PLAYER_FLAG = /^--(must-have|exclude|not-for-gw|for-gw|[a-z-]*(keep|sell|buy|captain|vice|bench)[a-z-]*)=/;
 const namedFlag = (L, f) =>
   L && PLAYER_FLAG.test(f)
@@ -190,8 +190,8 @@ export function mountSolveLog(ctx, host = null) {
     // (the flags its solve passes the solver, as its job runs them (the server's `flags`), its players by name, never words
     // for them; owner, 2026-11-09, "fix so it shows flags it passes to solver not these stupid labels, only replacing
     // player codes with their names for display in must-have and similar flags")
-    // (never --entry, the team the panel's own, nor --poll-max-age, the service's on every solve: the same on every line;
-    // owner, 2026-11-09, "dont display '--entry=383130'", "dont disply --poll-max-age=100000")
+    // (never --entry, the team the panel's own, nor --cap-poll-max-age, the service's on every solve: the same on every line;
+    // owner, 2026-11-09, "dont display '--entry=383130'", "dont disply --cap-poll-max-age=100000")
     // (none for a road the lineups answered: no solver ran, no flags passed; owner, 2026-11-11, "where it says no solve
     // don't show all those flags")
     const what = (x) => {

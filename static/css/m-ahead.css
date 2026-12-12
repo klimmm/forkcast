@@ -1389,7 +1389,7 @@ greene pitch and perspective and fdr/ others ratings / price changes steichs dis
 FPL's, no shirt tiles */
 .m-screen.ah .ah-pitchwrap { position: relative; flex: none; }
 /* The reference pitch, including its bench, measures 688 by 748. */
-.m-screen.ah .ah-pitch { flex: none; aspect-ratio: 688 / 748; height: auto; min-height: var(--ah-pitch-floor); margin: 0; border-radius: 0; container-type: size; }
+.m-screen.ah .ah-pitch { flex: none; width: 100%; aspect-ratio: 688 / 748; height: auto; min-height: var(--ah-pitch-floor); margin: 0; border-radius: 0; container-type: size; }
 .m-screen.ah .ah-pitch.band { --ah-band: 0px !important; margin-top: 0; }
 .m-screen.ah .ah-pitch .pm { --pm-x2: 0px; --pm-plate: max(calc(var(--tk4) * 1.1), 13px); --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 34px); --pm-kh: calc(var(--pm-h) - var(--tk4) * 1.1 - var(--tk4) * 1.2); --pm-bl: 0px; --pm-bl-gap: 0px; --pm-bench-pad: 3px; --pm-foot: 4px;
   /* The compact header has no second line. Lift the turf's former 2.69% top inset into that freed space while keeping

@@ -565,8 +565,8 @@ export const waitBare = () => {
 };
 /** No bundle came after the saved one (the load failed): a waiting solve is asked. */
 export const endBareWait = settleBare;
-// (what such a solve sends: api/lineups.py _BARE and bare(), every week's buys off; the server adds poll_max_age and no_table)
-const BARE_KEYS = new Set(['season', 'entry', 'from_r', 'w', 'no_buys_gw', 'poll_max_age', 'no_table']);
+// (what such a solve sends: api/lineups.py _BARE and bare(), every week's buys off; the server adds cap_poll_max_age and no_table)
+const BARE_KEYS = new Set(['season', 'entry', 'from_r', 'w', 'no_buys_gw', 'cap_poll_max_age', 'no_table']);
 const isBare = (values) =>
   !!values &&
   Object.keys(values).every((k) => BARE_KEYS.has(k)) &&

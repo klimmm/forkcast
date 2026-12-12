@@ -56,7 +56,7 @@ function howItWorks(meta) {
       title: 'Captaincy',
       body: [
         'The armband is limited by r/FantasyPL captain polls. A player may captain the gameweek being committed if he ranks in the poll’s top `--cap-top` (2) or takes at least `--cap-min-share` of the votes (20%). When no player reaches `--cap-free-below` (30%), or there is no poll for the gameweek, the filter stands down and the solver captains its own top forecast.',
-        'Polls refresh at the start of each solve when the cached one is older than `--poll-max-age` hours (6). New polls are registered by hand; the Data tab shows when a gameweek has none.',
+        'Polls refresh at the start of each solve when the cached one is older than `--cap-poll-max-age` hours (6). New polls are registered by hand; the Data tab shows when a gameweek has none.',
         'Near-equal captain choices go to the crowd’s pick within `--cap-tie-tau` (by default τ for one gameweek). Triple captain counts the captain three times, by default only for a player already owned at the anchor (`--tc-owned-only`). `--no-cap` removes captain points and the triple captain.',
       ],
     },

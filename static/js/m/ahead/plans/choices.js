@@ -119,8 +119,10 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
   // (not a week past its end: the plan's "hold" default solves GW A alone, so a later week has nothing of it to count
   // from, its cap its own (noHitsFrom); owner, 2026-11-11, "why GW11's plan when I'm on GW12")
   const lean = !prep && !ctx.presolveOn?.();
-  const modelTo = Number(memOf(ctx)?.model?.()?.values?.to ?? Infinity);
-  if (lean && !P.base && g <= modelTo) {
+  const model = memOf(ctx)?.model?.();
+  const modelTo = Number(model?.values?.to ?? Infinity);
+  // If the model solve failed, let the week request its own plan.
+  if (lean && !P.base && !model?.error && g <= modelTo) {
     memOf(ctx)?.wantModel?.();
     return Object.assign([], { pending: true });
   }
@@ -402,6 +404,9 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
     if (!x.removed) guess(c, x.cmp?.delta);
   };
   const offered = singles.filter((y) => !y.removed && !y.early);
+  const singleRoad = tree[1]?.single ? tree[1].road : null;
+  const singleWeek = singleRoad?.weeks.find((w) => Number(w.gw) === g);
+  const singleRolled = !!singleWeek && (singleWeek.in?.length ?? 0) <= now.length;
   const offerGroups = (c) => {
     const key = forkKey(c, g);
     for (const gr of groups.get(key) ?? []) {
@@ -410,8 +415,11 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
       if (k === key) continue;
       if (!roots.has(key) && !forced.has(key) && !room()) continue;
       add(choice, earlyAt(choice));
-      if (roots.has(key) || forced.has(key)) parts.add(k);
-      if (forced.has(key)) forced.add(k);
+      // A split move can still be compared, but don't recommend it alone if the one-buy solve rolled.
+      if (!singleRolled || unmade(choice).length !== 1) {
+        if (roots.has(key) || forced.has(key)) parts.add(k);
+        if (forced.has(key)) forced.add(k);
+      }
       pairOf.set(k, key);
     }
   };

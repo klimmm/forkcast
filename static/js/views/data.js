@@ -392,7 +392,7 @@ export default {
             null,
             h('strong', null, 'Fetch, then build. '),
             'Solves read the built parquet, not the raw fetches, so a fetch shows up only after the rebuild. Captain polls refresh themselves at the start of each solve (when older than ',
-            h('a', { href: '#/docs?flag=poll_max_age' }, '--poll-max-age'),
+            h('a', { href: '#/docs?flag=cap_poll_max_age' }, '--cap-poll-max-age'),
             '); predictions change only when re-inferred.',
           ),
         ),

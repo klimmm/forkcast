@@ -3599,7 +3599,7 @@ greene pitch and perspective and fdr/ others ratings / price changes steichs dis
 FPL's, no shirt tiles */
 .m-screen.ah .ah-pitchwrap { position: relative; flex: none; }
 /* The reference pitch, including its bench, measures 688 by 748. */
-.m-screen.ah .ah-pitch { flex: none; aspect-ratio: 688 / 748; height: auto; min-height: var(--ah-pitch-floor); margin: 0; border-radius: 0; container-type: size; }
+.m-screen.ah .ah-pitch { flex: none; width: 100%; aspect-ratio: 688 / 748; height: auto; min-height: var(--ah-pitch-floor); margin: 0; border-radius: 0; container-type: size; }
 .m-screen.ah .ah-pitch.band { --ah-band: 0px !important; margin-top: 0; }
 .m-screen.ah .ah-pitch .pm { --pm-x2: 0px; --pm-plate: max(calc(var(--tk4) * 1.1), 13px); --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 34px); --pm-kh: calc(var(--pm-h) - var(--tk4) * 1.1 - var(--tk4) * 1.2); --pm-bl: 0px; --pm-bl-gap: 0px; --pm-bench-pad: 3px; --pm-foot: 4px;
   /* The compact header has no second line. Lift the turf's former 2.69% top inset into that freed space while keeping
@@ -4138,8 +4138,8 @@ one in the selected look's tint and green ring, 600, with its arrow (a second ta
 .m-banner.offline .m-banner-ic { opacity: .6; }
 
 </style>
-<meta name="forkcast-release" content="v1.3.300">
-<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=b0e81ac2e9","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=def06f1cee","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=247b580857","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=630bca2e55","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=47557c2955","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=2ec4ea9193","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=204c02d9fd","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=747dc57b6d","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c67d78e6ad","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=7e6941d2f1","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=9c3aa81800","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=8f2ba415f5","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7e409206a7","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8eb6ca6648","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=b6adcd7658","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=5f7b55dd03","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=2f3ab8d3a4","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=950d74ebad","/js/m/api.js":"/js/m/api.js?v=c81b330f52","/js/m/app.js":"/js/m/app.js?v=99fa7cec96","/js/m/calls.js":"/js/m/calls.js?v=6407385a62","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=084ce1588a","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/fresh-squad.js":"/js/m/fresh-squad.js?v=3a21c41cc7","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=88547c7f80","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=3d38e2fe1d","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=9510d56084","/js/m/memory/values.js":"/js/m/memory/values.js?v=eec329fcc2","/js/m/picker.js":"/js/m/picker.js?v=fbf8f6d59b","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=da58664b76","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=79db14f924","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=e9c7a6ba96","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=3adaee0006","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=7edfa5f814","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=b86f4c37b9","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=4398d04451","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=1dcaabe4a9","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=4371ffddca","/js/views/docs.js":"/js/views/docs.js?v=65fdc63ad9","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
+<meta name="forkcast-release" content="v1.3.301">
+<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=b0e81ac2e9","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=def06f1cee","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=247b580857","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=630bca2e55","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=0b8877d3db","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=47557c2955","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=b1bc60b46a","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=2ec4ea9193","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=37bee527cf","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=747dc57b6d","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d2e4b2572d","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c67d78e6ad","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=7e6941d2f1","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=9c3aa81800","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=8f2ba415f5","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=c10d54f3b2","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=0e527994ae","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=7e409206a7","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=8eb6ca6648","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=b6adcd7658","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=366013e25e","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=5f7b55dd03","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=2f3ab8d3a4","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=81cfcb6a0f","/js/m/api.js":"/js/m/api.js?v=10e390cd35","/js/m/app.js":"/js/m/app.js?v=99fa7cec96","/js/m/calls.js":"/js/m/calls.js?v=6407385a62","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=9557ba9b95","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=084ce1588a","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=34049e400c","/js/m/fresh-squad.js":"/js/m/fresh-squad.js?v=3a21c41cc7","/js/m/memory.js":"/js/m/memory.js?v=18f75d1fb8","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=88547c7f80","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=a6eaba3858","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=3d38e2fe1d","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=f01ac4c73f","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=9510d56084","/js/m/memory/values.js":"/js/m/memory/values.js?v=eec329fcc2","/js/m/picker.js":"/js/m/picker.js?v=fbf8f6d59b","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=da58664b76","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=79db14f924","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=e9c7a6ba96","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=3adaee0006","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=7edfa5f814","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=b86f4c37b9","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=323026b110","/js/m/shell/store.js":"/js/m/shell/store.js?v=4398d04451","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=1dcaabe4a9","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kits.js":"/js/plan/kits.js?v=62cfe1129a","/js/plan/pitch.js":"/js/plan/pitch.js?v=76e9410e3b","/js/studio/flags.js":"/js/studio/flags.js?v=2647d49b09","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/tables.js":"/js/studio/tables.js?v=0a2fdd526e","/js/ui.js":"/js/ui.js?v=6c95e405a9","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=97fd60c21e","/js/views/compare.js":"/js/views/compare.js?v=1974b794fd","/js/views/dashboard.js":"/js/views/dashboard.js?v=0007306caa","/js/views/data.js":"/js/views/data.js?v=b8ebf4b1db","/js/views/docs.js":"/js/views/docs.js?v=dd0fcdd380","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=d874790460","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=39236f1fe1","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=18e34284ea","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=9b564f7322","/js/views/players.js":"/js/views/players.js?v=56ff8a898b","/js/views/preview.js":"/js/views/preview.js?v=91cedeb946","/js/views/runs.js":"/js/views/runs.js?v=6b4300b53f"}}</script>
 </head>
 <body>
 <div class="m-app" id="app">
@@ -8397,7 +8397,7 @@ var init_api2 = __esm({
       }
     };
     endBareWait = settleBare;
-    BARE_KEYS = /* @__PURE__ */ new Set(["season", "entry", "from_r", "w", "no_buys_gw", "poll_max_age", "no_table"]);
+    BARE_KEYS = /* @__PURE__ */ new Set(["season", "entry", "from_r", "w", "no_buys_gw", "cap_poll_max_age", "no_table"]);
     isBare = (values) => !!values && Object.keys(values).every((k) => BARE_KEYS.has(k)) && String(values.no_buys_gw ?? "") === Array.from({ length: Number(values.w) }, (_, i) => Number(values.from_r) + i).join(",");
     bareFor = (values) => {
       const v = BARE?.road.values;
@@ -13641,7 +13641,7 @@ var init_solvelog = __esm({
     init_live();
     init_chip_cache();
     init_core();
-    HIDDEN_FLAG = /^--(entry|poll-max-age)=/;
+    HIDDEN_FLAG = /^--(entry|cap-poll-max-age)=/;
     PLAYER_FLAG = /^--(must-have|exclude|not-for-gw|for-gw|[a-z-]*(keep|sell|buy|captain|vice|bench)[a-z-]*)=/;
     namedFlag = (L2, f) => L2 && PLAYER_FLAG.test(f) ? f.replace(/=(.*)$/, (_, v) => `=${v.replace(/\d{4,}/g, (id) => L2.has(Number(id)) ? L2.name(Number(id)) : id)}`) : f;
     shellArg = (arg) => /^[\w@%+=:,./-]+$/.test(arg) ? arg : `'${arg.replaceAll("'", "'\\''")}'`;
@@ -15208,8 +15208,9 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
   if (!prep && !ctx2.presolveOn?.() && !chipMine && !tappedSuggestion(P, g) && !showingAt(P, g) && !ROWS_WANT.has(g) && (w.moves.length || !P.pins.some((p) => p.kind === "notfor" && Number(p.gw) === g)))
     return [];
   const lean = !prep && !ctx2.presolveOn?.();
-  const modelTo = Number(memOf(ctx2)?.model?.()?.values?.to ?? Infinity);
-  if (lean && !P.base && g <= modelTo) {
+  const model2 = memOf(ctx2)?.model?.();
+  const modelTo = Number(model2?.values?.to ?? Infinity);
+  if (lean && !P.base && !model2?.error && g <= modelTo) {
     memOf(ctx2)?.wantModel?.();
     return Object.assign([], { pending: true });
   }
@@ -15386,6 +15387,9 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
     if (!x.removed) guess(c, x.cmp?.delta);
   };
   const offered = singles.filter((y) => !y.removed && !y.early);
+  const singleRoad = tree[1]?.single ? tree[1].road : null;
+  const singleWeek = singleRoad?.weeks.find((w2) => Number(w2.gw) === g);
+  const singleRolled = !!singleWeek && (singleWeek.in?.length ?? 0) <= now.length;
   const offerGroups = (c) => {
     const key = forkKey(c, g);
     for (const gr of groups.get(key) ?? []) {
@@ -15393,8 +15397,10 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
       if (k === key) continue;
       if (!roots.has(key) && !forced.has(key) && !room()) continue;
       add(choice, earlyAt(choice));
-      if (roots.has(key) || forced.has(key)) parts2.add(k);
-      if (forced.has(key)) forced.add(k);
+      if (!singleRolled || unmade(choice).length !== 1) {
+        if (roots.has(key) || forced.has(key)) parts2.add(k);
+        if (forced.has(key)) forced.add(k);
+      }
       pairOf2.set(k, key);
     }
   };
@@ -33221,7 +33227,7 @@ async function boot() {
 }
 boot();
 
-// ../../../../../../work/public-v1.3.300/forkcast/ui/state/releases/v1.3.300/tmph8c9p77t/static/js/m/entry.js
+// js/m/entry.js
 globalThis.__forkcastQa = () => Promise.resolve().then(() => (init_qa_mods(), qa_mods_exports));
 </script>
 </body>
