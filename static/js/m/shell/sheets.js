@@ -20,7 +20,7 @@ export function createSheets(app, { landed = (_address) => {} } = {}) {
       'sheet-large',
       stack.some((s) => s.detent === 'large'),
     );
-    document.documentElement.classList.toggle('m-sheeted', stack.length > 0); // toasts are placed on the sheet (placeToasts)
+    document.documentElement.classList.toggle('m-sheeted', stack.length > 0);
     stack.forEach((s, i) => {
       s.el.classList.toggle('back', i < stack.length - 1);
     });

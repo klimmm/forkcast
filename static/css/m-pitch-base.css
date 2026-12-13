@@ -1,0 +1,79 @@
+/* ------------------------------------------------------------------ phone pitch (plan/pitch.js mountPitch, pm-*)
+Flat turf, white plates (name on --plate, forecast on --plate-2), solid C/V, no glow, vignette, flip or drop-in.
+Geometry (DESIGN_V2 §4): plan/pitch.js + views/plan-pitch.css */
+
+.pm { position: relative; --pm-kit: 36px; --pm-h: 280px; }
+.pm-field {
+  --kit-edge: #000;
+  position: relative; height: var(--pm-h); overflow: hidden; isolation: isolate;
+  background: repeating-linear-gradient(180deg, var(--turf-1) 0 9.09%, var(--turf-2) 9.09% 18.18%);
+  color: #fff;
+}
+.pm-rows { position: absolute; inset: 6px 2px 5px; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; transition: opacity var(--dur) var(--ease); }
+.pm-row { display: flex; justify-content: space-evenly; align-items: flex-start; }
+.pm-pl {
+  position: relative; width: 68px; min-width: 0; padding: 0; border: 0; background: none; color: #fff;
+  display: flex; flex-direction: column; align-items: center; touch-action: manipulation;
+  transition: opacity var(--dur) var(--ease), filter var(--dur) var(--ease);
+}
+button.pm-pl:active { opacity: .8; }
+button.pm-pl:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 2px; }
+/* a landing's tint on a name plate (ahead.js render: the cards it changed) is a wash over the plate's own colour, which
+stays (m-tint fades a see-through background: on a plate the turf showed through) */
+.pm .pm-pn.m-shimmer.once { animation: pm-tint var(--dur) var(--ease); }
+/* (a ringed plate, an earlier week's buy: its ring held through the tint, never a dark inset growing in) */
+.pm .pm-card.bought:not(.is-in) .pm-pn.m-shimmer.once { animation-name: pm-tint-ring; }
+.pm-pl.blank .pm-kit { filter: grayscale(1) opacity(.6); }
+.pm-kit { position: relative; width: var(--pm-kit); height: var(--pm-kit); }
+/* a changed shirt is drawn at once (the old one, the back face, is not shown) and fades in */
+.pm-flip { position: absolute; inset: 0; }
+.pm-face { position: absolute; inset: 0; }
+.pm-face.back { display: none; }
+.pm-pl:has(.pm-plate.chg) .pm-face.front { animation: m-fade-in var(--dur) var(--ease); }
+.pm-face svg { display: block; width: 100%; height: 100%; }
+.pm-badge { position: absolute; top: -3px; right: -5px; z-index: 3; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; background: #17191A; color: #fff; }
+.pm-badge.tc { width: 19px; border-radius: 8px; }
+.pm-fly { position: absolute; left: 0; top: 0; z-index: 50; pointer-events: none; }
+.pm-plate { margin-top: 2px; max-width: 68px; min-width: 50px; overflow: hidden; border-radius: 0 0 3px 3px; text-align: center; }
+.pm-pn { display: block; height: 15px; padding: 0 3px; background: var(--plate); color: var(--plate-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-px { display: block; height: 15px; padding: 0 3px; background: var(--plate-2); color: var(--plate-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pm-px.approx::before { content: "≈"; margin-right: 1px; color: var(--plate-2-ink); font-weight: 400; }
+.pm-slot { display: flex; flex-direction: column; align-items: center; }
+.pm-bs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; }
+
+/* ------------------------------------------------------------------ keyframes (functional only: the spinner, a
+   checkmark drawing itself, fades. m-pulse and m-bump are kept empty for callers that still name them) */
+
+@keyframes m-spin { to { transform: rotate(360deg); } }
+@keyframes m-sweep { from { background-position: 130% 0; } to { background-position: -90% 0; } }
+@keyframes m-draw { to { stroke-dashoffset: 0; } }
+@keyframes m-pulse { }
+@keyframes m-bump { }
+@keyframes m-cap-in { from { opacity: 0; } }
+@keyframes m-fade-in { from { opacity: 0; } }
+@keyframes pm-tint { from { box-shadow: inset 0 0 0 40px color-mix(in oklab, var(--acc-bg) 40%, transparent); } }
+@keyframes pm-tint-ring { from { box-shadow: inset 0 0 0 2px var(--plate-ink), inset 0 0 0 40px color-mix(in oklab, var(--acc-bg) 40%, transparent); } }
+@keyframes m-tint { from { background-color: color-mix(in oklab, var(--acc-bg) 18%, transparent); } }
+
+/* ------------------------------------------------------------------ Reduce Motion: app.css already shortens every
+   animation and transition to nothing; this restores the short cross-fades (no movement) */
+
+@media (prefers-reduced-motion: reduce) {
+  .m-app .m-screen, .m-app .m-gate, .m-app .m-scrim { transition: opacity .15s ease !important; transform: none; }
+  .m-app .m-sheet { transition: opacity .15s ease !important; }  /* placed at once, it fades (.m-fade), never slides */
+  .m-app .pm-face.front { animation-duration: .15s !important; }
+  .m-shimmer.once { animation: none !important; }
+  i.m-eta.sweep { animation: none !important; width: 100%; opacity: .45; }  /* no sweep: the bar dimmed, whole */
+  .m-wlb > i { transition: none !important; }  /* the wait line's bar steps by its count, never glides (ahead.js waitNow) */
+  .m-wlb > i.sweep { animation: none !important; width: 100%; opacity: .3; }  /* no sweep: its rest at once */
+}
+
+.ps-definitions { margin-top: 16px; }
+.ps-definitions summary { cursor: pointer; font-size: 13px; }
+.ps-definitions .m-foot { margin-top: 10px; }
+
+.m-inline-finder { margin-block: 12px; }
+.m-inline-finder label { display: grid; gap: 6px; margin-block: 8px; }
+.m-inline-finder textarea { width: 100%; }
+.m-inline-finder input, .m-inline-finder textarea, .m-inline-finder select { font: inherit; }
+.m-inline-finder ol:empty, .m-inline-finder [role="status"]:empty { display: none; }

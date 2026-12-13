@@ -33,7 +33,7 @@ import {
   plannedAt,
   squadWeek,
 } from '../pieces.js';
-import { chipPins } from '../screen.js';
+import { chipPins } from '../rule-views.js';
 import { edit, restore, say, snapshot, toastOf, undoOf, vsPrev } from './say.js';
 import { asksOf, clashing, withTaken } from './rules.js';
 

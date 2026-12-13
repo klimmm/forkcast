@@ -11,16 +11,18 @@ import { card, segmented, loading, copyText, callout } from '../studio/kit.js';
 import { flagControl } from '../studio/flags.js';
 import { DEST, toks, findTok, applyMark } from '../marks.js';
 import { CHIP_KEYS, CHIP_MODES, QUICK, canon, chipMode, num } from './planner/model.js';
+import { squadEditorMethods } from './planner/squad-editor.js';
 import { squadMethods } from './planner/squad.js';
 import { settingsMethods } from './planner/settings.js';
+import { scenarioMethods } from './planner/scenarios.js';
 import { solveMethods } from './planner/solve.js';
 
 // ---------------------------------------------------------------- the view
 
-/** @typedef {typeof squadMethods & typeof settingsMethods & typeof solveMethods & {scenAbort?: AbortController, squadSeason?: number}} PlannerSections */
+/** @typedef {typeof squadMethods & typeof squadEditorMethods & typeof settingsMethods & typeof solveMethods & typeof scenarioMethods & {scenAbort?: AbortController, squadSeason?: number}} PlannerSections */
 class PlannerSectionsBase {}
 // Planner's methods by section (planner/*.js), on its prototype as its own are: not enumerable
-for (const part of [squadMethods, settingsMethods, solveMethods]) {
+for (const part of [squadMethods, squadEditorMethods, settingsMethods, solveMethods, scenarioMethods]) {
   for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(part)))
     Object.defineProperty(PlannerSectionsBase.prototype, k, { ...d, enumerable: false });
 }

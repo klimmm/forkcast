@@ -2,7 +2,7 @@
 
 import * as E from '../../plan/engine.js';
 import { fmt } from '../../ui.js';
-import { EPS, MINUS, andList, lookupOf, num, tenths } from './helpers.js';
+import { EPS, MINUS, andList, lookupOf, num, signedMoney, tenths } from './helpers.js';
 import { COPY } from './copy.js';
 import { handoffMoves } from './measure.js';
 
@@ -407,4 +407,69 @@ export function waitFacts(b) {
 export const waitFact = (b, act = 0) => {
   const f = waitFacts(b);
   return f[Math.min(act, f.length - 1)] ?? null;
+};
+
+/** Price-watch wording kept in its positions in the public copy catalog. */
+export const priceWatchCopy = {
+  /** A later week's bank below 0 at FPL's prices (a sale FPL pays £0.1m less for than the solver's data): drift, not an
+   *  overspend (the solver keeps every week in budget at its prices); its amount and when it is checked again, never a
+   *  bare "≈ price drift". */
+  priceDrift: (bank, gw) => `${fmt.money(bank)} at FPL's sale prices · checked again before GW${gw}`,
+  /** The price watch (priceWatch): a player's predicted change in a move's line, in FPL's words (priceSaid: "▲ Groß
+   *  very likely to rise tonight (+£0.1m to buy)"); what a "very likely" does to the money (half-profit rule on a
+   *  sale), or "not counted" without the entry's stepped sale price. A "likely" is never counted and says so ("▲ Groß
+   *  may rise tonight (FPL: likely)"): one bracket, never "(FPL: likely) (not counted)". */
+  watchPart: (p, when) =>
+    `${p.dir > 0 ? '▲' : '▼'} ${p.name} ${priceSaid(p, when)}${
+      !p.sure
+        ? ''
+        : ` (${
+            !p.counted
+              ? 'not counted'
+              : p.role === 'buy'
+                ? `${signedMoney(p.step)} to buy`
+                : p.step === 0
+                  ? `sale stays ${fmt.money(p.sale)}`
+                  : `sale ${signedMoney(p.step)}`
+          })`
+    }`,
+  /** …the first night waiting costs: a move it puts out of reach (this GW's or a later one's) is the call to act before
+   *  it (its UK time and the viewer's), in short sentences; money only is a fact, not a call. */
+  watchAct: (x) => {
+    const lead = `${x.before ? `Waiting past ${x.before} costs nothing. ` : ''}`;
+    const make = `${lead}Make ${x.n > 1 ? 'these transfers' : 'it'} before ${x.ref} (${x.clock}). Waiting costs ${fmt.money(x.w)} and`;
+    if (x.verdict === 'thisMove')
+      return `${make} leaves you ${fmt.money(x.short)} short. ${x.buys} would be out of reach.`;
+    if (x.verdict === 'laterMove') return `${make} GW${x.gw}'s ${x.later} would be ${fmt.money(x.short)} short.`;
+    return `${lead}Waiting past ${x.ref} costs ${fmt.money(x.w)}${x.allOk ? '; your moves still fit' : ''}.`;
+  },
+  /** …the same verdict in one short line, for the week line's second line (ahead.renderLine): the call to act, what
+   *  waiting costs, or what it gains. */
+  watchShort: (x) =>
+    x.verdict === 'thisMove' || x.verdict === 'laterMove'
+      ? `Make ${x.n > 1 ? 'them' : 'it'} before ${x.ref}`
+      : // (its price first, never "Waiting": on the strip it read as the app's own wait)
+        x.w > EPS
+        ? `${x.ref[0].toUpperCase()}${x.ref.slice(1)} costs ${fmt.money(x.w)}`
+        : `No rush: waiting gains ${fmt.money(-x.w)}`,
+  /** …no night costs: waiting gains money (a sale that rises, a buy that drops), or changes nothing a move costs. */
+  watchGain: (w, ref) => `No rush: waiting past ${ref} gains ${fmt.money(w)}.`,
+  watchFree: (n) => `No cost to wait: the price changes leave ${n > 1 ? 'these transfers' : 'this transfer'} as it is.`,
+  /** …how old FPL's reading is, the line's quiet tail: FPL refreshes it about every 15 minutes, the server reads it
+   *  every 30, every 10 in the 3 h before a change (the bundle's prices block and meta.prices_as_of, else the
+   *  snapshot's); "early" when read 8 h or more before the change. */
+  watchNote: (asOf, old) => `as of ${asOf}${old ? ', early' : ''}`,
+  /** …put away until its verdict changes, and the morning after its night (priceMorning): what the night did to the
+   *  counted players' prices and GW A's bank. The button says what it does, "Hide" (its spoken label's verb). */
+  watchWait: 'Hide',
+};
+
+export const priceMorningCopy = {
+  watchWaitSaid: 'Hide the price watch until it changes',
+  watchMorning: (moved, gw, bank) =>
+    !moved.length
+      ? 'Prices held overnight'
+      : `${andList(moved.map((x, i) => `${x.name} ${x.t > 0 ? 'rose' : 'dropped'}${i ? '' : ' overnight'} (${signedMoney(x.t)})`))}${
+          bank == null ? '' : bank < -EPS ? `: ${fmt.money(-bank)} short now` : `: your GW${gw} moves still fit`
+        }`,
 };

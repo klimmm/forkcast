@@ -1,0 +1,471 @@
+/* ------------------------------------------------------------------ the choices on the pitch (ahead.js renderDecks;
+owner, 2026-10-23; chosen design: forkcast/research/studies/design_marks/DECISION.md, design.md, CSS in the app's tokens
+design_marks/src/base.css).
+.ah-decks a layer over the pitch with no taps of its own (only its buttons). .ah-sp a swap plate: one flat line in
+the row gap over the player it would replace, its foot on his tile's top (never on it: holds and drags start there),
+naming who comes in (.ah-spn, never a shirt) and what it gains vs rolling (.ah-spv, blue with "xP"; .wait
+"planning…"); every plate the same, a tap opens its place, no take on the pitch (owner, 2026-10-25). .best the week's
+one (ink; a plan is ONE plate naming its row's buys, .ah-spj between them, the others counted, .ah-spm "& 2 more";
+.part a plan's seller in another row, his buy's name alone). .alt a quiet plate of another place: its best single
+that beats rolling, else its first choice whatever its sign (.first; the pitch's dark green). .ah-ring the best's
+sellers' cards. Plates fit on their own (.noxp .tight .cut .only: ahead.js renderDecks, PLATE_TRIMS). .ah-tok the
+week's own choices beside the goal (.st the week's status: "Rolling", "2 transfers +3.8", "Free Hit +4.3"; a Wildcard
+or Free Hit, or a Roll that takes yours back: .two its body; no take on any: owner, 2026-10-26). A target reaches up
+over free turf only (--up: ahead.js reachOf). A sub's plate rises from his own card inside the bench's panel, under
+his label (--pm-bl-gap).
+.ah-place a player's place: .ah-pshade over the pitch, his own card again (.ah-pown) under .ah-phead.now ("Keep",
+.ah-pkeep.outl), each choice a pitch card (.ah-pcard) under its header (.ah-phead: the number and its worded take
+.ah-pgo, "Swap"; .best ink, .pays white, .lo dark with an outlined take) over its note (.ah-pnote), its last slot
+(.ah-ptile: "⋯ N more" .ah-pmore, "Other…" .ah-pother), the bar (.ah-walk, .top for a bench place); row-mates step
+out (.ah-stepout). .ah-ghost the card a take sends behind its buy (ahead.js landFly) */
+.ah-pitch .pm { --pm-back: light-dark(#0A6A3F, #0B3D24); }
+.ah-decks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* under an open place the plates' layer hides, rings too (else its chalk dots and counts show through the shade) */
+.pm:has(> .ah-place) > .ah-decks { visibility: hidden; }
+.ah-decks button { pointer-events: auto; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
+/* a card's two marks (ahead.js cardMarks; owner, 2026-11-02; design_1102a): × at the tile's top-left (his place), the
+lock at its bottom-left (a GW Keep of him). Idle each is a 12 px disc of the tile's own dark (ink at .5 over it) with a
+white glyph, no ring: the C / V's language at a lower weight, the glyph 10.4:1 on it (7.8:1 on the bench tile); shut,
+the lock is the C / V's own solid ink with its white keyline (a state you set reads as strong as the armband). A 44 px
+target round each (below) */
+.ah-decks .ah-cm { position: absolute; z-index: 1; width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: rgb(23 25 26 / .5); color: #FFFFFF; box-shadow: none;
+  touch-action: pan-y; }  /* the pitch's: a swipe started on its target over the card is the pitch's (screen.js) */
+/* …its target 44 px (review 7 B13: WCAG 2.5.5), --ht/--hr/--hb/--hl the reach past each side (ahead.js cardMarks: halved
+where the × and the lock would meet; the token's ✕ none over its token, --hb -8px); under the plates and tokens (z 2),
+so it never takes their taps */
+.ah-decks .ah-cm::before { content: ""; position: absolute; inset: calc(-1 * var(--ht, 16px)) calc(-1 * var(--hr, 16px)) calc(-1 * var(--hb, 16px)) calc(-1 * var(--hl, 16px)); }
+.ah-decks .ah-cm.out svg { width: 6px; height: 6px; }
+.ah-decks .ah-cm.lock svg { width: 7px; height: 8px; }
+.ah-decks .ah-cm.lock.on { background: #17191A; box-shadow: 0 0 0 1.5px #FFFFFF; }
+/* the best move's token's ✕ (ahead.js renderDecks; owner, 2026-11-02): over the token's top-right corner, half on its ink,
+half on the turf, so the C / V's look, solid ink with its white keyline, never the grey idle mark (lost on the ink) */
+.ah-decks .ah-cm.tno { z-index: 4; background: #17191A; box-shadow: 0 0 0 1.5px #FFFFFF; }
+/* the C / V: the armband's drag handle (screen-pitch.js .pm-badge[data-badge]); it sits on the shirt, so every name stays
+centred under its shirt (owner, 2026-11-05) */
+.ah-pitch .pm .pm-badge:is(.c, .v) {
+  top: calc(100% + 1px); left: 1px; width: auto; min-width: var(--pm-plate); height: var(--pm-plate); padding: 0 2px;
+  border-radius: calc(var(--pm-tile-r) - 2px) 0 0 0; box-shadow: none; font-size: calc(var(--pm-plate) * .62); }
+/* (the flying C, armbandHop, goes by its transform from the pitch's corner: the tag's top is a card's, on the pitch it put
+the C a pitch's height down, under the screen, the page scrolling with it at every change of captain from 2026-11-02) */
+.ah-pitch .pm .pm-badge.pm-fly { top: 0; left: 0; }
+/* the swap plates' three weights (design.md §1, §7): the best's ink (the C / V badge's, both themes: white 17.6:1; on
+the dark turf a white hairline holds its edge), a take's the app's "worth doing" mint (#05341C on it 10.2:1: a
+place's best header), the quiet plate the pitch's dark green (white 6.7 / 12.3:1; the bench tile's wash held the blue
+at 2.4:1, so the same solid on the bench); the ring white with a faint halo (3.3:1 on the turf, 3.7 on the bench
+glass); on the pitch, so the place's headers and the best move's token share them */
+.ah-pitch .pm {
+  /* (#17191A itself, m.css --plate-ink's: on the pitch --plate-ink is --ink, plan-pitch.css, which goes light in dark) */
+  --sp-ink: #17191A; --sp-go: #8EF2B3; --sp-go-ink: #05341C; --sp-alt: var(--pm-back);
+  --sp-ring: #FFFFFF; --sp-halo: light-dark(rgb(23 25 26 / .6), rgb(0 0 0 / .55));
+  --sp-edge: inset 0 0 0 1px light-dark(transparent, rgb(255 255 255 / .22));
+}
+/* a plate: one line, as wide as its words (ahead.js renderDecks sets its width: never narrower than his card, its
+middle over his card's middle third), its height the room over him (--pm-tab at most: inline); 11 px words in its 18
+(11.5 the best's) at the default text size. Its body (.ah-spb) opens his place, whose cards' headers take (owner,
+2026-10-25: "make it always first click on tab and then click swap inside") */
+.ah-sp {
+  position: absolute; z-index: 2; box-sizing: border-box; width: max-content; display: flex; align-items: center;
+  border-radius: calc(var(--pm-tile-r) - 1px); background: var(--sp-alt); color: #FFFFFF; pointer-events: auto;
+  font: 600 calc(var(--pm-tab) * .61)/1 var(--f-text); white-space: nowrap; --xp-c: var(--xp-d);
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
+}
+.ah-sp::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--up, 0px); }  /* its target over free turf: his place */
+.ah-spb {
+  flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px;
+  border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.ah-spn { flex: none; }
+.ah-spj { flex: none; margin: 0 -1px; font-weight: 400; opacity: .8; }  /* a plan's "Hill + Doku" (DECISION.md) */
+/* a plan's buys in other rows counted, "Rice & 2 more" (owner, 2026-10-25), never shortened */
+.ah-spm { flex: none; font-weight: 400; opacity: .85; }
+.ah-spv { flex: none; font-variant-numeric: tabular-nums; }
+.ah-sp.best { background: var(--sp-ink); box-shadow: var(--sp-edge); font-size: calc(var(--pm-tab) * .64); }
+/* a quiet plate's edge a white keyline (its green was 1.22:1 on the tile, 2.00 on the turf, so the plate was only its
+words): white 3.34:1 on the turf, 5.45 on the tile. The best stays solid ink with no edge, so quiet vs best is
+outlined vs solid in grayscale too */
+.ah-sp:not(.best, .loss), .ah-tok.nx { box-shadow: inset 0 0 0 1.5px light-dark(#FFFFFF, rgb(255 255 255 / .22)); }
+.ah-sp.best.part .ah-spb { padding: 0 7px; }
+/* "planning…" in its number's place while the week checks, as a place's header says it (.ah-pv.wait) */
+.ah-spv.wait { font-weight: 500; font-style: italic; }
+.ah-spb:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -2px; border-radius: 4px; }
+/* each plate fitted on its own (ahead.js renderDecks, PLATE_TRIMS; owner, 2026-10-25): its "xP", a smaller type; then,
+past every quiet plate beside it, its names shortened with "…" (.cut), never its number or "& 2 more"; where a name
+has no room its number alone (.only, "−0.4"), a plan's tag his plan's number then */
+.ah-sp.noxp .xp-u { display: none; }
+.ah-sp.tight { font-size: calc(var(--pm-tab) * .56); }
+.ah-sp.cut .ah-spn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ah-sp.only :is(.ah-spn, .ah-spj, .ah-spm), .ah-sp.part:not(.only) .ah-spv { display: none; }
+/* "planning…" alone shortened as a name is ("chec…"), never past its plate */
+.ah-sp.only .ah-spv.wait { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* a quiet plate that gains nothing as shown, a loss or 0.0 (.loss: ahead.js swapPlate; owner, 2026-10-26): its number
+alone as a small chip in the quiet plate's green, the smaller type, centred over his card; the plate itself clear,
+its card-wide box and the turf over it (::before) still his place's target. A gain's plate keeps its name and number,
+so the shape tells them apart */
+.ah-sp.loss { background: none; font-size: calc(var(--pm-tab) * .56); }  /* (on the plate: swapPlate's inline type under PLATE_MIN wins) */
+.ah-sp.loss .ah-spb { flex: 0 0 auto; margin: 0 auto; padding: 0 5px; border-radius: inherit; background: var(--sp-alt); }
+/* …faded: no name says whose it is, so it never reads as his own number (owner, 2026-10-27) */
+.ah-sp.loss .ah-spb { opacity: .55; }
+/* a Remove of yours's plate, the sold player's name and no number (.bare: ahead.js swapPlate; owner, 2026-10-26), never
+its number alone: shortened in its room */
+.ah-sp.bare .ah-spn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* …yielding as a quiet plate does, beside a plate over its room: its name shortened to the plates' least (.cut:
+ahead.js NAME_LEAST, 3 em) */
+.ah-sp.bare.cut .ah-spn { max-width: 3em; }
+/* a hold's progress at the finger (ahead.js holdFill: a tab's hold to its place, the C's to the Triple Captain, the
+bench's to the Bench Boost): a ring round the finger filling over the hold (--ms), unseen for a tap's first 120 ms,
+the chip it plays over it; gone when the finger lifts or moves first */
+.ah-hold { position: fixed; z-index: 60; width: 64px; height: 64px; margin: -32px 0 0 -32px; pointer-events: none; animation: ah-hold-in 1ms 120ms both; }
+.ah-hold svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ah-hold circle { fill: none; stroke-width: 5; }
+.ah-hold .tr { stroke: rgb(0 0 0 / .28); }
+.ah-hold .fl { stroke: #FFFFFF; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: ah-hold-fill var(--ms) linear forwards; filter: drop-shadow(0 0 1px rgb(0 0 0 / .5)); }
+.ah-holdw { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -2px); padding: 1px 6px; border-radius: 6px; background: var(--toast); color: var(--toast-ink); font: 700 var(--t-cap)/1.3 var(--f-text); }
+@keyframes ah-hold-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ah-hold-fill { to { stroke-dashoffset: 0; } }
+/* Reduce Motion keeps the fill's time (app.css cuts every animation short): a ring full before its hold fires would lie */
+@media (prefers-reduced-motion: reduce) { .ah-hold .fl { animation-duration: var(--ms) !important; } }
+.ah-tok {
+  position: absolute; z-index: 2; left: 6px; display: flex; align-items: center; gap: 6px; height: var(--pm-pill); max-width: calc(50% - var(--pm-card) / 2 - 14px);
+  padding: 0 10px; border: 0; border-radius: 13px; background: var(--plate); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .3);
+  font: 600 var(--t-sub)/1.3 var(--f-text); white-space: nowrap;
+}
+.ah-tok::before { content: ""; position: absolute; inset: -9px -6px; }
+.ah-tok:has(.ah-tw) { height: auto; min-height: var(--pm-pill); padding-top: 3px; padding-bottom: 3px; }  /* what its + takes back of yours, under its words */
+/* …whole, wrapping under its words, never cut; never inside a name ("Muharemov/ić": its "xP", a smaller number, then a
+wider token give it room, ahead.js renderDecks) */
+.ah-tok .ah-tw { display: block; white-space: normal; font-weight: 400; font-size: var(--t-cap); color: var(--muted); }
+.ah-tok > .ah-tl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+button.ah-tok { cursor: pointer; }
+.ah-tok.done { color: var(--ink); }  /* your week's status in ink, as Forkcast's (owner, 2026-10-29: green is the act and the selection alone, m.css:41) */
+/* the week's status (ahead.js statusTok; owner's strip, 2026-10-26): its words wrap between words in its room beside
+the goal, never cut, its number on its word, under them where they leave it no room ("1 transfer / +1.6 xP"), never
+wider than that room */
+.ah-tok.st { flex-wrap: wrap; row-gap: 0; height: auto; min-height: var(--pm-pill); padding-top: 3px; padding-bottom: 3px; white-space: normal; }
+.ah-tok.st > .ah-tl { text-align: left; }
+.ah-tok.st > .ah-tw { flex-basis: 100%; text-align: left; }  /* the lineup notice under its words and number (statusTok) */
+.ah-tok.st.snug { padding-left: 6px; padding-right: 6px; column-gap: 4px; }  /* its number on its words' line: ahead.js ST_TRIMS */
+/* …a label with a door, not a button (owner, 2026-10-28, "same meaning, same look"): flat, a hairline, a small corner
+(--r-sm), a muted "›" at its right as every row that opens a sheet: the raised round pill is the pitch's controls'
+(Player data, the resets, the ink best) */
+.ah-tok.st { padding-right: 18px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .16); }
+.ah-tok.st.snug { padding-right: 16px; }
+.ah-tok.st::after { content: "\203A" / ""; position: absolute; right: 7px; top: 50%; transform: translateY(-54%); color: var(--muted); font: 400 17px/1 var(--f-text); pointer-events: none; }
+.ah-tok.st .ah-tbody:focus-visible, .ah-tok.st:focus-visible { border-radius: var(--r-sm); }
+.ah-tok .ah-tnum > .ah-bg:first-child { margin-left: 0; }
+.ah-tok.two { padding: 0; }
+.ah-tok.two::before { content: none; }
+/* …a chip token (BB, TC, a Roll that takes yours back) a door to its Why sheet, so the status label's door look: flat,
+its hairline, --r-sm, the muted "›" (the raised white pill is Player data's and the resets' only) */
+.ah-tok.two { border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .16); }
+.ah-tok.two::after { content: "\203A" / ""; position: absolute; right: 7px; top: 50%; transform: translateY(-54%); color: var(--muted); font: 400 17px/1 var(--f-text); pointer-events: none; }
+.ah-tok.two > .ah-tbody { padding-right: 18px; }
+.ah-tbody { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 5px; height: 100%; min-width: 0; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ah-tbody::before { content: ""; position: absolute; inset: -9px 0; }
+.ah-tbody > span:first-child { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.ah-tbody > .ah-tw { grid-column: 1 / -1; text-align: left; }  /* under its words and number, the token's whole width */
+.ah-tnum { font-variant-numeric: tabular-nums; color: var(--muted); }
+/* a token's words and number never cut (ahead.js fitNum): its "xP" first, then a smaller number */
+.ah-tok { --xp-c: var(--xp-l); }
+.ah-tok.noxp .xp-u { display: none; }
+.ah-tok.tight .ah-tnum { font-size: .85em; }
+/* the week's best move, first in the stack (ahead.js tokensOf; owner, 2026-10-26, "Ink token, top of stack"): ink as
+its plate, its plate's first buy and number, "Evanilson +1.6" (a plan's too); fitted as the other tokens (its "xP", a
+smaller number), then its name shortened as the plates' (.cut), never its number */
+/* (the week card's foot in the tiles' grey, ink words, the number blue: design_1104a B, Soft foot; owner, 2026-11-04, "why
+this contrasted desing": white over black split the one card in two. The best is told by the card's one filled button
+and its number, not the darkest fill on the screen: Johnson ch. 2, likeness makes a group) */
+.ah-tok.mv, .ah-tok.st.best { background: var(--track); color: var(--ink); box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgb(0 0 0 / .12); --xp-c: var(--xp); }
+.ah-tok.st.best { box-shadow: 0 0 0 1px var(--hair); }  /* "Rolling is best" a status: flat */
+.ah-tok.st.best::after { color: var(--muted); }
+/* "Rolling is best" as the week's best move (ahead.js statusTok; owner, 2026-10-27), the lineup notice under it */
+.ah-tok.st.best .ah-tw { color: var(--muted); }
+/* (the week's runner-up under it, .nx: its buy, number and Swap as the best's, in its plate's look on the pitch: the
+quiet plate's dark green, white words and white keyline (.ah-sp); ahead.js tokensOf, owner, 2026-10-29) */
+.ah-tok.nx { background: var(--sp-alt); color: #FFFFFF; --xp-c: var(--xp-d); }
+.ah-tok:is(.mv, .nx) > .ah-tl { display: flex; align-items: center; gap: .25em; }
+.ah-tok:is(.mv, .nx) .ah-tn { flex: none; }
+.ah-tok:is(.mv, .nx) .ah-tnum { flex: none; color: var(--xp-c); }
+.ah-tok.mv.cut .ah-tn { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ah-tok:is(.mv, .nx):focus-visible { outline: 2px solid #FFFFFF; outline-offset: -2px; }
+.ah-tok.mv:focus-visible { outline-color: var(--ink); }
+/* …its take's word, "Swap", the place's best header's mint chip at its end (ahead.js tokensOf; owner, 2026-10-28: one
+act, one look); off before its name is cut (.nogo: ahead.js renderDecks' fit) */
+.ah-tok .ah-tgo { flex: none; display: inline-flex; align-items: center; height: 18px; padding: 0 5px; font-size: calc(var(--t-sub) * .85); }
+.ah-tok.nogo .ah-tgo { display: none; }
+/* …where its name would go under NAME_LEAST beside it (a 320 px phone), "Swap" on a line of its own under the name and
+number, the token's width, never off (ahead.js renderDecks' fit, .gol) */
+.ah-tok.mv.gol { flex-wrap: wrap; row-gap: 3px; height: auto; padding: 4px; border-radius: 10px; }
+.ah-tok.mv.gol > .ah-tl { margin-left: 6px; }
+.ah-tok.mv.gol > .ah-tgo { flex: 1 0 100%; justify-content: center; height: 20px; margin-right: 0; font-size: var(--t-sub); }
+.ah-tok:is(.mv, .nx):not(.nogo):has(> .ah-tgo) { padding-right: 4px; }  /* the chip 4 px in from its end, as a place header's take */
+.ah-tok .ah-tbody:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 10px; }
+/* a solving token fades its words, never its clock (the only sign it is working) */
+.ah-tok :disabled { cursor: default; }
+.ah-tok .ah-tbody:disabled > * { opacity: .45; }
+.ah-pitch .pm .pm-card.ah-stepout { opacity: 0; pointer-events: none; transition: opacity .15s; }
+.ah-pitch .pm .pm-card.ah-ghost { position: absolute; z-index: -1; margin: 0; pointer-events: none; }
+.ah-pitch .pm .pm-card.ah-landed .pm-pn { animation: ah-in .15s .17s both; }
+@keyframes ah-in { from { opacity: 0; } }
+.ah-place { position: absolute; inset: 0; z-index: 3; touch-action: pan-y; }
+.ah-pshade { position: absolute; inset: 0; background: rgb(2 30 13 / .58); }
+.ah-place .pm-card { position: absolute; z-index: 1; }
+/* (over every note of its place, z-index 3: its note hangs flush under it, and the Swap's and Keep's targets reach up
+over the turf). A dealt card's header (design.md §3: his card's width, flush on its top; on a noted card on its
+note's top, the block risen or the row dropped where its words need room: DECISION.md L) holds its number and its
+take in words (.ah-pgo, "Swap"; a take-back its own word, "Remove", "Roll"): .best ink, the week's best as on the
+pitch; .pays white, the choice beats rolling; .lo the dark, its Swap outlined */
+.ah-phead {
+  position: absolute; z-index: 3; box-sizing: border-box; height: var(--pm-tab); display: flex; align-items: center; gap: 2px; padding: 0 2px 0 4px;
+  border-radius: var(--pm-tile-r) var(--pm-tile-r) 0 0; background: var(--pm-back); color: #FFFFFF; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3);
+  font: 700 calc(var(--pm-tab) * .62 * var(--ph-k, 1))/1 var(--f-text); font-variant-numeric: tabular-nums; white-space: nowrap;  /* 11 px at 18 px tall, as at 24 */
+}
+/* --ph-k: a header still over its card after its trims, its whole type smaller, its number and its take's word alike
+(ahead.js headScale, scaleHeads) */
+.ah-phead.now { justify-content: center; padding: 0 4px; background: rgb(255 255 255 / .9); color: var(--ink); }
+.ah-phead { --xp-c: var(--xp-d); justify-content: space-between; }
+.ah-phead.now { --xp-c: var(--xp-l); justify-content: center; }  /* a light pill on the pitch */
+.ah-phead:not(:has(.ah-pv)) { justify-content: center; }  /* a take-back's word alone */
+.ah-phead.pays { background: var(--plate); color: var(--plate-ink); box-shadow: none; --xp-c: var(--xp-l); }
+.ah-phead.best { background: var(--sp-ink); box-shadow: var(--sp-edge); --xp-c: var(--xp-d); }
+.ah-phead.lo .ah-pv { opacity: .85; }
+/* its number never cut (ahead.js fitNum, one look per place: drawPlace): its "xP" first, then the marks, then a smaller
+size, then its spacing (ahead.js HEAD_TRIMS) */
+.ah-phead.noxp .xp-u { display: none; }
+/* a place's header, and a plate where nothing else fits (PLATE_TRIMS): its chip and −4 marks go, its place and label
+keep them */
+:is(.ah-phead, .ah-sp).nomark :is(.ah-dchip, .ah-dhit) { display: none; }
+.ah-phead.tight .ah-pv { font-size: .85em; }
+.ah-phead.snug { gap: 1px; padding-left: 1px; }  /* its right 2 px kept: the take's target reaches 2 px past it (.ah-pgo::after) */
+.ah-phead.snug .ah-pgo { padding: 0 2px; }
+/* "Keep" over his own card (a player the choices would sell): his slot's no-transfer, a button; its target up into the
+   shade over it */
+button.ah-phead.ah-pkeep { border: 0; color: var(--acc); cursor: pointer; }
+button.ah-phead.ah-pkeep::after { content: ""; position: absolute; inset: -14px 0 -2px; }
+button.ah-phead.ah-pkeep:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 1px; }
+/* …outlined (design.md §3; owner, 2026-10-21): white words in a white outline on the shade */
+button.ah-phead.ah-pkeep.outl { background: rgb(2 30 13 / .5); color: #FFFFFF; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .85); font-weight: 600; }
+.ah-pv { flex: 0 1 auto; min-width: 0; overflow: hidden; color: #D6ECDF; }
+.ah-phead.pays .ah-pv { color: inherit; }
+/* "Yours +12.5 xP" over his own card fitted as a number (fitNum), in the light pill's ink */
+.ah-phead.now .ah-pv { flex: 0 1 auto; color: inherit; }
+.ah-pv.wait { font-weight: 500; font-style: italic; text-overflow: ellipsis; }  /* given way at its end, as a plate's (ahead.js HEAD_NUM) */
+/* the −4 before a number on the pitch at the number's own size (11 px on a plate), its look m.css .m-hit's: --loss-d on
+the dark green and the ink, --loss on a light header */
+.ah-dhit { margin-right: 3px; }
+.ah-pitch :is(.ah-sp, .ah-phead, .ah-pnote) { --hit-c: var(--loss-d); }
+.ah-pitch .ah-phead:is(.now, .pays), .ah-pitch .ah-phead.pays + .ah-pnote { --hit-c: var(--loss); }
+.ah-dchip { margin-right: 2px; font-size: .82em; font-weight: 700; color: #FFE7A3; }  /* a Bench Boost / Triple Captain its tap plays too */
+/* the take, worded ("Swap"; ahead.js takeFrom), its target up into the shade over the header and over the number beside
+it (its card's tap is its Why) */
+.ah-pgo { position: relative; flex: none; height: calc(100% - 4px); box-sizing: border-box; padding: 0 3px; border: 0; border-radius: calc(var(--pm-tile-r) - 2.5px);
+  font: 700 calc(var(--pm-tab) * .56 * var(--ph-k, 1))/1 var(--f-text); cursor: pointer; }  /* its look the one take's, .m-swap (design 1028d K1) */
+.ah-pgo::after { content: ""; position: absolute; inset: -14px -2px -4px -10px; }
+/* …never down over its block's band (ahead.js drawPlace): its line's take, or its words, his card's Why (one take would
+steal the other's taps) */
+.ah-phead:has(+ .ah-pnote) .ah-pgo::after { bottom: 0; }
+.ah-pgo:disabled { opacity: .35; cursor: default; }
+.ah-pgo:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+/* a dealt card's note and line (ahead.js drawPlace, fitBlocks): one block with its header, read down, flush under it
+over his shirt to his name plate, in his card's column and its header's look (owner, 2026-10-26); a tap on its words
+his card's (its Why), the line's its own take. --pn-k: its type a step smaller where its words want more than his
+tile or a word more than his card (one look per place); names break between words, never "Muharemovi/ć" */
+.ah-pnote { position: absolute; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 1px 2px 2px; background: var(--pm-back); color: #FFFFFF;
+  font: 400 calc(var(--t-cap) * var(--pn-k, 1))/1.15 var(--f-text); text-align: center; overflow-wrap: normal; pointer-events: none; --xp-c: var(--xp-d); }
+.ah-phead.best + .ah-pnote { background: var(--sp-ink); }
+.ah-phead.pays + .ah-pnote { background: var(--plate); color: var(--plate-ink); --xp-c: var(--xp-l); }
+.ah-pnote.warn { background: #780000; }
+/* his flag over the band at its top-right, as on his tile (plan-pitch.css .pm-flag: 3 px in), its words under it */
+.ah-pnote:has(> .pm-flag) { padding-top: calc(var(--pm-tag) + 3px); }
+.ah-nw { white-space: nowrap; }  /* a hyphened name whole, "Calvert-Lewin" (ahead.js whole) */
+/* its buy's next way, one tappable line under the note (ahead.js drawPlace, placeLine; owner, 2026-10-26, "Better one +
+line"): "or 2nd transfer −4.3 ›", taking that choice as a header's Swap does; its number blue, as every forecast's;
+its target the block's width and the free band beside its words (ahead.js fitBlocks: --por-t, --por-b, 44 px tall
+where the band allows) */
+.ah-por { position: relative; display: block; width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: inherit; font: 600 calc(var(--t-cap) * var(--pn-k, 1))/1.15 var(--f-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; cursor: pointer; pointer-events: auto; }
+/* (its width the band's words' own: past its sides it would widen what fitBlocks measures, the note then drawn wider than
+   his card) */
+.ah-por::before { content: ""; position: absolute; inset: calc(-1 * var(--por-t, 0px)) 0 calc(-1 * var(--por-b, 0px)); }
+.ah-por:disabled { opacity: .5; cursor: default; }
+.ah-por:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 4px; }
+/* its last slot (.ah-ptile): "⋯ N more" (.ah-pmore) and "Other…" (.ah-pother), each its share of the slot */
+.ah-ptile { position: absolute; z-index: 1; display: flex; flex-direction: column; gap: 4px; }
+.ah-pmore { flex: 1 1 0; min-height: 0; padding: 0 4px; border: 1.5px dashed #FFFFFF; border-radius: 7px; background: rgb(255 255 255 / .12); color: #FFFFFF; font: 600 var(--t-cap)/1.3 var(--f-text); cursor: pointer; }
+/* (its ink #17191A in both themes: on the pitch --plate-ink is --ink, which goes light in dark; design 1026e) */
+.ah-walk {
+  position: absolute; z-index: 4; left: 8px; right: 8px; bottom: 6px; min-height: 44px; display: flex; align-items: center;
+  border-radius: 12px; background: var(--plate); color: #17191A; box-shadow: 0 2px 8px rgb(0 0 0 / .25); font: 600 var(--t-sub)/1.2 var(--f-text);
+}
+.ah-walk.top { top: 6px; bottom: auto; }
+/* a place's one line (ahead.js planLine): the plan he is part of as one sentence under the bar's title, a hairline over
+it, its words (its Why) left, its take right ("Swap both"); never a note on a card */
+.ah-walk:has(> .ah-pline) { flex-wrap: wrap; }
+.ah-pline { flex: 1 0 100%; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px 0 12px; box-sizing: border-box;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); --xp-c: var(--xp-l); }
+.ah-walk .ah-plw { flex: 1 1 auto; min-width: 0; height: auto; min-height: 44px; padding: 4px 0; overflow: hidden; color: inherit; text-align: left; white-space: nowrap;
+  font: 600 calc(var(--t-sub) * var(--pl-k, 1))/1.25 var(--f-text); }
+/* …one line (ahead.js fitLine): its "xP" off, then a smaller type; a sentence still wider wraps between its moves */
+.ah-pline.noxp .xp-u { display: none; }
+.ah-pline.wrap .ah-plw { white-space: normal; }
+.ah-plm { display: none; }
+.ah-pline.nogo .ah-plgo { display: none; }
+.ah-pline.nogo .ah-plm { display: inline; color: var(--acc); }
+.ah-tmv { white-space: nowrap; }
+/* a multi-move best's plate (ahead.js swapPlate o.line): as wide as its words; wider than the pitch, two lines between
+its moves, never a name cut */
+.ah-sp.two .ah-spb { flex-wrap: wrap; justify-content: center; align-content: center; row-gap: 0; line-height: 1.15; }
+.ah-sp.two .ah-spn { white-space: nowrap; }
+.ah-walk .ah-plgo { position: relative; flex: none; min-width: 0; height: 30px; padding: 0 10px; font: 700 var(--t-cap)/1 var(--f-text); }  /* its look .m-swap's */
+.ah-walk .ah-plgo::after { content: ""; position: absolute; inset: -7px -8px; }
+.ah-walk .ah-plgo:disabled { opacity: .35; color: #FFFFFF; }
+.ah-walk button:not(.m-swap) { flex: none; min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: var(--acc); font: inherit; cursor: pointer; }
+.ah-walk button:disabled { color: var(--muted); cursor: default; }
+/* its close the sheets' ✕ (app.js .m-xbtn: the grey 30 px circle in a 44 pt target), not a green × beside All N.
+button.m-xbtn: as specific as .ah-walk button:not(.m-swap) above and after it, so the bar's green words never reach
+it */
+.ah-walk button.m-xbtn { min-width: 30px; width: 30px; height: 30px; margin: 0 7px; padding: 0; border-radius: 50%; background: var(--track); color: var(--ink-2); font: 600 var(--t-body)/1.3 var(--f-text); }
+.ah-walk button.m-xbtn:active:not(:disabled) { background: var(--press); }
+.ah-wl { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; }
+.ah-wl > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ah-wl2 { font-weight: 400; font-size: var(--t-cap); color: var(--muted); }
+
+/* ------------------------------------------------------------------ the pitch: edge to edge (plan-pitch.css draws it) */
+
+/* its height from the screen, never from the block over it (fitPitch: measured on a resize, a rotation or a new text
+size, never on a GW switch or a block that grows); the bench is inside it. Never under its rows' least
+(--ah-pitch-least: ahead.js pitchLeast), so no card meets another row's nor a sub's label: at a large text size the
+pitch grows and the screen scrolls */
+.m-screen.ah > .ah-pitch { flex: none; height: max(var(--ah-pitch-min), var(--ah-pitch-fit, 0px), var(--ah-pitch-least, 0px)); margin: 6px 0 0; container-type: size; }
+.ah-pitch > .pm { height: 100%; display: flex; flex-direction: column; }
+.ah-pitch .pm .pm-field { aspect-ratio: auto; flex: 1 1 0; min-height: 0; }
+.ah-pitch .pm .pm-benchzone { flex: none; }
+/* a card's whole height (--pm-h: tile + two plates) leaves --pm-rgap over each of the pitch's rows: room for the card
+behind a player (its tab --pm-tab tall, 18 px at the default text size, and 4 px over it; owner, 2026-10-22). The
+field is --pm-room (the height less the bench's chrome, --pm-chrome: the zone's 2 px, the panel's padding, a sub's
+order and the gap under it, a sub's card behind: 42 px, 37 px on a short screen) less the bench row's card. The
+keeper's row sits a tab and 4 px under the field's top (--pm-gk: pitch.js mountPitch gapRows, data-rows="gap"), the
+others --pm-rgap apart, the forwards --pm-foot over its foot: h = (room − 4 · gk − foot) / 5 at the least gap. Where
+the width caps the card first (--pm-hmax: a full .92 tile) the outfield gaps take what is left, the keeper staying
+under the goal. Where the height is short (320 × 568, a large text size) the card is never under the tile's floor
+(--pm-hlo), the gaps narrower than a tab (ahead.js draws edges there), never under 0: the pitch is never shorter than
+five such cards, a plate more in each row and the foot (ahead.js pitchLeast). The card takes the width the pitch has
+(--pm-card-w, plan-pitch.css); when the height leaves less than FPL's .92 tile, the tile flattens and the shirt
+shrinks half as much (--pm-shirt-w: halfway between the card's full shirt and one in its tile's proportions), the
+name plate cutting a little more of it off; the plates and C / V marks keep the card's width */
+.ah-pitch .pm {
+  /* (no plate rises under a sub's label: the pitch draws no choices' plates, the band holds the week's; owner,
+  2026-11-02, "why so much space in bench between players below 1st - 2nd - .. row": the label's gap plan-pitch.css's
+  4 px) */
+  --pm-tab-min: 16px;
+  /* a sub's label his order alone, "1st", in a smaller type (.pm-bl; owner, 2026-10-22): its line 9 px at the default
+  text size (12 px with "1 · DEF") */
+  --pm-bl: max(9px, calc(var(--t-cap) * .82));
+  --pm-chrome: calc(2px + 2 * var(--pm-bench-pad) + var(--pm-bl) + var(--pm-bl-gap));
+  --pm-room: calc(100cqh - var(--pm-chrome));
+  --pm-tab: max(18px, calc(var(--t-cap) * 1.65));
+  --pm-pill: 26px;  /* a corner pill's and a one-line token's height (.ah-pp, .ah-tok): the Reset 12 px under a corner token, at the top with none (ahead.js resetSlot) */
+  --pm-foot: max(12px, calc(var(--pm-plate) + 2px));  /* a forward's card one plate taller (a two-line fixture at a large text size) stays off the bench */
+  --pm-hmax: calc(var(--pm-card-w) * .92 + 2 * var(--pm-plate) + 1px);
+  --pm-gk0: calc(var(--pm-tab) + 4px);
+  --pm-hlo: calc(var(--pm-mark) + 6px + 2 * var(--pm-plate) + 1px);  /* a card at the tile's floor */
+  --pm-h: clamp(var(--pm-hlo), calc((var(--pm-room) - 4 * var(--pm-gk0) - var(--pm-foot)) / 5), var(--pm-hmax));
+  /* a row holding a card whose fixture takes two lines where its tile can't flatten by a plate: that card's extra
+  height, the gaps sharing what is left (none where the tile can flatten) */
+  --pm-x2: max(0px, calc(var(--pm-hlo) + var(--pm-plate) - var(--pm-h)));
+  --pm-x-gk: 0px; --pm-x-def: 0px; --pm-x-mid: 0px; --pm-x-fwd: 0px;
+  --pm-gaps: calc(var(--pm-room) - 5 * var(--pm-h) - var(--pm-foot) - var(--pm-x-gk) - var(--pm-x-def) - var(--pm-x-mid) - var(--pm-x-fwd));
+  --pm-gk: min(var(--pm-gk0), calc(var(--pm-gaps) / 4));
+  --pm-rgap: calc((var(--pm-gaps) - var(--pm-gk)) / 3);
+  /* the rows' floor (their ROW_TOP share) drops out of reach while no row meets the next (the gaps 0 or more: a pitch
+  at its least, every row a two-line card's, has none): 1000 × (the gaps + 1 px, 0–1 px) */
+  --pm-share-off: calc(1000 * clamp(0px, var(--pm-gaps) + 1px, 1px));
+  --pm-fit: var(--pm-card-w);  /* the plates and the marks drawn for the card's own width */
+  --pm-card: var(--pm-card-w);
+  --pm-plate: max(clamp(12px, calc(var(--pm-fit) * .224), 15px), calc(var(--t-cap) * 1.3));  /* never under its text */
+  /* never flatter than a mark with its 3 px margins; less the plates' 1 px inset at their foot (plan-pitch.css
+  .pm-plate), or every card is 1 px over --pm-h and its gap */
+  --pm-tile: max(min(calc(var(--pm-fit) * .92), calc(var(--pm-h) - 2 * var(--pm-plate) - 1px)), calc(var(--pm-mark) + 6px));
+}
+.ah-pitch .pm[data-rows="gap"]:has(.pm-row[data-pos="GK"] .pm-pf.two) { --pm-x-gk: var(--pm-x2); }
+.ah-pitch .pm[data-rows="gap"]:has(.pm-row[data-pos="DEF"] .pm-pf.two) { --pm-x-def: var(--pm-x2); }
+.ah-pitch .pm[data-rows="gap"]:has(.pm-row[data-pos="MID"] .pm-pf.two) { --pm-x-mid: var(--pm-x2); }
+.ah-pitch .pm[data-rows="gap"]:has(.pm-row:is([data-pos="FWD"], [data-pos="other"]) .pm-pf.two) { --pm-x-fwd: var(--pm-x2); }
+/* where even cards at the tile's floor leave no gap (a pitch under its least, before fitPitch has fitted it) the rows
+are never higher than pitch.js ROW_TOP's share of the field (--pm-share): they overlap, the corner pills clear */
+.ah-pitch .pm[data-rows="gap"] .pm-row { --pm-floor: calc(var(--pm-share) - var(--pm-share-off)); }
+.ah-pitch .pm[data-rows="gap"] .pm-row[data-pos="GK"] { top: max(var(--pm-gk), var(--pm-floor)); }
+.ah-pitch .pm[data-rows="gap"] .pm-row[data-pos="DEF"] { top: max(calc(var(--pm-gk) + var(--pm-rgap) + var(--pm-h) + var(--pm-x-gk)), var(--pm-floor)); }
+.ah-pitch .pm[data-rows="gap"] .pm-row[data-pos="MID"] { top: max(calc(var(--pm-gk) + 2 * (var(--pm-rgap) + var(--pm-h)) + var(--pm-x-gk) + var(--pm-x-def)), var(--pm-floor)); }
+.ah-pitch .pm[data-rows="gap"] .pm-row:is([data-pos="FWD"], [data-pos="other"]) { top: max(calc(var(--pm-gk) + 3 * (var(--pm-rgap) + var(--pm-h)) + var(--pm-x-gk) + var(--pm-x-def) + var(--pm-x-mid)), var(--pm-floor)); }
+/* the shirt for the tile it has: FPL's 0.741 of the card in a full .92 tile; in a flatter one halfway to the tile's
+proportions. Per card: a card whose fixture takes two lines has a tile one plate flatter (plan-pitch.css
+--pm-tile-two) */
+.ah-pitch .pm .pm-card { --pm-shirt-w: calc((var(--pm-card-w) + var(--pm-tile) / .92) / 2 * .741 * 220 / 193); }
+/* the pitch's corner pills (.ah-pp), beside the goal: Player data (FPL's "Opponent ⌄") top-right, alone there; the
+top-left corner is the week's own choices' (.ah-tok). Small light pills,
+never over the goalkeeper's card (centred, over the goal): at most the room beside it less 14 px, the label
+ellipsised first; px sizes, so a larger text size never grows one into a card; a 44 pt tall target */
+.ah-pitch .pm > .ah-pp {
+  position: absolute; top: 6px; z-index: 2;
+  display: flex; align-items: center; gap: 4px; height: var(--pm-pill); max-width: calc(50% - var(--pm-card) / 2 - 14px);
+  padding: 0 8px 0 10px; border: 0; border-radius: 13px; background: var(--plate); color: var(--plate-ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .3); font: 600 var(--t-sub)/1.3 var(--f-text); color: var(--ink);
+}
+.ah-pitch .pm > .ah-pp[hidden] { display: none; }
+.ah-pitch .pm > .ah-pdcontrols { right: 6px; }
+.ah-rsbtn .ah-chev { width: 6px; height: 6px; margin: 0 1px 3px; border-width: 1.5px; }
+/* the choice's rows (ahead.js resetSheet): the captain's list's rows, the take-back's red words and "↺" */
+.ah-rssheet .ah-lrow .mk { display: grid; place-items: center; color: var(--loss); font: 400 22px/1 var(--f-text); }
+.ah-rssheet .ah-lrow .nm b { color: var(--loss); }
+.ah-rssheet .ah-lrow .nm span { white-space: normal; }
+.ah-pdcontrols > button::before { content: ""; position: absolute; inset: -9px -6px; }
+.ah-pp:active { background: var(--plate-2); }
+.ah-pp:disabled { opacity: .55; }
+.ah-pdl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the pitch's first-use hints (ahead HINTS; owner, 2026-10-13): the shirt's under Player data while the viewed GW's
+lineup is the plan's, the chips' in the field's bottom-left corner beside the forwards; on a pill's plate, two short
+lines each; no tap (the turf under them does), never over a card (placeHint hides one where it would be: a narrow
+screen, a large text size, a front three) */
+.ah-pitch .ah-ph {
+  position: absolute; top: 40px; right: 6px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end;
+  max-width: calc(50% - var(--pm-card) / 2 - 8px); padding: 4px 7px; border-radius: 8px; pointer-events: none;
+  background: var(--plate); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .3); font: 400 var(--t-sub)/1.3 var(--f-text);
+}
+.ah-pitch .ah-ph.chips { top: auto; right: auto; bottom: calc(6px + var(--ph-lift, 0px)); left: 6px; align-items: flex-start; }  /* --ph-lift: placeHint, over a sub's card behind */
+.ah-pitch .ah-ph > span { white-space: nowrap; }  /* each line whole: too wide for the room, placeHint hides it */
+.ah-pitch .ah-ph[hidden] { display: none; }
+.ah-pdbtn .ah-chev { width: 6px; height: 6px; margin: 0 1px 3px; border-width: 1.5px; }
+/* pan-y: a swipe that starts on a shirt (a starter's or the bench's) or the C badge still scrolls the screen; a lifted
+shirt or the held C badge (ahead.js GRIP_MS) stops the scroll from JS instead (ahead.js, touchmove on the pitch) */
+.ah-pitch .pm-field { touch-action: pan-y; }
+.ah-pitch :is(.pm-pl, .pm-bs) { touch-action: pan-y; -webkit-touch-callout: none; }
+.ah-pitch .pm-badge { touch-action: pan-y; }
+.ah-pitch .pm-badge:is(.c, .v) { cursor: grab; }
+/* a sub's label, a button (pitch.js benchPanel: his sub list, ahead.js subSheet): the whole label the target, from his
+card's top (or his card behind's: --dn) up over free turf, 44 px where the turf has them, never onto a card (--up:
+ahead.js reachLabels); a swipe from it is the pitch's, a hold on the bench's panel its Bench Boost (ahead.js
+benchBare) */
+.ah-pitch .pm button.pm-bl { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
+/* …showing his order alone with its ending, "1st", "2nd", "3rd", the keeper's none (pitch.js benchPanel .pm-blp, his
+position's part, left out; .pm-blo, its ending, shown; owner, 2026-10-22): still small, still his sub list's button,
+its target and spoken name as before ("1 · DEF, substitute 1: …") */
+.ah-pitch .pm .pm-bl { font-size: var(--pm-bl); }
+.ah-pitch .pm .pm-bl .pm-blp { display: none; }
+.ah-pitch .pm .pm-bl .pm-blo { display: inline; }
+.ah-pitch .pm button.pm-bl::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--dn, var(--pm-bl-gap))); height: var(--up, calc(100% + var(--pm-bl-gap))); }
+/* a Bench Boost week (owner, 2026-10-13): the bench framed as FPL frames it, a cyan ring outside a white one (5 and 4
+px at 2x), its panel and labels as any week's; holding it where no shirt is plays or takes off the chip (ahead.js
+pitchChip) */
+.ah-pitch .pm[data-chip="bb"] .pm-bench { position: relative; z-index: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--boost); }  /* over the field, whose last band the rings reach into */
+.ah-pitch :is(.pm-pl, .pm-bs).ah-lifted { opacity: .45; }
+/* a sideways swipe moves the pitch with the finger (ahead.js: an inline transform); let go, it settles over --dur: back
+in place, or the next week's coming in beside it (ahead.js settle) */
+.ah-pitch.settle { transition: transform var(--dur) var(--ease); }
+.ah-pitch :is(.pm-pl, .pm-bs).ah-captarget:not(.ah-subok) .pm-kit { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 2px rgb(0 0 0 / .6); transform: scale(1.08); transform-origin: 50% 100%; }  /* larger than a swap, on any ground; grown up and out, never over his name */
+.ah-dragghost { position: fixed; left: 0; top: 0; z-index: 500; pointer-events: none; width: 56px; height: 56px; display: grid; place-items: center; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .35)); }
+.ah-dragghost svg { width: 56px; height: 56px; }
+.ah-dragghost.badge { width: 24px; height: 24px; }
+.ah-dragghost .pm-badge { position: static; transform: scale(1.35); }
+/* the armband's gap above the dragged badge, centred on it; --gx keeps it 8 px inside the screen's sides (ahead.js
+   dragBadge) */
+.ah-ghostgap { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(calc(-50% + var(--gx, 0px))); max-width: calc(100vw - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

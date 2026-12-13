@@ -1,15 +1,12 @@
 // ahead/edits.js: an edit: its words, toasts, Undo, its landing and failures
 
-import { cardSaysIt, fmt, toast } from '../../../ui.js';
-import { COPY, changeText, transfersOf, plannerOf, withForced, clockText, waitFact, waitFacts } from '../../calls.js';
-import { composePins, pinsDir } from '../../memory.js';
+import { COPY, withForced } from '../../calls.js';
+import { composePins } from '../../memory.js';
 import {
-  FLASH,
   OFFLINE_EDIT,
   REMOVED,
   bump,
   clone,
-  compare,
   editable,
   info,
   lineups,
@@ -19,16 +16,42 @@ import {
   num,
   plan,
   removedBy,
-  sameSet,
   setFlash,
   setLineups,
-  viewedGw,
-  weekOf,
 } from '../core.js';
 import { DRY, boughtBy, soldBy } from '../presolve.js';
 import { plainRule, rowName } from '../buys.js';
-import { GO_GW } from '../screen.js';
 import { asksOf, ruleOf, windowOf } from './rules.js';
+import { changedOf, dirOf, withPoints } from './plan-diff.js';
+import { dismissVerdict, reopenPending, say, sayPending, toastOf, undoOf } from './feedback.js';
+
+export {
+  cardUndo,
+  pendingTick,
+  saidNow,
+  say,
+  sayAgain,
+  sayCheer,
+  subjectOf,
+  takingBack,
+  toastOf,
+  undoOf,
+} from './feedback.js';
+
+export {
+  plannerFor,
+  vsPrev,
+  withPoints,
+  vsPrevOr,
+  changedOf,
+  weekChanged,
+  tickWas,
+  totalShift,
+  changedCards,
+  sideEffects,
+  hitAfter,
+  hitsLater,
+} from './plan-diff.js';
 
 // ---------------------------------------------------------------- edits: rules now, the solver's plan, the verdict
 
@@ -49,121 +72,6 @@ const ovFor = (ctx, I, chain) => ({
   armed: false,
 });
 
-/** The roads version a plan view's road was solved on (the model's road: the roads'), for like-with-like counts. */
-const roadVersion = (P) => (P?.mem?.source === 'yours' ? (P.mem.road?.version ?? null) : (P?.mem?.version ?? null));
-/** The planner's own count of solved road `road` (roads version v) against plan view prev (calls.plannerOf), when both
- *  solve the same data. */
-const plannerVs = (road, v, prev) =>
-  prev?.comparable && v && v === roadVersion(prev) ? plannerOf(road, prev.road) : null;
-/** …of plan view Q against prev. */
-export const plannerFor = (Q, prev) => (Q?.comparable ? plannerVs(Q.road, roadVersion(Q), prev) : null);
-/** Which way pins `before` → `after` move the planner's freedom (memory.pinsDir: 'restrict' | 'relax' | null; a chip,
- *  cash or a change both ways is null). */
-const dirOf = (I, before, after) => pinsDir(before, after, { from: I.A, to: I.end });
-/** An edit's verdict against the plan before it (calls.changeText: points, and the planner's count where it differs,
- *  read against the way your pins moved: dirOf); `total`: its number as what your total moves by. */
-export const vsPrev =
-  (ctx, what, { total = false } = {}) =>
-  (Q, prev) =>
-    changeText(typeof what === 'function' ? what(Q) : what, compare(ctx, { weeks: Q.weeks }, { weeks: prev.weeks }), {
-      dir: dirOf(Q, prev.pins, Q.pins),
-      gws: Q.gws,
-      transfers: [transfersOf(prev), transfersOf(Q)],
-      planner: plannerFor(Q, prev),
-      noise: Q.noise,
-      total,
-    });
-/** An edit's verdict with points and ending (endingOf) even when it lands at once: for an edit whose row leaves the
- *  screen. `total`: vsPrev's. */
-export const withPoints =
-  (ctx, what, ending, { total = false } = {}) =>
-  (Q, prev) =>
-    `${vsPrev(ctx, what, { total })(Q, prev)}${ending(Q, prev)}`;
-/** Verdict of a rule that may leave the plan as it is (a Keep of a player it doesn't sell then, a Never of one it
- *  doesn't buy): `same(Q)` when no rule of yours came off (`drop`: ids) and the full plan kept every week's squad and
- *  points, else `changed(Q, prev)`. A Keep words its own weeks ("kept in GW8"). */
-export const vsPrevOr = (ctx, same, drop, changed) => (Q, prev) => {
-  const kept =
-    !drop.length &&
-    Q.weeks.every((w) => sameSet(w.squad, weekOf(prev, w.gw)?.squad ?? [])) &&
-    Math.abs(compare(ctx, { weeks: Q.weeks }, { weeks: prev.weeks }).delta) < 1e-6;
-  return kept ? same(Q) : changed(Q, prev);
-};
-
-/** The shell's toast (ctx.ui; the node tests a recorder); none while a tap's edit is made dry (DRY: presolve). */
-export const toastOf = (ctx) => (DRY ? () => () => {} : (ctx.ui?.toast ?? toast));
-let lastSay = null; // the verdict toast on screen: a newer edit replaces it (UX-7)
-// the newest edit's Undo, the card's to offer once no black tab shows it ({entry, gw, fn}: the card of the week it was made
-// on, never another's: owner, 2026-11-05, "why 'undo' ... in other gws cards when last action is on othe gw"); backing: the card is taking
-// something back, and what that edit says is no Undo to offer next (its Undo would make the swap again), till the next tap
-let lastUndo = null,
-  backing = false,
-  watching = false;
-export const cardUndo = (ctx, g) =>
-  lastUndo?.entry === ctx.store.get('entry') && lastUndo.gw === g ? lastUndo.fn : null;
-/** `fn`, a take-back of the card's own, as a tap's handler. */
-export const takingBack = (fn) => () => {
-  backing = true;
-  lastUndo = null;
-  return fn();
-};
-/** The verdict toast on screen (its dismiss, whose .update rewrites its words in place) | null: a toast whose number
- *  lands after it (addPlan's) keeps it and rewrites it while it is still the one up (sayAgain). */
-export const saidNow = () => lastSay;
-export const sayAgain = (was, text) => {
-  if (was && was === lastSay) was.update?.(text);
-};
-/** An edit's pending toast while the full plan checks it: {said, toast (its dismiss), text}, for pendingTick. */
-let PENDING = null;
-export function say(ctx, text, undo, kind = 'info', tag = null, more = [], take = null) {
-  // the pending toast is never dismissed first: what follows (verdict, failure, chained edit) changes it in place, so
-  // its Undo stays tappable. `more`: actions before Undo ("Try again"); `take`: a take's receipt (addPlan)
-  if (lastSay !== PENDING?.toast) lastSay?.();
-  const action = undo ? { label: 'Undo', onClick: undo } : undefined;
-  // (with the week's ticket up the card says it and its Undo takes it back: no black tab over the header, its words for
-  // VoiceOver alone, a problem's still drawn; owner, 2026-11-05, "remove the black undo tab from top")
-  // (…with a sheet up the card is under it, so the tab stays: its Undo has no other place)
-  const doc = globalThis.document,
-    quiet = cardSaysIt(kind);
-  if (doc && !watching) {
-    watching = true;
-    doc.addEventListener(
-      'click',
-      () => {
-        backing = false;
-      },
-      { capture: true, passive: true },
-    );
-  }
-  if (undo && !backing) {
-    const P = plan(ctx);
-    lastUndo = {
-      entry: ctx.store.get('entry'),
-      gw: P ? viewedGw(ctx, P) : null,
-      fn: () => {
-        lastUndo = null;
-        undo();
-      },
-    };
-    if (doc) queueMicrotask(() => bump(ctx));
-  }
-  lastSay = toastOf(ctx)(text, kind, {
-    timeout: kind === 'info' ? 6500 : 9000,
-    action,
-    actions: more.length ? [...more, action].filter(Boolean) : undefined,
-    tag,
-    replaces: 'pending',
-    take,
-    quiet,
-  });
-  PENDING = null;
-}
-/** An edit's pending toast ("Planning Groß in…", tag 'pending'), its Undo `back` (undoOf), kept as PENDING for
- *  pendingTick; `more`: PENDING's other fields (reopened: B141's). */
-function sayPending(ctx, said, back, more = {}) {
-  say(ctx, COPY.pendingEdit(said), back ? undoOf(ctx, said, back) : null, 'info', 'pending');
-  PENDING = { said, toast: lastSay, text: COPY.pendingEdit(said), ...more };
-}
 /** The full plan checks edit `ov`: its receipt (memory.noteEdit: survives a reload) names the whole chain and takes all
  *  back; plus the newest edit's pending toast. */
 function checkEdit(ctx, ov) {
@@ -177,109 +85,10 @@ function checkEdit(ctx, ov) {
   });
   pendingSay(ctx, chain);
 }
-/**
- * Every Undo `say` hands out. `fn` goes back; the plan it brings is marked an Undo's (FLASH.undo) and lands as an
- * edit's does (changedOf); one buttonless toast says "Undone: Groß in your plan" (COPY.undone). If the week on screen
- * shows none of it, the first week it changed is shown (GO_GW) and the toast adds "· GW7". The pending toast goes
- * first. `fn` → false (memory's undo after another change): nothing said; → 'again' (undoNewest remade the edit before
- * it): that edit's toast stays.
- */
-export const undoOf = (ctx, words, fn) => () => {
-  const t = Date.now();
-  const before = plan(ctx);
-  const r = fn();
-  if (r === false) return;
-  bump(ctx);
-  const after = plan(ctx);
-  const ch = before && after ? changedOf(after, before) : { gws: [], rows: {}, cards: {} };
-  setFlash(after ?? before, { ...(FLASH?.at >= t ? FLASH : ch), undo: true });
-  // the edit before it made again ('again') speaks for itself: no switch under its toast
-  const g = r === 'again' || !after ? null : viewedGw(ctx, after);
-  const to = g != null && !ch.gws.includes(g) ? (after.gws.find((x) => ch.gws.includes(x)) ?? null) : null;
-  if (to != null) (GO_GW ?? ((x) => ctx.store.set('gw', x)))(to);
-  if (r === 'again') return;
-  if (PENDING) {
-    PENDING.toast?.();
-    PENDING = null;
-  }
-  say(ctx, COPY.undone(words, to), null);
-};
-/** A sentence toast's act, its words before the first ": " ("Plan reset": COPY.planReset's): what its Undo names. */
-export const subjectOf = (text) => text.split(': ')[0];
-const PENDING_AGE_S = 5;
-/** The pending toast as its check goes on (mount's tick, each second; changes in place): its age after the ellipsis
- *  from PENDING_AGE_S, and while the server is away the wait it is in (pending.state 'offline'). */
-export function pendingTick(ctx) {
-  const p = PENDING && memPlan(ctx)?.pending;
-  if (PENDING?.reopened && !p?.edit) PENDING = null; // B141: its check is over (memory.receipt spoke in its place)
-  if (!p || !PENDING) return;
-  const s = (Date.now() - p.since) / 1000;
-  const text =
-    p.state === 'offline'
-      ? COPY.pendingOffline(PENDING.said)
-      : COPY.pendingEdit(PENDING.said, s >= PENDING_AGE_S ? clockText(s) : null);
-  if (text === PENDING.text) return;
-  PENDING.text = text;
-  PENDING.toast?.update?.(text);
-}
-let REOPENED = null; // the receipt (its `at`) pendingAgain raised its toast for: once per page
-/** After a reload mid-check: an edit noted before it whose check is the one running (memory's pending.edit) gets its
- *  pending toast again, its Undo restoring your rules from before it (memory.restorePins); its verdict takes this
- *  toast's place (memory.receipt). */
 export function pendingAgain(ctx, gp = memPlan(ctx)) {
   const e = gp?.pending?.edit;
-  if (!e || ovOf(ctx, info(ctx)) || REOPENED === e.at) return;
-  REOPENED = e.at;
-  const mem = memOf(ctx);
-  sayPending(
-    ctx,
-    e.what,
-    Array.isArray(e.pins)
-      ? () => {
-          mem.claimEdit();
-          return mem.restorePins(e.pins);
-        }
-      : null,
-    { reopened: true },
-  );
-}
-
-/** The line every GW (COPY.cheerLine; owner, 2026-10-21): CHEER_KEY(entry) {s: season, gw: GW last said} in this
- *  browser, plus CHEERED, the GW said on this page. */
-const CHEER_KEY = (entry) => `fc:cheer:${entry}`;
-const CHEER_MS = 8000;
-let CHEERED = { local: null, said: null };
-/** The bundle's rank.cheer (api/cheer.py) in `el`, under the status bar over the GW tiles (m-ahead.css .ah-cheer;
- *  owner, 2026-10-27: never over the status bar). While it waits (`planning`: a bake, a new forecast's, the forecast
- *  updating; on a first load also the checks after) it shows the wait's lines that fit the panel (app.js factPanel;
- *  owner, 2026-10-29), else the one for its act (calls.waitFact; `act` 0 while planning: your rank's move; 1 while
- *  checking: this line); else this line alone, once per GW and team (CHEER_KEY) for CHEER_MS, while no sheet is open.
- *  Live bundle only. → whether it shows */
-export function sayCheer(ctx, P, el, planning = false, act = 0, { linger = false } = {}) {
-  const c = P?.b?.rank?.cheer,
-    local = ctx.api?.local,
-    cs = ctx.store.get('conn');
-  const show = (on) => {
-    clearTimeout(el._cheerT);
-    return !!ctx.factPanel?.(el, on ? waitFacts(P.b) : null, on ? waitFact(P.b, planning ? act : 1) : null);
-  };
-  if (!el) return false;
-  if (!c || !local || cs?.snapshot || cs?.state === 'offline') return show(false);
-  const k = CHEER_KEY(P.entry),
-    s = P.season,
-    sig = `${P.entry}:${s}:${c.gw}`;
-  const was = local.json(k);
-  const said = (was?.s === s && was.gw === c.gw) || (CHEERED.local === local && CHEERED.said === sig);
-  if (!planning && (said || ctx.sheets?.depth?.())) return el.dataset.planning ? show(false) : !el.hidden;
-  // (`linger`: a wait's act said after its wait ended, up for CHEER_MS, surviving the next draw)
-  el.dataset.planning = planning && !linger ? '1' : '';
-  if (!said) {
-    CHEERED = { local, said: sig };
-    local.set(k, JSON.stringify({ s, gw: c.gw }));
-  }
-  const up = show(true);
-  if (!planning || linger) el._cheerT = setTimeout(() => show(false), CHEER_MS);
-  return up;
+  if (!e || ovOf(ctx, info(ctx))) return;
+  reopenPending(ctx, e);
 }
 
 /** The state an edit can be undone to: memory's pins and plan, Settings → Hits (hitsMax), GW A's lineup, the later GWs'
@@ -408,66 +217,6 @@ function land(ctx, { instant = false } = {}) {
     ov.more ?? [],
     ov.take?.(P, ov.prevP) ?? null,
   );
-}
-/** The weeks plan view Q changes against `prev` (weekChanged): their new transfers and changed cards (changedCards). →
- *  {gws, rows: {gw: [`${out}>${in}`]}, cards: {gw: [id]}} */
-export function changedOf(Q, prev) {
-  const gws = [],
-    rows = {},
-    cards = {};
-  for (const w of Q.weeks) {
-    const b = weekOf(prev, w.gw);
-    const fresh = freshMoves(w, b);
-    if (fresh.length) rows[w.gw] = fresh;
-    const moved = b ? changedCards(w, b) : [];
-    if (moved.length) cards[w.gw] = moved;
-    if (weekChanged(w, b)) gws.push(w.gw);
-  }
-  return { gws, rows, cards };
-}
-/** The transfers of week `w` the same week `b` before didn't make. */
-const freshMoves = (w, b) => {
-  const key = (m) => `${m.out}>${m.in}`;
-  const was = new Set((b?.moves || []).map(key));
-  return w.moves.map(key).filter((k) => !was.has(k));
-};
-/** Week `w` changed against the same week `b` before (none: changed): a squad, move, chip, captain or points by 0.05 or
- *  more. Pure. */
-export const weekChanged = (w, b) =>
-  !b ||
-  freshMoves(w, b).length > 0 ||
-  w.moves.length !== b.moves.length ||
-  !sameSet(w.squad, b.squad) ||
-  (w.chip ?? null) !== (b.chip ?? null) ||
-  w.captain !== b.captain ||
-  Math.abs(w.points - b.points) >= 0.05;
-/** The struck points of week `w`'s tile (renderRail; owner, 2026-10-26): week `was`'s points (your team as it is:
- *  P.bare, bareRef) where they differ from `w`'s, else null. The week's own forecast, no sign: not a choice's number
- *  (DECISION.md). → string | null */
-export const tickWas = (w, was) => {
-  const then = was ? fmt.pts(was.points, 1) : null;
-  return then != null && then !== fmt.pts(w.points, 1) ? then : null;
-};
-/** The window's total as a draw shows it (renderTotal): `tot` the last drawn ({v, before: totals of earlier changes})
- *  or null, `v` this draw's, `undo` an Undo brought it. shift: null, 'back' (an Undo to the total before the change it
- *  takes back) or the change. → {before, shift} */
-export function totalShift(tot, v, undo) {
-  const before = tot?.before ?? [];
-  if (!tot || Math.abs(tot.v - v) < 0.05) return { before, shift: null };
-  if (undo && before.length && Math.abs(before.at(-1) - v) < 0.05)
-    return { before: before.slice(0, -1), shift: 'back' };
-  return { before: [...before, tot.v], shift: v - tot.v };
-}
-/** The cards of week `w` differing from the same week `b` before (the landing's pitch tint): players of its XI or bench
- *  in neither, or moved between them, XI first. → [id] */
-export function changedCards(w, b) {
-  const was = new Map([
-    ...(b?.xi || []).map((id) => [Number(id), 'xi']),
-    ...(b?.bench || []).map((id) => [Number(id), 'bench']),
-  ]);
-  return [...(w.xi || []).map((id) => [Number(id), 'xi']), ...(w.bench || []).map((id) => [Number(id), 'bench'])]
-    .filter(([id, at]) => was.get(id) !== at)
-    .map(([id]) => id);
 }
 /** "Groß in and Schade in": the edits of a chain by name (noteEdit's receipt); one edit's own name for its toast. */
 const chainSaid = (chain) => {
@@ -622,8 +371,7 @@ export function edit(
     return true;
   }
   // the verdict toast goes; an edit's pending toast stays for what replaces it (say)
-  if (lastSay !== PENDING?.toast) lastSay?.();
-  lastSay = null;
+  dismissVerdict();
   listen(ctx);
   const I = info(ctx);
   const f = from ?? I.A;
@@ -717,32 +465,3 @@ export function inPlaceOf(list, id, was) {
   const at = next == null ? rest.length : rest.findIndex((q) => q.id === next);
   return [...rest.slice(0, at), p, ...rest.slice(at)];
 }
-
-/** Clauses after an own pick in GW g saying what it did to the rest of that GW (plan view before → after): suggested
- *  moves it replaced, moves it brought, hits there (" · replaces Scott → Groß · no hit"). `own`: the player the pick
- *  sells. */
-export function sideEffects(prev, Q, g, own) {
-  const nm = Q.L.name;
-  const key = (m) => `${m.out}>${m.in}`;
-  const was = weekOf(prev, g)?.moves || [],
-    now = weekOf(Q, g)?.moves || [];
-  const gone = was.filter((m) => m.out !== own && !now.some((x) => key(x) === key(m)));
-  const came = now.filter((m) => m.out !== own && !was.some((x) => key(x) === key(m)));
-  const list = (ms) => ms.map((m) => `${nm(m.out)} → ${nm(m.in)}`).join(', ');
-  return [gone.length ? COPY.replaces(list(gone)) : null, came.length ? COPY.adds(list(came)) : null]
-    .filter(Boolean)
-    .map((x) => ` · ${x}`)
-    .join('');
-}
-/** " after a −4" when an edit brought GW g a hit (its points count it). */
-export const hitAfter = (Q, prev, g) => {
-  const n = Math.max(0, (weekOf(Q, g)?.hits ?? 0) - (weekOf(prev, g)?.hits ?? 0));
-  return n ? ` ${COPY.afterHit(n)}` : '';
-};
-/** "−4 in GW8" per GW after g whose weeks `a` take more hits than weeks `b`: a hit a move brings to a later week. */
-export const hitsLater = (a, b, g) =>
-  a
-    .filter((w) => w.gw > g)
-    .map((w) => [w.gw, (w.hits ?? 0) - (b.find((x) => x.gw === w.gw)?.hits ?? 0)])
-    .filter(([, n]) => n > 0)
-    .map(([x, n]) => `${COPY.hitsIn(n)} in GW${x}`);

@@ -2,31 +2,10 @@
 
 import * as E from '../../plan/engine.js';
 import { h, chipName } from '../../ui.js';
-import {
-  COPY,
-  planInputs,
-  compare as compareIn,
-  counted as countedIn,
-  clockText,
-  waitedText,
-  horizonFeature,
-  waitLines,
-  stepShare,
-} from '../calls.js';
-import {
-  attach,
-  makePin,
-  squadInto,
-  composePins,
-  findRoad,
-  withBank,
-  forcedHits,
-  solveKept,
-  solvedKey,
-} from '../memory.js';
-import { asksOf, changedOf, derivedPin, ovOf } from './edits.js';
-import { SQUAD_CHIPS } from './plans.js';
-import { pinOfMove } from './presolve.js';
+import { COPY, clockText, waitedText, horizonFeature, waitLines, stepShare } from '../calls.js';
+import { attach, makePin, squadInto, composePins, findRoad, solveKept } from '../memory.js';
+import { asksOf, changedOf } from './edits.js';
+import { bump, plan } from './plan-view.js';
 import { squadWeek } from './pieces.js';
 import { TAP_IN } from './screen.js';
 
@@ -120,10 +99,6 @@ export function info(ctx) {
     season: d.base.season,
   };
 }
-/** Your plan drawn while the model's is not asked (Settings → Solve ahead Off, memory model): with it On Ahead waits for
- *  the model's as before. */
-const ownFirst = (ctx, gp = memPlan(ctx)) => ctx.presolveOn?.() === false && !!gp?.road?.weeks?.length;
-export const editable = (ctx) => ctx.store.get('conn')?.state !== 'offline' && !!(info(ctx)?.base || ownFirst(ctx));
 /** Plans of n weeks or more are locked for this browser (the bundle's meta.locked): the reach's n-th GW can't be
  *  planned. */
 export const lockedFrom = (I, n) =>
@@ -227,12 +202,6 @@ export function noteRemoved(I, ms, on = true) {
 export const removedAt = (I, g) => new Set(removedBy(I)[g] || []);
 /** Phone-only lineups for GWs after A: {gw: {captain?, vice?, xi?, bench?}} (per entry and window). */
 let LU = { key: null, local: null, by: {} };
-let rev = 0; // bumped on every Ahead-side change (the plan view is memoised on it)
-export const bump = (ctx) => {
-  rev++;
-  ctx.store.set('aheadRev', rev);
-};
-
 /** GW g's phone lineup, its own key (B9: keyed by GW A, a later GW's captain was gone once GW A's deadline passed). */
 const luKey = (I, g) => `fc:ahead:lu:${I.entry}:${g}`;
 const laterGws = (I) => I.gws.filter((g) => g > I.A);
@@ -291,285 +260,22 @@ export function setLineups(ctx, I, by) {
   bump(ctx);
 }
 
-// ---------------------------------------------------------------- the plan as drawn
-
-/** The engine base GW A starts from: the entry's, with the bank your "Bank as FPL shows" rule plans from
- *  (memory.withBank). */
-export const baseOf = (ctx) => withBank(ctx.data.base, (ctx.store.get('memory') ?? attach()?.getPlan())?.pins);
-
-/** Per road, by its weeks. */
-const roadId = (road) => road?.weeks ?? road;
-const DRAFTS = new WeakMap();
-export function roadDraft(ctx, road) {
-  let d = DRAFTS.get(roadId(road));
-  const keep = pairsOf((ctx.store.get('memory') ?? memPlan(ctx))?.pins);
-  if (!d) {
-    d = E.roadToDraft(road, ctx.data.base, { players: ctx.data.players, keep });
-    DRAFTS.set(roadId(road), d);
-  }
-  return d;
-}
-
-/** gw → bank of a road at FPL's prices (engine.planBanks: half-profit sale values, today's buy prices, no lineups) from
- *  baseOf, memoised per road and base. */
-const BANKS = new WeakMap();
-function banksOf(ctx, road) {
-  const base = baseOf(ctx);
-  let b = BANKS.get(roadId(road));
-  if (b?.base !== base) {
-    b = {
-      base,
-      gw: E.planBanks({ base, players: ctx.data.players, draft: roadDraft(ctx, road), horizon: ctx.data.horizon }),
-    };
-    BANKS.set(roadId(road), b);
-  }
-  return b.gw;
-}
-/** Your transfers as your rules make them, [{out, in}]: a sale with its buy, a slide; each row finds its rule
- *  (pinOfMove). */
-export const pairsOf = (pins) =>
-  (pins || []).flatMap((p) =>
-    p.kind === 'sell' && p.in != null
-      ? [{ out: p.player, in: p.in }]
-      : p.kind === 'slide'
-        ? [{ out: p.out, in: p.player }]
-        : [],
-  );
-/** A week's sales `outs` and buys `ins` paired by position (engine.pairMoves), your transfers as their rules make them
- *  (`keep`: pairsOf); whole pairs only. → [{out, in}] */
-export const pairedMoves = (outs, ins, L, keep = []) =>
-  E.pairMoves(outs, ins, L, keep).filter((m) => m.out !== null && m.in !== null);
-/** A Road week as a ViewWeek (moves paired: pairedMoves; points = the engine's on today's mean xP, the one source of
- *  every gap). bank: the engine's (FPL sale prices) else the road's. keep: pairsOf. */
-export function viewOfRoadWeek(w, L, { bank = null, keep = [] } = {}) {
-  const xi = ids(w.xi),
-    bench = ids(w.bench),
-    hits = num(w.hits) ?? 0;
-  const moves = pairedMoves(w.out, w.in, L, keep);
-  return {
-    gw: Number(w.gw),
-    xi,
-    bench,
-    squad: [...xi, ...bench],
-    captain: num(w.captain),
-    vice: num(w.vice),
-    chip: w.chip ?? null,
-    bank: bank ?? num(w.bank),
-    ft: num(w.ft_avail),
-    used: num(w.ft_used),
-    hits,
-    points: E.weekPoints({ ...w, xi, bench, hits }, L.xp),
-    moves,
-    in: moves.map((m) => m.in),
-    out: moves.map((m) => m.out),
-    approx: false,
-  };
-}
-/** An engine state as a ViewWeek (≈). With `L`, a Wildcard's or Free Hit's changes (chip squad vs the week before) pair
- *  as a road's week does (pairedMoves, `keep`). */
-export function viewOfState(s, L = null, keep = []) {
-  const moves =
-    L && SQUAD_CHIPS.has(s.chip)
-      ? pairedMoves(s.sold, s.bought, L, keep)
-      : s.moves.filter((m) => m.ok).map((m) => ({ out: m.out, in: m.in }));
-  return {
-    gw: s.gw,
-    xi: s.xi,
-    bench: s.bench,
-    squad: s.squad,
-    captain: s.captain,
-    vice: s.vice,
-    chip: s.chip,
-    bank: s.bank,
-    ft: s.ft,
-    used: s.used,
-    hits: s.hits,
-    points: s.points,
-    moves,
-    in: moves.map((m) => m.in),
-    out: moves.map((m) => m.out),
-    approx: true,
-  };
-}
-
-/** A phone-only lineup over a week (engine.applyLineup: the one rule GW A as you play it uses too, calls.planFromRoad),
- *  re-scored by the one rule (engine.weekPoints); lineupDelta: what it changes against the plan's own … */
-function withLineup(w, lu, L) {
-  if (!lu || !['xi', 'bench', 'captain', 'vice'].some((k) => lu[k] != null)) return w;
-  const { xi, bench, captain, vice } = E.applyLineup(w, lu, L);
-  if (sameSet(xi, w.xi) && sameList(bench, w.bench) && captain === w.captain && vice === w.vice) return w;
-  const delta = E.weekPoints({ ...w, xi, bench, captain }, L.xp) - E.weekPoints(w, L.xp);
-  return { ...w, xi, bench, captain, vice, points: w.points + delta, lineup: true, lineupDelta: delta };
-}
-const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-/** Your phone lineup for GW g (memory's frozenLineups first: a frozen GW's, none since Freeze went, 2026-10-12): GW A's
- *  from plan memory, a later GW's from this device. */
-const lineupOf = (ctx, I, gp, g) => gp?.frozenLineups?.[g] ?? (g === I.A ? gp?.lineup : lineups(ctx, I)[g]);
-/** The frozen GWs of a plan view (memory's frozen), ascending: none since Freeze went (memory.normalizeAccepted thaws
- *  an older plan's); isFrozen(P, g): GW g is one of them. */
-export const frozenOf = (P) => P?.mem?.frozen ?? [];
-export const isFrozen = (P, g) => frozenOf(P).includes(Number(g));
-
-/** A road with your lineups on its planned weeks (withLineup): what a solve of an alternative is measured in against
- *  your plan (P.weeks), so your subs and armbands never count. → {weeks} */
-export function asYours(ctx, road, gp = memPlan(ctx)) {
-  const I = info(ctx);
-  return {
-    weeks: (road?.weeks || [])
-      .filter((w) => I.gws.includes(Number(w.gw)))
-      .map((w) => withLineup(viewOfRoadWeek(w, I.L), lineupOf(ctx, I, gp, Number(w.gw)), I.L)),
-  };
-}
-
-let memo = { key: null, P: null };
-/** Plan memory hands out a new plan object on every change; some draw nothing (a save's echo, memory.flush): for such a
- *  copy the plan view and its memoised work are kept. */
-const SAME_SKIP = new Set(['saving', 'doc']);
-const sameMemPlan = (a, b) => {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  const keys = Object.keys(a);
-  return (
-    keys.length === Object.keys(b).length &&
-    keys.every((k) => SAME_SKIP.has(k) || a[k] === b[k] || JSON.stringify(a[k]) === JSON.stringify(b[k]))
-  );
-};
-
-/** Plan views a and b for the same team, week, data and rules (pins): a view drawn anew for a bundle sent again (a
- *  first plan's solve landing, a refresh) is the same one, so a solve in flight for it is never let go and asked
- *  again (2026-11-03: a new team's load asked GW11's preparation and the ✕'s refusal up to seven times each). */
-export const sameView = (a, b) =>
-  a === b ||
-  (!!a &&
-    !!b &&
-    String(a.entry) === String(b.entry) &&
-    a.A === b.A &&
-    a.b?.version === b.b?.version &&
-    (a.pins ?? [])
-      .map((p) => p.id)
-      .sort()
-      .join() ===
-      (b.pins ?? [])
-        .map((p) => p.id)
-        .sort()
-        .join());
-
-export function plan(ctx) {
-  const I = info(ctx);
-  const gp = ctx.store.get('memory') ?? memPlan(ctx);
-  if (!I || (!I.base && !ownFirst(ctx, gp))) return null;
-  const conn = ctx.store.get('conn')?.state;
-  const key = [gp, I.b, I.d, conn, rev];
-  if (memo.key && key.every((x, i) => x === memo.key[i])) return memo.P;
-  if (memo.key && key.every((x, i) => i === 0 || x === memo.key[i]) && sameMemPlan(gp, memo.key[0])) {
-    memo.key = key;
-    return memo.P;
-  }
-  // under the hold, until the solver's first plan for your rules there is nothing to draw: Ahead waits as for the model's plan
-  // (renderBaking), never showing the phone's evaluation (owner, 2026-10-26)
-  if (gp?.hold && !gp.road?.weeks?.length) return null;
-  const ov = ovOf(ctx, I);
-  const road = gp?.road?.weeks?.length ? gp.road : I.base;
-  const byGw = new Map(road.weeks.map((w) => [Number(w.gw), w]));
-  const pins = gp?.pins || [];
-  // after a reload, the week the edit being checked changes (memory's pending.edit), not the earliest pin's
-  const pendFrom = gp?.pending ? (gp.pending.edit?.gw ?? Math.min(I.end, ...pins.map((p) => num(p.gw) ?? I.A))) : null;
-  const from = ov?.from ?? pendFrom;
-  // every week is the solver's returned plan (memory's: the model's plan where it fits, or a heal's) with your lineups; while an
-  // edit plans, the plan before it with the edit's weeks waiting (shimmer). The phone's own ≈ is never drawn (owner,
-  // 2026-10-26)
-  const approx = new Set(from == null ? [] : I.gws.filter((g) => g >= from));
-  const mark = new Set(from != null && approx.has(from) ? [from] : []);
-  const made = pairsOf(pins);
-  const weeks = I.gws
-    .map((g) => {
-      if (!byGw.has(g)) return null;
-      const w = viewOfRoadWeek(byGw.get(g), I.L, { bank: banksOf(ctx, road)[g], keep: made });
-      w.approx = mark.has(g);
-      return withLineup(w, lineupOf(ctx, I, gp, g), I.L);
-    })
-    .filter(Boolean);
-  const total = sum(weeks.map((w) => w.points));
-  // hits a shown week takes that its road's rules don't allow, or its planner never priced (memory.forcedHits); never a
-  // waiting week's
-  const drawn = (list) => list(road).filter((f) => !approx.has(f.gw));
-  const forced = drawn((r) => forcedHits(r, I.gws));
-  const edited = weeks.filter((w) => w.lineup);
-  const lineupGap = edited.length
-    ? { delta: sum(edited.map((w) => w.lineupDelta ?? 0)), gws: edited.map((w) => w.gw) }
-    : null;
-  const comparable = !ov && !gp?.pending && (gp?.source !== 'yours' || (!gp.stale && !!road.objective));
-  const bareRoad = bareRef(ctx, I, pins);
-  const bare = bareRoad ? new Map(bareRoad.weeks.map((w) => [Number(w.gw), viewOfRoadWeek(w, I.L)])) : null;
-  const ok = editable(ctx);
-  const P = {
-    ...I,
-    mem: gp,
-    road,
-    pins,
-    weeks,
-    total,
-    approx,
-    mark,
-    forced,
-    healing: !!(ov || gp?.pending),
-    bare,
-    editable: ok,
-    why: ok ? '' : OFFLINE_EDIT,
-    lineupGap,
-    comparable,
-  };
-  memo = { key, P };
-  return P;
-}
-
-/** Options solves (optionsRef), per roads version and options: a Road, 'solving', or 'error' (never asked again). */
-const OPTIONS = new Map();
-/** A background solve's cache key: the roads version and its values (key order aside). */
-export const valuesKey = (I, values) => solvedKey(I.b.version, values);
-
-/** Your team as it is, the plan to compare yours with (owner, 2026-10-26): the solver's plan with none of your rules,
- *  one speculative solve per roads version (specRoad). → Road | null */
-function bareRef(ctx, I, pins) {
-  const own = pins.filter((p) => !derivedPin(p));
-  if (!own.length || !specOk(ctx, I)) return null;
-  return specRoad(
-    ctx,
-    I,
-    valuesFor(
-      ctx,
-      [],
-      own.map((p) => p.id),
-    ),
-  );
-}
-/** A speculative solve can be asked (a solver there, this browser not left behind). */
-const specOk = (ctx, I) => !!ctx.api?.solve && !leftBehind(ctx, I);
-/** One speculative solve of `values` per roads version (OPTIONS). → Road | null. */
-function specRoad(ctx, I, values) {
-  const key = valuesKey(I, values);
-  const got = OPTIONS.get(key);
-  if (got?.weeks) return got;
-  if (got || ctx.api.slotBusy?.('spec') || ctx.store.get('conn')?.state === 'offline') return null;
-  OPTIONS.set(key, 'solving');
-  solveKept(ctx.api, { entry: Number(I.entry), purpose: 'speculative', values }).then(
-    (r) => {
-      if (r.road) OPTIONS.set(key, r.road);
-      else if (r.state === 'error') OPTIONS.set(key, 'error');
-      else {
-        OPTIONS.delete(key);
-        // asked again once the slot is free: the re-draw then asks it (api.whenFree)
-        if (r.state === 'superseded')
-          ctx.api.whenFree?.('spec').then(() => {
-            if (attach()?.ctx === ctx) bump(ctx);
-          });
-      }
-      bump(ctx);
-    },
-    () => OPTIONS.delete(key),
-  );
-  return null;
-}
+export {
+  editable,
+  bump,
+  baseOf,
+  roadDraft,
+  pairsOf,
+  pairedMoves,
+  viewOfRoadWeek,
+  viewOfState,
+  frozenOf,
+  isFrozen,
+  asYours,
+  sameView,
+  plan,
+  valuesKey,
+} from './plan-view.js';
 
 export const weekOf = (P, g) => P?.weeks?.find((w) => w.gw === Number(g)) ?? null;
 export const freeTransfersLeft = (w) => (w.ft == null ? null : Math.max(0, w.ft - (squadWeek(w) ? 0 : (w.used ?? 0))));
@@ -639,225 +345,31 @@ export function boughtIn(P, g) {
   return out;
 }
 
-// ---------------------------------------------------------------- phone estimates (the engine, instantly)
-
-/** The plan as an engine draft: your road's, the solver's (with the phone lineups); never an edit's ≈ (none since the
- *  owner, 2026-10-26: "fix so every squad is solver squad"), so every choice is measured against the … */
-export function draftOf(ctx) {
-  const P = plan(ctx);
-  let d = roadDraft(ctx, P.road);
-  for (const w of P.weeks)
-    if (w.lineup) d = E.setLineup(d, w.gw, { xi: w.xi, bench: w.bench, captain: w.captain, vice: w.vice });
-  return d;
-}
-
-/** evaluate() with the lineups from `from` on left to the engine (best XI per week, §5.7 "Best for plan"). */
-export function estimate(ctx, draft, from) {
-  const I = info(ctx);
-  let d = draft;
-  for (const g of I.gws) if (g >= from && d.lineups?.[g]) d = E.setLineup(d, g, null);
-  return E.evaluate({ base: baseOf(ctx), players: I.d.players, draft: d, horizon: I.gws });
-}
-
-/** The shell's bundle as calls.js reads it (planInputs) from the bank your plan starts from (baseOf), memoised per
- *  derived data and base. */
-const INPUTS = new WeakMap();
-export function inputsOf(ctx) {
-  const base = baseOf(ctx),
-    model = info(ctx)?.base ?? null;
-  let c = INPUTS.get(ctx.data);
-  if (!c || c.b !== ctx.bundle || c.base !== base || c.model !== model) {
-    c = { b: ctx.bundle, base, model, inputs: planInputs(ctx.bundle, { ...ctx.data, base }, model) };
-    INPUTS.set(ctx.data, c);
-  }
-  return c.inputs;
-}
-export const inputs = inputsOf;
-/** calls.compare: the one measure. */
-export const compare = (ctx, a, b) => compareIn(inputs(ctx), a, b);
-/** An evaluated plan’s net points within the selected comparison weeks. */
-export const decisionPoints = (ev, gws) => sum(ev.gws.filter((w) => gws.includes(w.gw)).map((w) => w.points));
-/** Compare a gameweek decision over the solver window using the weeks both plans cover. */
-export function compareDecision(ctx, P, g, a, b) {
-  return compareIn(inputs(ctx), a, b, solverWeeks(P, g));
-}
-/** calls.counted: a choice's number, the solver's own count over GW g's window where solved roads a and b carry it. */
-export const ownCount = (ctx, cmp, a, b, g) => countedIn(inputs(ctx), cmp, a, b, g);
-
-/** The plan as it stands, estimated from GW `from` (memoised per plan view): what an edit is measured against. */
-const BASELINES = new WeakMap();
-export function baseline(ctx, from) {
-  const P = plan(ctx);
-  if (!P) return null;
-  let m = BASELINES.get(P);
-  if (!m) {
-    m = new Map();
-    BASELINES.set(P, m);
-  }
-  if (!m.has(from)) m.set(from, estimate(ctx, draftOf(ctx), from));
-  return m.get(from);
-}
-
-export const clubCounts = (L, squad) => {
-  const n = new Map();
-  for (const p of squad || []) {
-    const c = L.club(p);
-    if (c) n.set(c, (n.get(c) || 0) + 1);
-  }
-  return n;
-};
-
-/**
- * Reasons (from GW `from`) the phone blocks an edit before any solve (§5.5, §7.9): all of the first week that has any,
- * else []. A move that can't be made (alone), else a bank or club count the edit makes worse than the plan already
- * has. short: what the edit adds to that week's shortfall. For a pair's move that alone says what it lacks: all of
- * them (fitOf; owner, 2026-10-26: "£1.3m short · needs Calafiori's and João Pedro's sales").
- */
-export function problemsOf(ctx, ev, from, { ignoreBudget = false } = {}) {
-  const I = info(ctx);
-  const before = baseline(ctx, from);
-  for (const s of ev.gws.filter((x) => x.gw >= from)) {
-    const b = before?.gws.find((x) => x.gw === s.gw);
-    const bad = s.moves.find((m) => !m.ok);
-    if (bad) return [{ code: 'move', gw: s.gw, reason: bad.reason }];
-    const out = [];
-    const was = Math.min(0, b?.bank ?? 0);
-    if (!ignoreBudget && s.bank < -1e-9 && s.bank < was - 1e-9)
-      out.push({ code: 'budget', gw: s.gw, short: was - s.bank });
-    const had = clubCounts(I.L, b?.squad);
-    for (const [club, n] of clubCounts(I.L, s.squad))
-      if (n > E.MAX_PER_CLUB && n > (had.get(club) ?? 0)) out.push({ code: 'club', gw: s.gw, club, count: n });
-    if (out.length) return out;
-  }
-  return [];
-}
-export const problemOf = (ctx, ev, from) => problemsOf(ctx, ev, from)[0] ?? null;
-
-/** A problem (problemOf, findBuy's) in one line; `name`: the buy's, where known ("Groß needs £1.2m more in GW6.", not
- *  "Needs …"). */
-export function problemText(ctx, p, name = null) {
-  if (!p) return '';
-  // never "Try GW7" unless GW7 fits (the caller that knows says it: buyProblem)
-  if (p.code === 'budget') return COPY.noFit(name, p.short, p.gw);
-  if (p.code === 'club') return COPY.club(p.count, p.club, p.gw);
-  if (p.code === 'kept') {
-    // findBuy: each by the first GW your Keep holds him, "Scott is kept in GW6. Rogers is kept in GW7."
-    const by = new Map();
-    for (const [id, gw] of p.kept) by.set(gw, [...(by.get(gw) ?? []), info(ctx).L.name(id)]);
-    return [...by].map(([gw, names]) => COPY.keptIn(names, gw)).join(' ');
-  }
-  return COPY.infeasible(p.gw);
-}
-/** …as a list row says it in its number's place (plansOf `needs`): "£1.2m short", "3 from ARS", else "can't fit". */
-export const problemShort = (p) =>
-  p?.code === 'budget' ? COPY.moneyShort(p.short) : p?.code === 'club' ? COPY.clubFull(p.club) : "can't fit";
-
-export const flatMoves = (draft) =>
-  Object.entries(draft?.moves || {}).flatMap(([g, ms]) =>
-    (ms || []).map((m) => ({ gw: Number(g), out: Number(m.out), in: Number(m.in) })),
-  );
-export const withMoves = (draft, list) => {
-  const moves = {};
-  for (const m of list) {
-    if (m.out === m.in) continue;
-    moves[m.gw] ||= [];
-    moves[m.gw].push({ out: m.out, in: m.in });
-  }
-  return { ...draft, moves };
-};
-
-/** Keep each later chip's squad by pairing its changes against the updated squad entering that week. */
-export function withLaterChipSquads(ctx, P, from, draft) {
-  const chipWeeks = P.weeks.filter((w) => w.gw > from && squadWeek(w) && w.chip === draft.chips?.[w.gw]);
-  if (!chipWeeks.length) return draft;
-  const base = baseOf(ctx),
-    moves = { ...draft.moves };
-  const updated = { ...draft, moves };
-  for (const w of chipWeeks) {
-    const horizon = P.gws.filter((g) => g < w.gw);
-    const { gws } = E.evaluate({ base, players: P.d.players, draft: updated, horizon, banksOnly: true });
-    const before = squadInto((g) => gws.find((s) => s.gw === g), w.gw, P.A, P.owned);
-    const pairs = pairedMoves(
-      before.filter((id) => !w.squad.includes(id)),
-      w.squad.filter((id) => !before.includes(id)),
-      P.L,
-      w.moves,
-    );
-    if (pairs.length) moves[w.gw] = pairs;
-    else delete moves[w.gw];
-  }
-  return updated;
-}
-
-export const sameMove = (a, b) => a.gw === b.gw && a.out === b.out && a.in === b.in;
-
-/** Same sale, a different buy (a later sale of the old buy now sells the new one). */
-function swapIn(list, m, inn) {
-  return list
-    .map((x) => (sameMove(x, m) ? { ...x, in: inn } : x.gw > m.gw && x.out === m.in ? { ...x, out: inn } : x))
-    .filter((x) => !(!sameMove(x, { ...m, in: inn }) && x.gw > m.gw && x.in === inn));
-}
-
-/**
- * Sell `out` from GW g for `inn` on a draft: a move already selling him that GW changes its buy; a later buy of `inn`
- * is void; a later sale of `out` is dropped or carried onto `inn`; the best legal variant wins → {draft, ev, problem}.
- */
-export function addMove(ctx, draft, g, out, inn, measure = null) {
-  const list = flatMoves(draft);
-  const variants = [];
-  const same = list.find((x) => x.gw === g && x.out === out);
-  if (same) variants.push(swapIn(list, same, inn));
-  else {
-    const kept = list.filter((x) => !(x.gw >= g && x.in === inn));
-    const later = kept.filter((x) => x.gw > g && x.out === out);
-    const add = (l) => [...l, { gw: g, out, in: inn }];
-    variants.push(add(kept.filter((x) => !later.includes(x))));
-    if (later.length) variants.push(add(kept.map((x) => (later.includes(x) ? { ...x, out: inn } : x))));
-  }
-  return bestOf(
-    ctx,
-    variants.map((v) => withMoves(draft, v)),
-    g,
-    measure,
-  );
-}
-
-/** `measure(d, from)` → evaluate's state (default: estimate); takenBy for a number the tap or your row must give. */
-export function bestOf(ctx, drafts, from, measure = null) {
-  const gws = solverWeeks(info(ctx), from);
-  return drafts
-    .map((d) => {
-      const ev = measure ? measure(d, from) : estimate(ctx, d, from);
-      return { draft: d, ev, problem: problemOf(ctx, ev, from), points: decisionPoints(ev, gws) };
-    })
-    .sort((a, b) => Number(!!a.problem) - Number(!!b.problem) || b.points - a.points)[0];
-}
-
-/** Players plan view P moves (sells or buys) in GW g or later: Set(id). A new move of one in GW g would silently change
- *  that transfer (addMove swaps its buy, voids a later buy, drops or carries a later sale) and his sale rule would
- *  overwrite his own, so suggestions, a row's other buy and a bring-in's sale avoid them. Never a Wildcard or Free Hit
- *  week's changes. `own`: your moves only. */
-export const movedFrom = (P, g, own = false) =>
-  new Set(
-    P.weeks
-      .filter((w) => w.gw >= g && !squadWeek(w))
-      .flatMap((w) => (w.moves || []).filter((m) => !own || pinOfMove(P, m)).flatMap((m) => [m.out, m.in])),
-  );
-
-/** Drop a move: keep the player it sold (a later sale of the player it bought now sells him). */
-export function dropMove(draft, m) {
-  const list = flatMoves(draft);
-  return withMoves(
-    draft,
-    list.filter((x) => !sameMove(x, m)).map((x) => (x.gw > m.gw && x.out === m.in ? { ...x, out: m.out } : x)),
-  );
-}
-/** The draft's own move for transfer x | undefined, and the draft without it (dropMove). */
-const draftMove = (d, x) => flatMoves(d).find((y) => sameMove(y, x));
-export const dropDrafted = (d, x) => {
-  const y = draftMove(d, x);
-  return y ? dropMove(d, y) : d;
-};
+export {
+  draftOf,
+  estimate,
+  inputsOf,
+  inputs,
+  compare,
+  decisionPoints,
+  compareDecision,
+  ownCount,
+  baseline,
+  clubCounts,
+  problemsOf,
+  problemOf,
+  problemText,
+  problemShort,
+  flatMoves,
+  withMoves,
+  withLaterChipSquads,
+  sameMove,
+  addMove,
+  bestOf,
+  movedFrom,
+  dropMove,
+  dropDrafted,
+} from './plan-estimates.js';
 
 // ---------------------------------------------------------------- pins and solves
 
@@ -928,3 +440,5 @@ export function baked(ctx, extra = [], drop = [], P = plan(ctx)) {
   const c = composePins([...P.pins.filter((p) => !drop.includes(p.id)), ...extra], { from: P.A, to: P.end });
   return findRoad(P.base, { ...c, lookahead: ctx.data?.lookahead, hitCost: ctx.data?.hitCost }, P.gws);
 }
+
+export const FLY_EASE = 'cubic-bezier(.2, .8, .2, 1)';

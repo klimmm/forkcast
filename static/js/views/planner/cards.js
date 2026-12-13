@@ -4,7 +4,7 @@ import { h, fmt, icon, chipName, plural } from '../../ui.js';
 import { card, statTile, empty, pill, callout } from '../../studio/kit.js';
 import { pitch, transferCard, table } from '../../studio/tables.js';
 import { infoTip, humanise } from '../../studio/flags.js';
-import { committedCells, committedRows, cellsTable, spanText, noteTone } from '../runs.js';
+import { committedCells, committedRows, cellsTable, spanText, noteTone } from '../../studio/result-view.js';
 import {
   MOVES_SHOWN,
   MOVE_CHARGES,

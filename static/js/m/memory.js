@@ -95,8 +95,7 @@
 // frozenOnOf, frozenSince, inkRepair, pinWish, pinSell, pinSlide, pinVeto, pinNever, pinNotFor, pinKeep, pinChip, pinCash,
 // withBank,
 // pinHits, squadInto, movesIn, pinRoll, isRoll, isExact, exactAt, scopeOf, carryPins, planValues, roadCaps, forcedHits,
-// idleRules, roadFits, optionPins, optionsRoad,
-// optionsValues, brokenCells, rulesBroken, ruleText, findRoad, legality,
+// idleRules, roadFits, brokenCells, rulesBroken, ruleText, findRoad, legality,
 // detectDrift, sinceText, planDiff, diffWords, pencilChanges, movesChanged, journalRows, madeOn, normalizeAccepted,
 // createMemory
 
@@ -118,17 +117,7 @@ export {
   pinsAfter,
   pinRoad,
   splitRoad,
-  ticketSquad,
   pinFrozen,
-  lockPin,
-  frozenHolds,
-  thawPin,
-  frozenClash,
-  deadlinePassed,
-  frozenWeeks,
-  frozenOnOf,
-  frozenSince,
-  inkRepair,
   pinWish,
   pinSell,
   pinSlide,
@@ -164,13 +153,9 @@ export {
   rulesBroken,
   ruleText,
   findRoad,
-  optionPins,
-  optionsRoad,
-  optionsValues,
 } from './memory/values.js';
 export {
   legality,
-  sinceText,
   planDiff,
   diffWords,
   detectDrift,
@@ -189,3 +174,17 @@ export {
   forget,
   ROADS,
 } from './memory/live.js';
+
+export {
+  ticketSquad,
+  lockPin,
+  frozenHolds,
+  thawPin,
+  frozenClash,
+  deadlinePassed,
+  frozenWeeks,
+  frozenOnOf,
+  frozenSince,
+  inkRepair,
+  sinceText,
+} from './memory/frozen-pins.js';

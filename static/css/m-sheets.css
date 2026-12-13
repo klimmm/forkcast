@@ -1,0 +1,176 @@
+/* ------------------------------------------------------------------ sheets (≤ 2 deep; app.js) */
+
+.m-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity var(--dur) var(--ease); }
+.m-scrim.on { opacity: 1; }
+.m-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% - var(--safe-top) - 6px);
+  display: flex; flex-direction: column; border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none;
+  background: var(--surface);
+  transform: translateY(100%); transition: transform .2s var(--ease);
+}
+.m-sheet.dragging { transition: none; }
+.m-sheet.m-fade { opacity: 0; }  /* Reduce Motion's open and close (app.js createSheets): a fade where it rests */
+.m-sheet.back { filter: brightness(.94); }
+.m-grab { flex: none; height: 18px; display: grid; place-items: center; cursor: grab; touch-action: none; }
+.m-grab span { width: 36px; height: 5px; border-radius: 3px; background: var(--border-2); }
+/* at a small or medium detent the body ends --sheet-off (how far the sheet sits below the screen: app.js createSheets
+place) above the sheet's bottom */
+.m-sbody {
+  flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain;
+  margin-bottom: var(--sheet-off, 0px);
+  padding: 0 var(--gutter) calc(var(--safe-bot) + 24px);
+}
+.m-sbody::-webkit-scrollbar { display: none; }
+.m-sh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 4px 0 10px; touch-action: none; }
+.m-sh h2 { margin: 0; font: 700 var(--t-title)/1.2 var(--f-text); }
+.m-sh .m-sub { margin: 2px 0 0; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); }  /* every sheet's subtitle */
+.m-sec { margin-top: 18px; }
+/* a sheet's section head: a cap label (SUGGESTED's style: --t-cap 600, uppercase, +.04em, muted), so a sheet's title
+and the player's name are its only large type */
+.m-sec > h3, .m-sec > .ps-stathead > h3 { margin: 0 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 600 var(--t-cap)/1.3 var(--f-text); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.ps-stats > h3.ps-group { margin-top: 14px; }  /* the On the ball rows' head, under the rows the data chose */
+.m-sec > h3 > :not(:first-child) { flex: none; font: 400 var(--t-sub)/1.3 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--muted); }  /* its aside: "GW6–10 9.3" */
+.m-kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--hair); font: 400 var(--t-body)/1.3 var(--f-text); }
+.m-kv > :last-child { color: var(--muted); text-align: right; }  /* a value beside its label: the second grey */
+
+/* ------------------------------------------------------------------ sheet bodies (DESIGN_V2 §3 Sheets): hairline rows,
+grey 13/600 section headers, outlined buttons (1px, radius 8), green only for the one action and the selection; no
+pills, glyph marks or sweeps. Rules are scoped by sheet class (.ps Player, .rs Replace, .ws Add a player, .wy-sheet
+Details) to hold over m-ahead.css's pre-v2 rules */
+
+/* shared: search field, GW buttons, list rows, button rows */
+.m-sheet .ah-search { min-height: 40px; margin-top: 10px; padding: 0 12px; border-radius: var(--r-ctl); background: var(--track); color: var(--muted); }
+.m-sheet .ah-search .icon { flex: none; }
+/* a sheet's week tabs (Bring in, Replace: buylist.weekPills): a segmented control's track, the chosen one the selected
+look (filled green is "do it") */
+.m-sheet .ah-pills { gap: 0; margin-top: 4px; padding: 2px; border-radius: var(--r-ctl); background: var(--track); }
+.m-sheet .ah-pills button { min-height: 32px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); font: 400 var(--t-sub)/1.3 var(--f-text); }
+.m-sheet .ah-pills button[aria-pressed="true"] { background: var(--sel-bg); box-shadow: 0 0 0 1.5px var(--sel-edge); color: var(--acc); font-weight: 600; }
+.m-sheet .ah-pills button:disabled { opacity: 1; color: var(--muted); }  /* as a segment's (.m-seg > button:disabled) */
+.m-sheet .ah-lrow { min-height: 56px; padding: 0; border-bottom: 1px solid var(--hair); }
+.m-sheet .ah-lrow .nm b { font-weight: 400; }
+.m-sheet .ah-lrow .nm span { font-size: var(--t-sub); }
+.m-sheet .ah-lrow .rt { font: 600 var(--t-body)/1.3 var(--f-text); font-variant-numeric: tabular-nums; }
+.m-sheet .ah-lrow .rt small { font: 400 var(--t-sub)/1.3 var(--f-text); }
+.m-sheet .ah-micro i { border-radius: 1px; background: var(--xp); }
+/* height grows with large text (the When line's and Add a player's tiles: at AX sizes a fixed 52px cut the GW and its
+gain). The tiles in one track as the header's GW tiles, the chosen one the selected look */
+.m-sheet .ah-apills { gap: 2px; padding: 2px; border-radius: var(--r-ctl); background: var(--track); }
+.m-sheet .ah-ap { height: auto; min-height: 52px; padding: 4px 2px; border-radius: 6px; background: none; }
+.m-sheet .ah-ap .g { font: 600 var(--t-cap)/1.3 var(--f-text); }
+.m-sheet .ah-ap .v { font: 600 var(--t-body)/1.3 var(--f-text); font-variant-numeric: tabular-nums; }
+.m-sheet .ah-ap.sk::after { content: none; }
+.m-sheet .ah-ap.sel { background: var(--sel-bg); box-shadow: 0 0 0 1.5px var(--sel-edge); }
+.m-sheet .ah-ap.sel .g { color: var(--acc); }
+.m-sheet .ah-ap.fill { animation: none; }
+
+/* Player */
+.ps .ps-sub { color: var(--muted); }
+.ps .ps-grid button { min-height: 44px; height: auto; padding: 4px 10px; border: 1px solid var(--border-2); border-radius: var(--r-btn); background: var(--surface); color: var(--ink); }
+.ps .ps-keep .m-seg { height: 36px; }
+.ps-head-actions {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+.m-rule-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.m-rule-icon svg {
+  width: 0.8em;
+  height: 0.8em;
+  stroke-width: 2.2;
+}
+.m-rule-icon::before {
+  position: absolute;
+  inset: -7px;
+  content: "";
+}
+.m-rule-icon:focus-visible {
+  outline: 2px solid var(--sel-edge);
+  outline-offset: 1px;
+}
+.ps .ps-keep-action {
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  font: 600 var(--t-head) / 1.2 var(--f-text);
+}
+.m-rule-icon[hidden] {
+  display: none;
+}
+.ps .ps-keep-action:disabled {
+  opacity: 0.45;
+}
+.ps .ps-grid .ps-keep .m-seg > button { min-height: 0; padding: 0 4px; border: 0; background: none; }
+.ps .ps-grid .ps-tog.on { border-color: var(--acc-bg); background: var(--surface); color: var(--ink); }
+.ps .ps-tog .sw { background: var(--track); box-shadow: inset 0 0 0 1px var(--border-2); transition: background var(--dur) var(--ease); }
+.ps .ps-tog .sw::after { box-shadow: 0 0 0 1px var(--border-2); transition: transform var(--dur) var(--ease); }
+.ps .ps-tog.on .sw { background: var(--acc-bg); box-shadow: none; }
+.ps .ps-ask { border-radius: var(--r-btn); background: var(--bg); animation: none; }
+/* the card's one type rule (owner, 2026-10-08/13): every label and fact under the header at 13:
+· the name, the sheet's heading: --t-head 600 (m-ahead.css .m-sh h2 .ps-title)
+· 13 regular: his status and your rule's line in ink; the controls' labels, why a control can't act, the subtitle,
+footnotes, a stats row's name and rank muted
+· a button 15/600; a segmented control's options 13
+· the chart: quiet labels 13 muted, codes and values 13/600 ink (class "v")
+· a section's head: the cap label (m.css .m-sec > h3, 11/600) */
+.ps :is(.ps-st, .ps-ask, .ps-off, .ps-keep-l) { font: 400 var(--t-sub)/1.3 var(--f-text); letter-spacing: 0; }
+.ps :is(.ps-st, .ps-ask) { color: var(--ink); }
+.ps :is(.ps-off, .ps-keep-l) { color: var(--muted); }
+.ps .ps-grid > button { font: 600 var(--t-body)/1.3 var(--f-text); }
+.ps .ps-grid .ps-keep .m-seg > button { font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--ink); }
+.ps .ps-grid .ps-keep .m-seg > button[aria-checked="true"] { font-weight: 600; color: var(--acc); }
+.ps :is(.ps-sub, .ps-tot, .ps-nopast, .ps-note, .ps-rk) { font: 400 var(--t-sub)/1.3 var(--f-text); letter-spacing: 0; text-transform: none; color: var(--muted); }
+/* the chart's text: 13 px (strip.js fits its geometry at 13), quiet by default (its fill, muted, is the drawing's); a
+code or a value 600 */
+.ps .ps-chart svg text { font: 400 var(--t-sub)/1 var(--f-text); letter-spacing: 0; }  /* follows the text size */
+.ps .ps-chart svg text.v { font-weight: 600; }
+.ps .ps-chart svg text.code { font-size: calc(var(--t-sub) * 11 / 13); }  /* an opponent's code (strip.js CODE_SCALE) */
+.ps .ps-chart svg tspan.xp-u { fill: var(--xp); font-weight: 700; }  /* the forecast caption's "xP" (player.js T `mark`) */
+/* the strip's head on a 320 pt phone: the cap label whole ("LAST 6 · NEXT 5", never "NEXT / 5"), its sums wrapping */
+.ps .ps-strip > h3 > :first-child { flex: none; white-space: nowrap; }
+.ps .ps-strip > h3 > .ps-tot { flex: 0 1 auto; min-width: 0; justify-content: flex-end; text-align: right; }
+
+/* Replace · Add a player */
+.rs .rs-sub { color: var(--muted); }
+/* the Chips sheet (sheets/chips.js: .cs) has the Replace row's mark: its chip's code, filled where the week plays it */
+.cs .rs-automk { display: grid; place-items: center; border-radius: var(--r-sm); background: var(--track); color: var(--ink-2); font: 600 var(--t-cap)/1.3 var(--f-text); }
+.cs .rs-automk.on { background: var(--token); color: var(--token-ink); }
+.cs .ah-lrow > * { pointer-events: none; }  /* the chip button owns the tap while its comparison updates */
+.cs .ah-lrow .nm span { white-space: normal; }  /* its fact whole ("Best week: GW10 +5.1" wraps, never cut) */
+.cs .ah-lrow .nm span[hidden] { display: none; }
+.cs .ah-lrow:disabled { opacity: 1; }  /* played this half: legible, its name grey */
+.cs .ah-lrow:disabled .nm b { color: var(--muted); }
+.ws .ws-item { border-bottom: 1px solid var(--hair); }
+
+/* Details: no rain, no tracked capitals */
+.wy-sheet .wy-swarm text { font-family: var(--f-text); }
+.wy-sheet .wy-swarm .dot { animation: none; }
+.wy-sheet .wy-tgl { border-radius: var(--r-sm); background: var(--track); color: var(--ink-2); }
+.wy-sheet .wy-tgl.on { background: var(--sel-tint); box-shadow: inset 0 0 0 1.5px var(--sel-edge); color: var(--acc); }  /* a chip on: the sorts' chosen look (K5-rec) */
+
+/* Price watch (calls.priceWatch, ahead.watchView): a GW-A move's FPL prediction under its prices (the transfer row's
+details), then the foot: the call to act (amber when waiting puts a move out of reach), FPL's reading's time (muted).
+Arrows in FPL's colours: green rises, red drops; a "likely" fainter. */
+.pw-up { color: var(--gain); }
+.pw-down { color: var(--loss); }
+.pw-maybe { opacity: .65; }
+.pw-foot p { margin: 0; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); }
+.pw-foot.act .pw-line { color: var(--warn-ink); font-weight: 600; }
+.pw-foot .pw-note { color: var(--muted); font-weight: 400; }  /* the line's tail: how old FPL's reading is */
+.ah-pwatch { min-height: 48px; padding: 8px 14px 10px; }  /* a row of the Week sheet (the card draws its hairline); 48 px: Hide's 44 px target inside it */
+/* "Hide" puts it away, on the right of its lines (a 44 pt target around the word); in the block's link style (.ah-lnk:
+accent, 600), so it reads as a button, not a status */
+.ah-pwatch:has(> .pw-wait) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.ah-pwatch > p { grid-column: 1; }
+.pw-wait { grid-column: 2; grid-row: 1 / span 2; }  /* a link of the block (.ah-lnk: 15/600, a 44 px target) */

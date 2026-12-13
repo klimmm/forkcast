@@ -1,23 +1,14 @@
 // screen.js mount: swipes, drags, the armband and subs
 
-import {
-  EDGE_PX,
-  SPENT_PX,
-  SWIPE_MS,
-  SWIPE_PX,
-  adjacentWeek,
-  editable,
-  inputs,
-  plan,
-  squadBefore,
-  weekOf,
-} from './core.js';
-import { h, fmt, fill, append, reduceMotion, holdTouch, flick, xpNum } from '../../ui.js';
-import { COPY, captainGap } from '../calls.js';
-import { captain, sub, useChip, veto, vice } from './edits.js';
+import { EDGE_PX, SPENT_PX, adjacentWeek, plan, squadBefore, weekOf } from './core.js';
+import { h, fill, reduceMotion } from '../../ui.js';
+import { COPY } from '../calls.js';
+import { sub, useChip, veto } from './edits.js';
 import { inkAt } from './buys.js';
 import { shirtOf, squadWeek } from './pieces.js';
 import * as E from '../../plan/engine.js';
+import { rowTouchPart } from './screen-row-touch.js';
+import { armbandPart } from './screen-armband.js';
 
 /** What lies under (x, y) past the cards' marks (screen-decks cardMarks: their 44 px targets reach over the cards; review
  *  7 B13): a drag's drop finds the card there. */
@@ -109,7 +100,7 @@ export function touchPart(V) {
       return;
     }
     if (st.badge && st.flying) {
-      dropBadge(st, { act });
+      armband.dropBadge(st, { act });
       return;
     }
     const dx = e.clientX - st.x,
@@ -166,148 +157,7 @@ export function touchPart(V) {
     st?.end({ type: 'pointercancel', pointerId: st.pid, clientX: st.x, clientY: st.y, timeStamp: performance.now() });
   };
 
-  function dragBadge(st, e) {
-    const { S, ctx, el, gwNow, learn, pitchHost } = V;
-    const P = plan(ctx);
-    const w = weekOf(P, gwNow(P));
-    if (!st.flying) {
-      st.flying = true;
-      S.drag.used = true;
-      clearTimeout(st.chip);
-      unfill(st);
-      learn('pitch');
-      try {
-        pitchHost.setPointerCapture(e.pointerId);
-      } catch {
-        /* synthetic pointer */
-      }
-      st.gap = h('span.ah-ghostgap');
-      const vice = st.badge === 'v';
-      st.ghost = h(
-        'div.ah-dragghost.badge',
-        { 'aria-hidden': 'true' },
-        st.gap,
-        h(vice ? 'span.pm-badge.v' : 'span.pm-badge.c', null, vice ? 'V' : w.chip === 'tc' ? '3×' : 'C'),
-      );
-      document.body.append(st.ghost);
-    }
-    st.ghost.style.transform = `translate(${e.clientX - 12}px, ${e.clientY - 28}px)`;
-    const under = underMarks(e.clientX, e.clientY)?.closest?.('.pm-pl[data-id]');
-    const id = under instanceof HTMLElement && pitchHost.contains(under) ? Number(under.dataset.id) : null;
-    st.target = id !== null && w.xi.includes(id) ? id : null;
-    for (const n of pitchHost.querySelectorAll('.pm-pl.ah-captarget')) n.classList.remove('ah-captarget');
-    if (st.target !== null) under.classList.add('ah-captarget');
-    // the armband on him against the captain now: the pooled forecast (calls.captainGap), never a run count; "≈" when
-    // the call is weak. The V's: who it lands on, no number (COPY.viceTo: on the captain the armbands swap)
-    if (st.badge === 'v') {
-      const nm = st.target === null ? null : P.L.name(st.target);
-      st.gap.textContent =
-        st.target === null
-          ? COPY.viceDrop
-          : st.target === w.vice
-            ? COPY.viceStays
-            : st.target === w.captain
-              ? COPY.viceSwap(nm)
-              : COPY.viceTo(nm);
-    } else {
-      const cg =
-        st.target !== null && st.target !== w.captain ? captainGap(inputs(ctx), w, st.target, w.captain) : null;
-      const gap =
-        st.target === null ? null : st.target === w.captain ? COPY.capNow : COPY.capGap(cg.delta, P.L.name(w.captain));
-      st.gap.textContent = st.target !== null ? `${P.L.name(st.target)} · ${gap}` : 'Drop the armband on a starter';
-    }
-    // centred on the badge, kept 8 px inside the screen's sides (--gx)
-    const box = el.getBoundingClientRect(),
-      wd = st.gap.offsetWidth,
-      x0 = e.clientX - wd / 2;
-    st.gap.style.setProperty('--gx', `${Math.max(box.left + 8, Math.min(x0, box.right - 8 - wd)) - x0}px`);
-  }
-  /** The armband dropped: on a starter, he is captain (act: a pointerup; a cancelled drag only cleans up). The V's
-   *  (owner, 2026-10-13): he is vice (ahead.vice); on the captain the two swap, as FPL's. */
-  function dropBadge(st, { act = true } = {}) {
-    const { ctx, gwNow, pitchHost } = V;
-    st.ghost?.remove();
-    for (const n of pitchHost.querySelectorAll('.pm-pl.ah-captarget')) n.classList.remove('ah-captarget');
-    releaseSoon(st);
-    const P = plan(ctx);
-    const g = gwNow(P);
-    const w = weekOf(P, g);
-    if (!act || st.target === null || !w) return;
-    armTo(st.badge, g, w, st.target);
-  }
-  /** The C's armband (`arm` 'c') or the V's to starter `id` in GW g: the C makes him captain; the V makes him vice, and
-   *  on the captain the two swap, as FPL's. The drag's drop and the list's tap (armbandSheet). → bool */
-  const armTo = (arm, g, w, id) => {
-    const { ctx } = V;
-    return arm === 'v'
-      ? id === w.captain
-        ? captain(ctx, g, w.vice)
-        : id !== w.vice && vice(ctx, g, id)
-      : id !== w.captain && captain(ctx, g, id);
-  };
-  /** The armband by a tap on the C or the V (owner, 2026-10-13): GW g's starters by their forecast, each with the
-   *  drag's own words (the C's: his gap to the captain now, calls.captainGap; the V's: who it lands on), the one
-   *  wearing it checked; a tap moves it (armTo: the edit's toast with Undo). */
-  function armbandSheet(arm, g) {
-    const { ctx } = V;
-    const P = plan(ctx),
-      w = weekOf(P, g);
-    if (!P || !w) return;
-    const isV = arm === 'v',
-      on = isV ? w.vice : w.captain;
-    // the drag's rule (lineupEdit): GW A under way is FPL's; a lineup is the phone's own, so offline it still moves
-    const can = !inkAt(ctx, P, g);
-    const xp = (id) => ctx.pitch.xpAt(ctx.data.byId.get(Number(id)), g, ctx.data.xpGws);
-    const words = (id) => {
-      const nm = P.L.name(id);
-      if (isV) return id === w.vice ? COPY.viceStays : id === w.captain ? COPY.viceSwap(nm) : null;
-      if (id === w.captain) return COPY.capNow;
-      const cg = captainGap(inputs(ctx), w, id, w.captain);
-      return COPY.capGap(cg.delta, P.L.name(w.captain));
-    };
-    const title = COPY.armIn(arm, g);
-    ctx.sheets.open({
-      title,
-      detent: 'medium',
-      fit: true,
-      cls: 'cs',
-      label: title,
-      build(body, sheet) {
-        append(
-          body,
-          h(
-            'div.ah-list',
-            { role: 'group', 'aria-label': title },
-            [...w.xi]
-              .sort((a, b) => (xp(b) ?? -Infinity) - (xp(a) ?? -Infinity))
-              .map((id) => {
-                const fact = words(id);
-                return h(
-                  'button.ah-lrow',
-                  {
-                    type: 'button',
-                    disabled: !can || id === on,
-                    'aria-pressed': id === on ? 'true' : null,
-                    'aria-label': `${P.L.name(id)}, ${fmt.pts(xp(id))} points${fact ? `, ${fact}` : ''}`,
-                    onClick: () => {
-                      if (armTo(arm, g, w, id)) sheet.close();
-                    },
-                  },
-                  h(
-                    'span.mk.rs-automk',
-                    { class: { on: id === on }, 'aria-hidden': 'true' },
-                    id === on ? (isV ? 'V' : 'C') : '',
-                  ),
-                  h('span.nm', null, h('b', null, P.L.name(id)), fact ? h('span', null, fact) : null),
-                  h('span.rt.m-num', null, xpNum(fmt.pts(xp(id)))),
-                );
-              }),
-          ),
-          can ? null : h('p.m-foot', null, COPY.live(g)),
-        );
-      },
-    });
-  }
+  const armband = armbandPart(V, { underMarks, unfill, releaseSoon });
 
   /** The shirt's drag to a tick: a lifted ghost follows the finger, valid ticks glow; also onto a player (`subs`: the
    *  ids he can swap with, outlined on the pitch; `onPlayer(id)` the drop there). */
@@ -429,114 +279,6 @@ export function touchPart(V) {
     });
   }
 
-  // ---------------------------------------------------------------- move rows: swipe left → veto (M8)
-
-  /** A Week sheet move row's gesture: its surface `fg` over the frame `row` (whose backdrop, "Not Groß · GW6", shows
-   *  under it as it moves). Left past SWIPE_PX, or a quick flick whose release carries it that far (ui.flick), rules
-   *  the buy out in this GW (vetoRow; owner, 2026-10-10: one swipe, the left one); right moves nothing. No long press
-   *  (owner, 2026-10-19). */
-  function wireMoveRow(row, fg, m) {
-    const { S, learn } = V;
-    fg.addEventListener('pointerdown', (e) => {
-      if (e.button > 0) return;
-      // a swipe may start on the row's × too: a tap there stays the button's (no swipe: its click; a swipe: spent, its
-      // click swallowed)
-      const st = {
-        x: e.clientX,
-        y: e.clientY,
-        dx: 0,
-        swiping: false,
-        row,
-        pid: e.pointerId,
-        src: fg,
-        edge: atEdge(e),
-        fl: flick().add(e.clientX, e.timeStamp),
-        end: up,
-      };
-      S.drag = { row: st, used: false };
-    });
-    fg.addEventListener('pointermove', (e) => {
-      const st = S.drag?.row;
-      if (!st || st.row !== row || st.pid !== e.pointerId) return;
-      st.fl.add(e.clientX, e.timeStamp);
-      const dx = e.clientX - st.x,
-        dy = e.clientY - st.y;
-      // a move of more than 6 px down or up decides too: in the Week sheet that is where the sheet's own drag starts
-      // (app.js wireDrag), so a row never swipes while the sheet moves
-      if (!st.swiping && (Math.hypot(dx, dy) > 8 || Math.abs(dy) > 6)) {
-        // sideways from the screen's edge is the system's back swipe (atEdge): the row lets it go, as it does a scroll
-        if (!st.edge && Math.abs(dx) > Math.abs(dy)) {
-          st.swiping = true;
-          S.drag.used = true;
-          fg.classList.add('dragging');
-          try {
-            fg.setPointerCapture(e.pointerId);
-          } catch {
-            /* synthetic pointer */
-          }
-        } else {
-          S.drag = null;
-          return;
-        }
-      }
-      if (st.swiping) {
-        st.dx = Math.min(0, dx);
-        fg.style.transform = `translateX(${st.dx}px)`;
-      }
-    });
-    const up = (e) => {
-      const st = S.drag?.row;
-      if (!st || st.row !== row) return;
-      releaseSoon(st);
-      fg.classList.remove('dragging');
-      // left only; past SWIPE_PX, or a quick flick whose release carries it that far (ui.flick)
-      const far =
-        !st.swiping || e.type !== 'pointerup'
-          ? 0
-          : st.dx < -SWIPE_PX
-            ? st.dx
-            : st.fl.add(e.clientX, e.timeStamp).project(e.clientX) - st.x;
-      if (far < -SWIPE_PX) {
-        letGo(e);
-        learn('row');
-        vetoRow(row, fg, m);
-      } else fg.style.transform = '';
-    };
-    fg.addEventListener('pointerup', up);
-    fg.addEventListener('pointercancel', up);
-    fg.addEventListener(
-      'touchmove',
-      (e) => {
-        if (S.drag?.row?.row === row && S.drag.row.swiping) holdTouch(e);
-      },
-      { passive: false },
-    );
-  }
-  /** A swipe released past SWIPE_PX: the row springs back (its backdrop showing under it as it goes: .out) and the veto
-   *  starts at once (its toast never waits for the motion), the row drawn again (the plan before it until the solver's
-   *  lands with the new buy), never faded to nothing; a refused veto draws the row as it was. */
-  function vetoRow(row, fg, m) {
-    const { ctx, render } = V;
-    row.classList.add('out');
-    fg.style.transform = '';
-    if (!veto(ctx, m, { scope: 'gw' })) render();
-  }
-  /** The Why sheet's "Not Groß · GW6" sends its row in the Week sheet under it the swipe's own way, left until its
-   *  backdrop's words show, then releases it as a swipe (vetoRow). With the row not drawn (no Week sheet under it),
-   *  Reduce Motion or no edit possible: the veto at once (a refusal says why and keeps the sheet). → bool */
-  function vetoFromWhy(m) {
-    const { S, ctx } = V;
-    const at = `[data-gw="${m.gw}"][data-out="${m.out}"][data-in="${m.in}"]`;
-    const row = S.week?.host.querySelector(`.ah-mrow${at}`),
-      fg = row?.querySelector(':scope > .ah-fg');
-    if (!row || !fg || reduceMotion() || !editable(ctx)) return veto(ctx, m, { scope: 'gw' });
-    const words = row.querySelector(':scope > .ah-veto > span');
-    row.classList.add('out');
-    fg.style.transform = `translateX(-${Math.max(SWIPE_PX, (words?.offsetWidth ?? 0) + 32)}px)`; // the words and their 16 px each side
-    setTimeout(() => vetoRow(row, fg, m), SWIPE_MS);
-    return true;
-  }
-
   // ---------------------------------------------------------------- wiring
 
   // a finger down anywhere but the rail holds the background re-renders (schedule) until it lifts: then they draw, once
@@ -629,18 +371,13 @@ export function touchPart(V) {
     releaseSoon,
     gesture,
     cancelGesture,
-    dragBadge,
-    dropBadge,
-    armTo,
-    armbandSheet,
+    ...armband,
     lift,
     dragTo,
     dropOn,
     pitchChip,
     liftShirt,
-    wireMoveRow,
-    vetoRow,
-    vetoFromWhy,
+    ...rowTouchPart(V, { atEdge, letGo, releaseSoon }),
     pressed,
     stray,
     lifted,

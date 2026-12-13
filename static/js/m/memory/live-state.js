@@ -6,7 +6,6 @@ import {
   TIMING,
   clone,
   composePins,
-  frozenWeeks,
   ids,
   makePin,
   num,
@@ -17,6 +16,7 @@ import {
   weekAt,
   withBank,
 } from './pins.js';
+import { frozenWeeks } from './frozen-pins.js';
 import { normalizeAccepted, sigOf } from './drift.js';
 import { holdOf } from './values.js';
 import * as E from '../../plan/engine.js';

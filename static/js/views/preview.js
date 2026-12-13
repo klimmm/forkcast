@@ -18,8 +18,7 @@ import {
 } from '../studio/kit.js';
 import { flagControl, jobRunner, jobStatusPill, extraFlagsButton } from '../studio/flags.js';
 import { table } from '../studio/tables.js';
-
-const KINDS = { preview: 'Preview', rate: 'Rating' };
+import { KINDS, roundLabel, showPreviewResult } from './preview-result.js';
 const GW = { label: 'Gameweek', placeholder: 'next deadline' };
 const FIELDS = {
   preview: [['season'], ['to', GW], ['dir'], ['preview_full'], ['preview_no_solve']],
@@ -29,12 +28,6 @@ const OWN = {
   preview: new Set([...FIELDS.preview.map(([d]) => d), 'from_r']),
   rate: new Set([...FIELDS.rate.map(([d]) => d), 'from_r', 'entry', 'rate_dir']),
 };
-const FRAME_MODES = [
-  { key: 'fit', label: 'Fit page' },
-  { key: 'scroll', label: 'Scroll inside' },
-];
-const MAX_FRAME_PX = 60000;
-
 /** Controls for `specs` writing into `values` (undefined = solver default, key dropped). */
 function controls(specs, values, byDest, meta) {
   return specs.map(([dest, over]) => {
@@ -52,11 +45,6 @@ function controls(specs, values, byDest, meta) {
       )
     );
   });
-}
-
-function roundLabel(job) {
-  const s = job.summary || {};
-  return [s.season, s.gw != null ? fmt.gw(s.gw) : null, s.full ? 'full' : null].filter(Boolean).join(' · ');
 }
 
 export default {
@@ -293,107 +281,15 @@ export default {
     let seq = 0;
     let currentId = null;
 
-    function pageView(job) {
-      const url = job.html_url;
-      const frame = h('iframe.report.pv-frame', {
-        src: url,
-        title: job.label || 'Solver page',
-        class: { scroll: frameMode === 'scroll' },
-      });
-      let ro = null;
-      // Same-origin: in "fit" mode the frame takes the document's height, so the app page scrolls.
-      function fit() {
-        if (frameMode !== 'fit') {
-          frame.style.height = '';
-          return;
-        }
-        try {
-          const d = frame.contentDocument;
-          const border = frame.offsetHeight - frame.clientHeight;
-          const px = Math.min(
-            MAX_FRAME_PX,
-            Math.max(d.documentElement.scrollHeight, d.body?.scrollHeight || 0) + border,
-          );
-          if (px > border && Math.abs(px - frame.offsetHeight) > 1) frame.style.height = `${px}px`;
-        } catch {
-          /* not readable: keep the CSS height */
-        }
-      }
-      frame.addEventListener('load', () => {
-        fit();
-        try {
-          ro?.disconnect();
-          ro = new frame.contentWindow.ResizeObserver(fit);
-          ro.observe(frame.contentDocument.body);
-        } catch {}
-      });
-      const name = job.summary?.page?.split('/').pop() || `${job.kind}_${job.id}.html`;
-      const tools = h(
-        'div.pv-tools',
-        null,
-        pill(KINDS[job.kind] || job.kind, 'info'),
-        h('strong.pv-title', null, roundLabel(job) || job.label || job.id),
-        h('span.muted.small', { title: fmt.date(job.finished) }, `built ${fmt.ago(job.finished)}`),
-        h('span.spacer'),
-        segmented({
-          items: FRAME_MODES,
-          value: frameMode,
-          label: 'Frame size',
-          onChange: (m) => {
-            frameMode = String(m);
-            frame.classList.toggle('scroll', m === 'scroll');
-            fit();
-            save();
-          },
-        }),
-        h(
-          'a.btn.sm',
-          { href: url, target: '_blank', rel: 'noopener' },
-          icon('external', { size: 15 }),
-          'Open in new tab',
-        ),
-        h('a.btn.sm.ghost', { href: url, download: name }, icon('download', { size: 15 }), 'Download'),
-      );
-      return h('div.stack.tight', null, tools, frame);
-    }
-
-    function finished(job, runnerEl) {
-      const log = runnerEl || jobRunner({ job, title: job.label });
-      if (!(job.kind in KINDS)) {
-        result.setBody(
-          h(
-            'div.callout.info',
-            null,
-            icon('info'),
-            h(
-              'div',
-              null,
-              `This is a ${job.kind} run, not a preview or rating. `,
-              h('a', { href: `#/runs?job=${encodeURIComponent(job.id)}` }, 'Open it in Runs'),
-              '.',
-            ),
-          ),
-        );
-      } else if (job.status === 'done' && job.html_url) {
-        result.setBody(pageView(job), h('details.pv-log', null, h('summary', null, 'Run log'), log));
-      } else {
-        const cancelled = job.status === 'cancelled';
-        result.setBody(
-          h(
-            'div.callout',
-            { class: cancelled ? 'warn' : 'loss' },
-            icon('warn'),
-            h(
-              'div',
-              null,
-              h('strong', null, cancelled ? 'Cancelled' : 'No page was written'),
-              h('div.small', null, job.error || `The run ended with status ${job.status}.`),
-            ),
-          ),
-          log,
-        );
-      }
-    }
+    const frameSettings = {
+      get mode() {
+        return frameMode;
+      },
+      set mode(mode) {
+        frameMode = mode;
+      },
+      save,
+    };
 
     async function showJob(ref) {
       const my = ++seq;
@@ -420,12 +316,12 @@ export default {
           job,
           title: job.label || KINDS[job.kind],
           onDone: ({ job: j }) => {
-            if (my === seq) finished(j || job, r);
+            if (my === seq) showPreviewResult(result, j || job, r, frameSettings);
           },
         });
         runner = r;
         result.setBody(r);
-      } else finished(job, null);
+      } else showPreviewResult(result, job, null, frameSettings);
     }
 
     // ------------------------------------------------------------ recent runs

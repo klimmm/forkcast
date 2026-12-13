@@ -1,8 +1,7 @@
 // screen.js mount: the pitch, the GW rail, the total and Player data
 
-import * as E from '../../plan/engine.js';
-import { chipName, fill, fmt, h, icon, plural, roving, xpGain, xpNum } from '../../ui.js';
-import { CHIPS_OFF, COPY, gwFlags } from '../calls.js';
+import { fill, fmt, h, xpGain, xpNum } from '../../ui.js';
+import { CHIPS_OFF, COPY } from '../calls.js';
 import {
   choiceCanReset,
   choosable,
@@ -14,13 +13,22 @@ import {
   planHasYours,
   replaceWith,
 } from './buys.js';
-import { boardMarks, boughtIn, FLASH, freeTransfersLeft, inFor, MINUS, plan, span } from './core.js';
-import { pinOf, tickWas, totalShift } from './edits.js';
-import { chipsAvail, squadWeek } from './pieces.js';
+import { boardMarks, boughtIn, FLASH, inFor, plan, span } from './core.js';
+import { pinOf, totalShift } from './edits.js';
+import { chipsAvail } from './pieces.js';
 import { showingAt, tappedSuggestion } from './presolve.js';
-import { fitNum, oneLook } from './screen.js';
 
-const FIXTURE_RATING_KEY = 'fc:ahead:fixture-rating';
+import { fixtureRating } from './screen-player-data.js';
+
+/**
+ * The window's total at the end of the header's GW line where it fits (keepGwLine): "GW6–9 218.9" (shimmering while
+ * the full plan checks an edit). A plan landing with another total than the last one shown (an edit, a lineup
+ * change, Undo, new data) shows the change for a few seconds, "229.0 (+10.1)", then fades back (TOTAL_MS); on a line
+ * that is there anyway, so nothing moves. An Undo back to the total its edit started from shows none (totalShift).
+ * The seconds count from when no page toast lies over the header's row (m.css #toasts: an edit's toast stands until
+ * the next touch), so it is seen once.
+ */
+const TOTAL_MS = 6000;
 
 export function pitchPart(V) {
   /** Bring in's second step on the pitch, or a sub's: who he can replace or swap with in green, the rest quiet but the
@@ -94,7 +102,7 @@ export function pitchPart(V) {
     }
   }
   /** The pitch's props for week w of plan view P (renderPitch's): its lineup, buys, plate and taps. */
-  function pitchProps(P, w, plate = plateOf()) {
+  function pitchProps(P, w, plate = V.plateOf()) {
     const { armbandSheet, ctx, tapIn, whyMove } = V;
     const d = ctx.data;
     return {
@@ -111,7 +119,7 @@ export function pitchPart(V) {
       bought: boughtIn(P, w.gw),
       inFor: inFor(P, w),
       second: plate.second,
-      fixtureRating: fixtureRating(),
+      fixtureRating: fixtureRating(V.ctx),
       approx: w.approx,
       why: w.moves.filter((m) => whyMove(P, w, m.in)).map((m) => Number(m.in)),
       benchRow: true,
@@ -177,7 +185,7 @@ export function pitchPart(V) {
       if (both) rsBtn.setAttribute('aria-haspopup', 'dialog');
       else rsBtn.removeAttribute('aria-haspopup');
     }
-    const plate = plateOf();
+    const plate = V.plateOf();
     const props = pitchProps(P, w, plate);
     // the same pitch as drawn (a re-draw for a chip, a rule or the week line): nothing to mount again; the same but its
     // chip (a Bench Boost planned or taken off): only the bench's label changes (pitch.setPitchChip)
@@ -272,166 +280,8 @@ export function pitchPart(V) {
     return !P.editable || inkAt(ctx, P, g);
   };
 
-  /**
-   * The GW switcher (FPL's segmented control): per GW "GW6" (its chip's code, a hit) over what the week does (the
-   * buy's name or "2 in"; nothing for a week with no transfer; a Free Hit or Wildcard week its chip's code alone, its
-   * "8 changes" spoken only); weeks after GW A in pencil ink (re-planned each week); GW A short at FPL's prices its
-   * bank in coral. The week's points are on it and in its spoken label. A chip shows on a tile only when your plan
-   * plays it there ("BB" on its token colour). "DGW" / "BGW" for a GW of the window where a club plays twice / doesn't
-   * play (meta.dgw_bgw.window, calls.gwFlags), in muted ink. The viewed GW sits on the thumb; the window's total is
-   * the switcher's accessible summary and the line under it.
-   */
-  /** Week x's tab in the stack beside the viewed week g: its place and depth (m-ahead.css .ah-stack), under the card or
-   *  above it, the viewed week's own the card. The plan's tabs and the first plan's alike, so none moves when it lands. */
-  const tabAt = (x, g) => ({ style: { order: -x, '--d': Math.abs(x - g) }, down: x < g, sel: x === g });
-  let railPlan;
-  function renderRail(P, g) {
-    const { rail, setGw, ticks, totalEl } = V;
-    const reuse = railPlan === P && ticks.firstElementChild?.getAttribute('role') === 'radio';
-    railPlan = P;
-    const past = reuse ? [] : edgeTicks(P, g);
-    if (!reuse) rail.style.setProperty('--n', P.weeks.length + past.length);
-    const win = P.b?.meta?.dgw_bgw?.window;
-    // the fill replaces a focused tile (an arrow key moved the week): the one now checked takes the focus
-    const had = ticks.contains(document.activeElement);
-    if (reuse) {
-      for (const tile of ticks.children) {
-        const x = Number(tile.dataset.gw);
-        const { style, down, sel } = tabAt(x, g);
-        tile.style.setProperty('--d', style['--d']);
-        if (tile.classList.contains('edge')) continue;
-        tile.classList.toggle('down', down);
-        tile.classList.toggle('sel', sel);
-        tile.setAttribute('aria-checked', String(sel));
-      }
-    } else
-      fill(
-        ticks,
-        P.weeks.map((w) => {
-          const sq = squadWeek(w);
-          const n = w.moves.length;
-          // the tile says what the week does (the buy's name, "2 in", a Wildcard or Free Hit week's chip token alone) and
-          // its points; the incoming name only when the week has a transfer (no "Roll" on every tile)
-          const change = sq || !n ? '' : n === 1 ? P.L.name(w.moves[0].in) : `${n} in`;
-          const shown = fmt.pts(w.points, 1);
-          const flags = gwFlags(win, w.gw);
-          // GW A short at FPL's prices shows in coral in place of its change (FPL can't make the moves as they are); a
-          // later week's is price drift (the solver keeps it in budget at its prices), and never a ≈ week's (the estimate
-          // keeps the moves an edit leaves unfunded, the solve re-funds them)
-          const over = w.gw === P.A && w.bank != null && w.bank < -1e-9 && !P.approx.has(w.gw);
-          // the week's points with no transfers of yours, struck before its own ("~~60.0~~ 61.8 xP": the week's own
-          // forecast, no sign, so never read as a choice's number: tickWas), on every week your plan changes, the one on
-          // screen too, while your plan has them (P.bare, bareRef; owner, 2026-10-26); spoken "60.0 points without your
-          // transfers"; where the tile has no room it goes before the "xP" (fitNum below)
-          const was = P.bare?.has(w.gw) ? tickWas(w, P.bare.get(w.gw)) : null;
-          const chg = !!was;
-          const chgMark = was ? h('s.ah-was', { 'aria-hidden': 'true' }, was) : null;
-          const { style, ...at } = tabAt(w.gw, g);
-          return h(
-            'button.ah-tick',
-            {
-              type: 'button',
-              role: 'radio',
-              'aria-checked': String(w.gw === g),
-              dataset: { gw: w.gw },
-              style,
-              class: { ...at, heal: (P.mark ?? P.approx).has(w.gw), lu: !!w.lineup, pencil: w.gw > P.A, chg },
-              // VoiceOver and Switch Control activate with a click and no pointer (detail 0); a touch is the bar's own
-              onClick: () => setGw(w.gw),
-              'aria-label': `Gameweek ${w.gw}, ${shown} points, ${w.gw > P.A ? 'provisional, ' : ''}${sq ? plural(n, 'change') : !n ? 'roll' : `${w.moves.map((m) => P.L.name(m.in)).join(', ')} in`}${w.hits ? `, ${MINUS}${E.HIT_COST * w.hits}` : ''}${w.chip ? `, ${chipName(w.chip)}` : ''}${flags.length ? `, ${flags.map((f) => (f === 'DGW' ? 'a double gameweek' : 'a blank gameweek')).join(' and ')}` : ''}${w.bank != null && !over ? `, ${fmt.money(w.bank)} in the bank` : ''}${w.lineup ? ', your lineup' : ''}${was ? `, ${COPY.tileWas(was)}` : ''}`,
-            },
-            // two lines, every week the same height: "GW6" with its marks and what the week does (the buy's name, "2 in";
-            // it ellipsises first, GW6 never), then the points
-            h(
-              'span.g',
-              null,
-              h('span.gn', null, `GW${w.gw}`),
-              w.chip || w.hits || flags.length
-                ? h(
-                    'span.m.dots',
-                    { 'aria-hidden': 'true' },
-                    flags.map((f) => h('span.gwk', null, f)),
-                    w.chip ? h('em', null, w.chip.toUpperCase()) : null,
-                    w.hits ? h('i.hit', null, ` ${MINUS}${E.HIT_COST * w.hits}`) : null,
-                  )
-                : null,
-              change ? h('span.c', null, change) : null,
-            ),
-            h('span.a', null, V.adviceOf(P, w)),
-            // (the week's bank after its transfers, before its points; owner, 2026-11-11, "add to the headers what the bank is in
-            // each week"; short, its minus in coral, "why missing / zero though minus"; GW A short at FPL's prices shows it in
-            // coral in the points' place, so none here)
-            // Show the free transfers remaining after the week's moves, as on its card.
-            h(
-              'span.b.m-num',
-              { class: { neg: w.bank != null && w.bank < -1e-9 } },
-              w.ft == null ? null : h('span.f', { title: 'Free transfers left' }, `${freeTransfersLeft(w)}FT`),
-              w.bank == null || over ? null : fmt.money(w.bank),
-            ),
-            // the points never recoloured for the window's lowest week (GW A short at FPL's prices stays coral: a fact);
-            // the week's forecast in its blue with "xP" (xpNum), a change's mark before it
-            h('span.p.m-num', { class: { 'g-loss': over } }, over ? fmt.money(w.bank) : [chgMark, xpNum(shown)]),
-          );
-        }),
-        past,
-      );
-    V.revealWeek(g);
-    V.strip.style.order = -g;
-    fitRail();
-    roving(ticks);
-    if (had) ticks.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
-    fill(totalEl, `${span(P.gws)} total, `, totalNum(P), ' points');
-  }
-  /** A changed week's mark (renderRail) where its tile has no room for it whole beside the points and their "xP",
-   *  inside the tile's padding (a 320 pt screen, a larger text size): closer first, then the points' "xP" goes, the
-   *  struck number last (owner, 2026-10-27); one look across the rail's marked tiles, as the pitch's plates (oneLook).
-   *  Again on a resize or a new text size (refitPitch). */
-  function fitRail() {
-    const { ticks } = V;
-    // (the tabs on screen: the viewed week's is the card, no size of its own, and its "no room" went to every tab, its struck
-    // number with it; owner, 2026-11-05: "why crosed points only this week")
-    const marked = [...ticks.querySelectorAll('.ah-tick:has(.ah-was)')].filter((t) => t.offsetWidth);
-    for (const t of marked) {
-      const p = t.querySelector('.p'),
-        cs = getComputedStyle(t);
-      fitNum(
-        t,
-        () =>
-          p.getBoundingClientRect().width >
-          t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 0.5,
-        ['close', 'noxp', 'nowas'],
-      );
-    }
-    oneLook(marked, ['close', 'noxp', 'nowas']);
-  }
-  /** The GW switcher's GWs past the plan (owner, 2026-10-14): the longest plan's GWs (reach) the plan doesn't cover
-   *  (Settings → Plan ahead), each a tile with a lock and no points (.edge); a tap, a scrub's end or a key says how to
-   *  plan it, or that it is locked (setGw). I: info(ctx), a plan view, or {reach, gws} while the first week is planned
-   *  (renderBaking). */
-  const edgeTicks = (I, g) => {
-    const { setGw } = V;
-    return I.reach
-      .filter((x) => !I.gws.includes(x))
-      .map((x) =>
-        h(
-          'button.ah-tick.edge.pencil',
-          {
-            type: 'button',
-            role: 'radio',
-            'aria-checked': 'false',
-            'aria-disabled': 'true',
-            style: tabAt(x, g).style,
-            dataset: { gw: x },
-            onClick: () => setGw(x),
-            'aria-label': `Gameweek ${x}, locked: past your plan`,
-          },
-          h('span.g', null, h('span.gn', null, `GW${x}`)),
-          h('span.p', null, h('span.ah-tlock', { 'aria-hidden': 'true' }, icon('lock', { size: 13 }))),
-        ),
-      );
-  };
   function renderTotal(P) {
-    const { S, TOTAL_MS, ctx, el, totLine, totSaid } = V;
+    const { S, ctx, el, totLine, totSaid } = V;
     // (its window too: a horizon changed in Settings counts another window, never a change of yours, horizon QA:
     // "(total −169.7)" one week against four)
     const key = `${P.entry}|${P.A}|${P.gws.join(',')}`;
@@ -526,111 +376,6 @@ export function pitchPart(V) {
     gwline.classList.add('ah-nototal');
   }
 
-  // ---------------------------------------------------------------- F16 Player data: what the second plate shows
-
-  /** FPL's "Player data" options this bundle can back (a field it carries): the second plate's content (mountPitch
-   *  `second`), the sheet's label and the button's short one. */
-  const sellOf = () => {
-    const { ctx } = V;
-    return new Map(
-      (ctx.data?.base?.squad || []).filter((x) => x.sell_price != null).map((x) => [Number(x.id), x.sell_price]),
-    );
-  };
-  const hasField = (f) => {
-    const { ctx } = V;
-    return !!ctx.bundle?.players?.fields?.includes(f);
-  };
-  const fixtureRating = () => (V.ctx.api.local.get(FIXTURE_RATING_KEY) === 'elo_fdr' ? 'elo_fdr' : 'fdr');
-  const plateOk = (x) => (!x.field || hasField(x.field)) && (x.ok?.() ?? true);
-  /** The chosen option (this browser's, localStorage: ctx.api.local never throws), the default when the bundle can't
-   *  back it → {key, label, short, second}. */
-  function plateOf() {
-    const { PLATES, PLATE_KEY, S, ctx } = V;
-    const k = ctx.api.local.get(PLATE_KEY);
-    const x = PLATES.find((o) => o.key === k && plateOk(o)) ?? PLATES[0];
-    if (x.key === 'sell') S.sell = sellOf();
-    return { ...x, second: x.second ?? { label: x.label, text: x.text, bar: x.bar } };
-  }
-  function renderPdBtn() {
-    const { pdBtn, ratingBtn } = V;
-    const x = plateOf();
-    fill(pdBtn, h('span.ah-pdl', null, x.short), h('span.ah-chev', { 'aria-hidden': 'true' }));
-    pdBtn.setAttribute('aria-label', `Player data: ${x.spoken ?? x.label}`);
-    const elo = fixtureRating() === 'elo_fdr';
-    ratingBtn.hidden = x.second !== 'both' && x.second !== 'fx';
-    ratingBtn.textContent = elo ? 'Elo' : 'FDR';
-    ratingBtn.setAttribute('aria-pressed', String(elo));
-    ratingBtn.title = elo ? 'Training Elo' : 'Official FPL FDR';
-  }
-  function toggleFixtureRating() {
-    V.ctx.api.local.set(FIXTURE_RATING_KEY, fixtureRating() === 'elo_fdr' ? 'fdr' : 'elo_fdr');
-    V.render();
-  }
-  /** FPL's "Player data" sheet: a radio list; a choice re-draws the plates, is kept in this browser and closes it. */
-  function playerDataSheet() {
-    const { PLATES, PLATE_KEY, ctx, render } = V;
-    const now = plateOf().key;
-    ctx.sheets.open({
-      title: 'Player data',
-      detent: 'large',
-      cls: 'ah-pdsheet',
-      build(body, sheet) {
-        body.append(
-          roving(
-            h(
-              'div.ah-pd',
-              { role: 'radiogroup', 'aria-label': 'Player data' },
-              PLATES.filter(plateOk).map((x) =>
-                h(
-                  'button.ah-pdo',
-                  {
-                    type: 'button',
-                    role: 'radio',
-                    'aria-checked': String(x.key === now),
-                    dataset: { plate: x.key },
-                    'aria-label': x.spoken ?? x.label,
-                    onClick: () => {
-                      ctx.api.local.set(PLATE_KEY, x.key);
-                      sheet.close();
-                      render();
-                    },
-                  },
-                  h('span', null, x.label),
-                  h('span.ah-radio', { 'aria-hidden': 'true' }),
-                ),
-              ),
-            ),
-            { pick: (b) => b.click() },
-          ),
-        );
-        // Shirts: Drawn | Official (kits.js kitSourceRow: this browser's, applies to every shirt at once; the sheet stays)
-        body.append(ctx.kits.kitSourceRow());
-        // Both sources share the same five-colour scale.
-        body.append(
-          h(
-            'p.ah-fdr',
-            { 'aria-label': 'Opponent colours: fixture difficulty from very easy to very hard' },
-            h('span', null, 'Opponent colour:'),
-            [
-              ['1', 'very easy'],
-              ['2', 'easy'],
-              ['3', 'average'],
-              ['4', 'hard'],
-              ['5', 'very hard'],
-            ].map(([n, t]) => h(`span.ah-fdrc.fdr-${n}`, { 'aria-hidden': 'true' }, t)),
-          ),
-        );
-        if (fixtureRating() === 'elo_fdr') {
-          body.append(
-            h('p.ah-fdr', null, 'Elo colours rank opponents in each gameweek. Unrated fixtures are left plain.'),
-          );
-        }
-        // …and its case, the venue (pitch.oppText: one style on every screen)
-        body.append(h('p.ah-fdr', null, h('span', null, 'Opponent name:'), COPY.oppCase));
-        // the forecast's scale and noise are model internals: the You sheet's Dev mode section shows them
-      },
-    });
-  }
   return {
     paintBoard,
     paintChoosing,
@@ -639,19 +384,8 @@ export function pitchPart(V) {
     mountHere,
     placeHint,
     frozenAt,
-    renderRail,
-    fitRail,
-    edgeTicks,
-    tabAt,
     renderTotal,
     totalNum,
     keepGwLine,
-    sellOf,
-    hasField,
-    plateOk,
-    plateOf,
-    renderPdBtn,
-    toggleFixtureRating,
-    playerDataSheet,
   };
 }

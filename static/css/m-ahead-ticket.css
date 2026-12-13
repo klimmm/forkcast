@@ -1,0 +1,486 @@
+/* ================================================================ the week ticket (owner, 2026-11-05; design_1105f ticket.html)
+   One font, four sizes. The weeks one stack top to bottom under the pitch, the front week's ticket in its place: one
+   decision, one line, two buttons. */
+.m-screen.ah {
+  --tk-night: #103f26; --tk-paper: #fff; --tk-paper2: #e6e9ee; --tk-ink: #14171a; --tk-mute: #5f6670; --tk-go: #01FC7A; --tk-out: #d8342b; --tk-wait: #475D50;
+  --tk-xp: #2B5BB8; --tk-xp-d: #9CC0FF;
+  --tk1: calc(22rem / 17); --tk2: calc(18rem / 17); --tk3: calc(15rem / 17); --tk4: calc(13rem / 17);
+  --ah-card-height: calc(var(--ah-ticket-h) + clamp(3.25rem, 100svh - 610px, 6rem)); --ah-tab-h: calc(27rem / 17); --ah-ticket-h: calc(208rem / 17); --ah-stack-gap: 8px;
+  /* the pitch never under its rows, at any text size: the page scrolls instead */
+  --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 34px) + 40px);
+  display: flex; flex-direction: column; background: var(--tk-night); padding-bottom: 10px; font-family: var(--f-text); font-weight: 500;
+}
+/* the header: who you are, the plan's total; the week's facts; settings and you */
+/* Player labels and fixture chips share a light plate in both themes. */
+.m-screen.ah .pm-plate { color-scheme: light; }
+:root[data-theme="dark"] .m-screen.ah :is(.ah-ticket, .ah-tkghost, .ah-tick) {
+  --tk-paper: var(--surface); --tk-paper2: var(--track);
+  --tk-ink: var(--ink); --tk-mute: var(--ink-2); --tk-xp: var(--xp);
+}
+.m-screen.ah .ah-head { position: relative; z-index: 8; display: flex; align-items: center; gap: 8px; height: auto; min-height: 0; padding: 8px 14px 6px; background: var(--tk-night); color: #fff; }
+.m-screen.ah .ah-hmid { flex: 1 1 auto; min-width: 0; text-align: left; align-items: flex-start; }
+.m-screen.ah .ah-team { font: 700 var(--tk2)/1.1 var(--f-text); color: #fff; text-align: left; }
+.m-screen.ah .ah-gwline { justify-content: flex-start; color: rgb(255 255 255 / .7); font: 500 var(--tk4)/1.3 var(--f-text); }
+.m-screen.ah .ah-gwline .xp, .m-screen.ah .ah-gwline .xp-u { color: var(--tk-xp-d); }
+.m-screen.ah .ah-set { color: rgb(255 255 255 / .8); }
+.m-screen.ah .ah-avatar { flex: none; width: 32px; height: 32px; background: none; color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .5); font: 600 var(--tk4)/1 var(--f-text); }
+/* the pitch: FPL's green, its goal and lines in perspective, Player data in the corner (owner, 2026-11-06: "why pich look with
+greene pitch and perspective and fdr/ others ratings / price changes steichs dissapeared fix"); the name and data plates
+FPL's, no shirt tiles */
+.m-screen.ah .ah-pitchwrap { position: relative; flex: none; }
+/* The reference pitch, including its bench, measures 688 by 748. */
+.m-screen.ah .ah-pitch { flex: none; width: 100%; aspect-ratio: 688 / 748; height: auto; min-height: var(--ah-pitch-floor); margin: 0; border-radius: 0; container-type: size; }
+.m-screen.ah .ah-pitch.band { --ah-band: 0px !important; margin-top: 0; }
+.m-screen.ah .ah-pitch .pm { --pm-x2: 0px; --pm-plate: max(calc(var(--tk4) * 1.1), 13px); --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 34px); --pm-kh: calc(var(--pm-h) - var(--tk4) * 1.1 - var(--tk4) * 1.2); --pm-bl: 0px; --pm-bl-gap: 0px; --pm-bench-pad: 3px; --pm-foot: 4px;
+  /* The compact header has no second line. Lift the turf's former 2.69% top inset into that freed space while keeping
+     the goal and player rows at their established positions. */
+  --pm-turf-clip: polygon(8.59% 1.97%, 9.23% 1.01%, 10.26% .36%, 11.92% 0%, 88.08% 0%, 89.74% .36%, 90.77% 1.01%, 91.41% 1.97%, 100% 20.81%, 100% 100%, 0 100%, 0 20.81%);
+}
+.m-screen.ah .ah-decks > :not(.ah-unkeep), .m-screen.ah .ah-cheer, .m-screen.ah .ah-hint, .m-screen.ah .pm-bl { display: none !important; }
+.m-screen.ah .pm-card .pm-kit { width: 100%; height: var(--pm-kh); background: none; box-shadow: none; }
+.m-screen.ah .pm-card .pm-flip { overflow: visible; }
+.m-screen.ah .pm-card .pm-face { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--pm-h) - 2px); display: flex; justify-content: center; transform: none; }
+.m-screen.ah .pm-card .pm-face.back { display: none; }
+.m-screen.ah .pm-card .pm-face :is(svg, img) { width: auto; height: 100%; max-width: none; }
+/* (an official shirt as tall as a drawn one, its foot behind the name plate, never a small one above it; owner, 2026-11-09,
+"why official shirts so small they must larger partly hidded behind name palate"): the plates over the shirt. Its foot
+down to the plates' bottom (the face the card's whole height): what shows above them as tall as before, the shirt
+wider; owner, 2026-11-11, "why such small shirts: bigger, partly hidden behind their name plate, same height, wider" */
+/* Back the join between the two rows so fractional pixel rounding cannot expose the tile. */
+.m-screen.ah .pm .pm-card > .pm-plate {
+  position: relative; z-index: 1;
+  background-image: linear-gradient(var(--plate-2), var(--plate-2));
+  background-size: calc(100% - 2px) 2px;
+  background-position: center calc(var(--pm-plate) - 1px);
+  background-repeat: no-repeat;
+}
+.m-screen.ah .ah-pitch.historical .pm-plate {
+  --plate: #fff;
+  --plate-ink: #37003c;
+  --plate-2: var(--plate-ink);
+  --plate-2-ink: #fff;
+}
+.m-screen.ah .ah-pitch.historical .pm-pf .pm-px { color: var(--plate-2-ink); }
+.m-screen.ah .pm-card .pm-badge { position: absolute; left: calc(50% - 30px); top: 1px; z-index: 2; width: 14px; height: 14px; margin: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: #fff; color: var(--tk-ink); font: 700 9px/14px var(--f-text); text-align: center; }
+.m-screen.ah .pm-card .pm-keep {
+  display: grid;
+  place-items: center;
+  background: var(--tk-ink);
+  color: #fff;
+}
+.m-screen.ah .ah-decks .ah-unkeep {
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.m-screen.ah .ah-decks .ah-unkeep:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.m-screen.ah .ah-decks .ah-unkeep::before {
+  inset: -5px;
+}
+.m-screen.ah .pm-card :is(.c, .v) + .pm-keep {
+  top: 17px;
+}
+/* (one line always, at every text size: a row is the height the pitch was fitted for, the longest fixture ellipsises; the
+wider system font took a second line at the largest sizes and ran the rows together, QA fit 2026-11-05) */
+.m-screen.ah .pm-card .pm-pf.two:has(.xp-u) { display: flex; flex-direction: row; height: auto; column-gap: 3px; }
+.m-screen.ah .pm-card .xp-u { display: none; }
+/* the fixture's tint a small chip inside its plate, clear of both edges, no underline: filling the plate it was cut by it
+(owner, 2026-11-06, "this looks ugly") */
+.m-screen.ah .pm-card .pm-opp[class*="fdr-"] { display: inline-block; padding: 0 2px; box-shadow: none; line-height: 1.1; vertical-align: baseline; }
+/* a player bought in an earlier week of the plan (boughtIn, not this week's `is-in`): a green bar under his name, the
+buy's green, so a later week still tells him from the team you have (owner, 2026-11-12, "still mark previously bought
+players in future gameweeks somehow like vuskovich here"; a ring round the plate "look bad") */
+.m-screen.ah .pm .pm-card.bought:not(.is-in) .pm-pn { padding: 0 1px; box-shadow: inset 0 -3px 0 var(--tk-go); }
+.m-screen.ah .pm-card.is-in .pm-pn { background: var(--tk-go); color: var(--tk-ink); padding: 0 4px; }
+/* the card's swap on the pitch before its tap (screen-pitch.js paintBoard): green is who your tap buys, struck who it sells;
+an arrow a place changed between pitch and bench, no transfer; white for green a transfer the plan would not make; the shirt
+whole, nothing moves */
+.m-screen.ah .pm .pm-card.sb-in .pm-pn { background: var(--tk-go); color: var(--tk-ink); font-weight: 700; }
+.m-screen.ah .pm .pm-card.sb-up .pm-pn::before { content: '↑\00a0'; }
+.m-screen.ah .pm .pm-card.sb-down .pm-pn::before { content: '↓\00a0'; }
+.m-screen.ah .pm .pm-card.sb-in .sb-off { text-decoration: line-through 1px; }
+.m-screen.ah .pm .pm-badge.sb-arm { background: var(--tk-go); color: var(--tk-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .m-screen.ah .pm :is(.sb-card .pm-pn, .sb-off, .sb-arm) { animation: ah-in .16s ease-out 1; }
+}
+/* Tap and drag share the same target colours. Keep the lifted shirt visible and enlarge only the current drop target. */
+.m-screen.ah :is(.ah-choosing .pm-card.ah-cant, .ah-pitch:has(.ah-lifted) .pm-card:not(.ah-subok, .ah-lifted)) { opacity: .35; }
+.m-screen.ah :is(.ah-choosing .pm-card.ah-cant, .ah-pitch:has(.ah-lifted) .pm-card:not(.ah-subok, .ah-lifted)) .pm-pn { background: none; color: #fff; }
+.m-screen.ah :is(.ah-choosing .pm-card.ah-can, .ah-pitch .pm-card.ah-subok) .pm-pn { background: var(--tk-go); color: var(--tk-ink); padding: 0 4px; }
+.ah-pitch .ah-subok.ah-captarget .pm-kit { transform: scale(1.08); transform-origin: 50% 100%; }
+.m-screen.ah .pm-card.f-red, .m-screen.ah .pm-card.low { opacity: .55; }
+.m-screen.ah .ah-pitch .pm .pm-benchzone { background: #0d3620 !important; border-radius: 0; margin: 0; box-shadow: none; }
+/* waiting, the whole frame greys with the turf: the header, the bench and what is round the stack (owner, 2026-11-05: "why
+bench never grey out only pitch", "the top panel must also grey out"; .ah-pitch.ah-wait the turf's) */
+.m-screen.ah.ah-wait, .m-screen.ah.ah-wait .ah-head, .m-screen.ah.ah-wait .ah-pitch .pm .pm-benchzone { background: var(--tk-wait) !important; }
+.m-screen.ah.ah-wait .ah-pdcontrols { background: rgb(71 93 80 / .86); }
+.m-screen.ah .pm-card .pm-flag { position: absolute; right: 4px; top: 0; transform: scale(.85); transform-origin: top right; }
+/* Player data: the flag's strip in the other top corner, no pill of its own (owner, 2026-11-06, "this ont fit in design"), a
+44 pt target downwards, never over the header */
+.m-screen.ah .ah-pitch .pm > .ah-pdcontrols {
+  top: 0;
+  right: 0;
+  gap: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: rgb(13 54 32 / 0.86);
+  box-shadow: none;
+  color: #fff;
+  font: 500 var(--tk4) / 1.15 var(--f-text);
+}
+.ah-pdcontrols > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+.ah-pdcontrols > button[hidden] {
+  display: none;
+}
+.ah-pdcontrols > button::before {
+  inset: 0 0 -20px;
+}
+.ah-pdcontrols > button:active {
+  background: var(--tk-night);
+}
+.ah-pdcontrols > .ah-ratingbtn {
+  flex: 0 0 auto;
+  border-right: 1px solid rgb(255 255 255 / 0.25);
+  font-weight: 650;
+}
+.ah-pdcontrols > .ah-pdbtn {
+  padding-left: 9px;
+}
+.m-screen.ah .ah-pitch .pm .pm-bench { background: none !important; border: 0; box-shadow: none; border-radius: 0; margin: 0; padding: 0; }
+/* FPL's translucent panel and rounded white/cyan BB frame (team/Subs, fantasy.premierleague.com).
+   Paint behind the existing row: no added label, border or padding to change the bench or player geometry. */
+.m-screen.ah .ah-pitch .pm[data-chip="bb"] .pm-benchzone {
+  position: relative; background: linear-gradient(var(--turf-1), var(--tk-night)) !important;
+}
+.m-screen.ah.ah-wait .ah-pitch .pm[data-chip="bb"] .pm-benchzone { background: var(--tk-wait) !important; }
+.m-screen.ah .ah-pitch .pm[data-chip="bb"] .pm-benchzone::before {
+  content: ""; position: absolute; inset: -1px 8px; border-radius: 12px 12px 0 0; pointer-events: none;
+  background: linear-gradient(to top, transparent, rgb(255 255 255 / .35) 87.91%);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--boost);
+}
+.m-screen.ah .ah-pitch .pm[data-chip="bb"] .pm-bench { position: relative; }
+.m-screen.ah .ah-pitch .pm .pm-bs, .m-screen.ah .ah-pitch .pm .pm-pl { outline: 0; box-shadow: none !important; background: none; border: 0; }
+.m-screen.ah .ah-pitch .pm .pm-card.ah-sold::before, .m-screen.ah .ah-pitch .pm .pm-card.ah-sold::after { content: none; }
+/* the stack: one list top to bottom, GW13 to GW10: later weeks above the ticket, earlier ones under it, the nearest widest
+   (order: renderRail) */
+.m-screen.ah .ah-stack { flex: 1 1 auto; position: relative; display: flex; flex-direction: column; margin: var(--ah-stack-gap) 12px 0; }
+/* the card a change of week leaves, for its 180 ms (screen-ticket.js holdStack): going on it drops over the stack, going
+back the next card rises over it */
+.m-screen.ah .ah-tkghost { position: fixed; z-index: 1; margin: 0; pointer-events: none; }
+.m-screen.ah .ah-tkghost.over { z-index: 5; }
+.m-screen.ah .ah-ctl, .m-screen.ah .ah-railwrap, .m-screen.ah .ah-rail, .m-screen.ah .ah-ticks { display: contents; }
+.m-screen.ah .ah-ctl[hidden] { display: none; }
+.m-screen.ah .ah-railwrap > :not(.ah-rail, .ah-history, .ah-thumb) { display: none; }
+/* (the old rail's tap strip, .ah-rail::before, sat over the whole stack once the rail is display: contents: every tab's
+   tap met the rail, not the tab; QA qa-tk2, 2026-11-05) */
+.m-screen.ah .ah-rail::before { content: none; }
+.m-screen.ah .ah-tick { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: baseline; align-content: center; column-gap: 8px; width: 100%; height: var(--ah-tab-h); margin: 0; padding: 0 12px; border: 0; border-radius: 6px 6px 0 0; background: var(--tk-paper2); color: var(--tk-ink); box-shadow: none; outline: 0; text-align: left; font: 500 var(--tk3)/1 var(--f-text); border-bottom: 1px solid rgb(0 0 0 / .12); }
+.m-screen.ah .ah-tick.sel, .m-screen.ah .ah-tick:not([data-gw]) { display: none; }
+.m-screen.ah .ah-tick { width: auto; margin-inline: calc(var(--d, 1) * 5px); background: color-mix(in srgb, var(--tk-paper2) calc(106% - var(--d, 1) * 6%), #b8bec7); }
+.m-screen.ah .ah-tick.down { border-radius: 0 0 6px 6px; border-bottom: 0; border-top: 1px solid rgb(0 0 0 / .12); }
+.m-screen.ah .ah-tick .g { display: flex; gap: 4px; font: 700 var(--tk3)/1 var(--f-text); color: var(--tk-ink); }
+.m-screen.ah .ah-tick .g .c { display: none; }
+.m-screen.ah .ah-stack { display: grid; grid-template: max-content var(--ah-card-height) / minmax(0, 1fr); row-gap: var(--ah-stack-gap); }
+/* With a proportional pitch, the switcher and card share the remaining column height. */
+@media (min-height: 721px) {
+  .m-screen.ah .ah-stack { flex: 1 1 0; min-height: 0; grid-template-rows: max-content minmax(0, 1fr); }
+}
+.m-screen.ah .ah-tkbody .ah-tkpad.l { display: none; }
+.m-screen.ah .ah-stack > .ah-blockhost { grid-row: 2; min-width: 0; }
+.m-screen.ah .ah-weekpicker { grid-row: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; border-radius: 12px; background: var(--track); }
+.m-screen.ah .ah-pageweeks { display: grid; place-items: center; width: 1.65rem; height: 2.5rem; padding: 0; border: 0; background: transparent; color: var(--tk-ink); cursor: pointer; }
+.m-screen.ah .ah-pageweeks:first-child .icon { transform: rotate(180deg); }
+.m-screen.ah .ah-pageweeks:disabled { visibility: hidden; }
+.m-screen.ah .ah-railwrap { display: flex; overflow-x: auto; border-radius: 12px; background: var(--track); }
+.m-screen.ah .ah-history { display: flex; align-items: center; }
+.m-screen.ah .ah-history .ah-tick { min-width: 4.75rem; text-decoration: none; }
+.m-screen.ah .ah-rail { flex: 1 0 100%; display: block; min-width: calc(var(--n) * 4.75rem + 4px); padding: 2px; touch-action: none; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-rail { touch-action: pan-x; }
+.m-screen.ah .ah-ticks { display: grid; }
+.m-screen.ah .ah-tick[data-gw] { display: grid; place-content: center; grid-template-columns: auto; order: 0 !important; height: 2.5rem; width: auto; margin: 0; padding: 0 2px; row-gap: 2px; justify-items: center; background: transparent; border: 0; }
+.m-screen.ah .ah-railwrap > .ah-thumb { display: block; left: 0; pointer-events: none; }
+.m-screen.ah .ah-railwrap .ah-rail { background: transparent; }
+.m-screen.ah .ah-rail .ah-tick > .a, .m-screen.ah .ah-rail .ah-tick .dots { display: none; }
+.m-screen.ah .ah-rail .ah-tick.sel .g { color: var(--ink); }
+.m-screen.ah .ah-rail .ah-tick:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+/* the week's points without your transfers, struck before its own: its tab and its card alike */
+.m-screen.ah .ah-was { margin-right: 5px; font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); text-decoration: line-through 1px; }
+.m-screen.ah .ah-tick .a { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+/* (the week's bank, before its points: quiet, as the struck number) */
+.m-screen.ah .ah-tick .b { font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); white-space: nowrap; }
+/* (its texts on one baseline: the GW's box is taller, room for a chip's or hit's mark; centred boxes set "GW11" above
+   "2 transfers"; owner, 2026-11-11, "why not on one line") */
+/* (the week's free transfers, before its bank: never coral with a short bank) */
+.m-screen.ah .ah-tick .b .f { margin-right: 8px; color: var(--tk-mute); }
+.m-screen.ah .ah-tick .p, .m-screen.ah .ah-tick .p .xp, .m-screen.ah .ah-tick .p .xp-u { color: var(--tk-xp); font-weight: 600; }
+/* (GW A short at FPL's prices, its money in the points' place in coral: the blue above outranked .ah-tick .p.g-loss and
+   drew "−£3.6m" blue; owner, 2026-11-12, "why -3.6m displayed in blue not red") */
+.m-screen.ah .ah-tick .p.g-loss { color: var(--loss); }
+/* later weeks provisional, by weight (every forecast number is the one blue) */
+.m-screen.ah .ah-tick.pencil .p, .m-screen.ah .ah-tick.pencil .p .xp { font-weight: 500; }
+/* (--ah-ticket-h: one line more since 2026-11-08, the card's two numbers on a line of their own: the card outgrew it
+   and pushed the week before's tab off a 702 px screen) */
+.m-screen.ah .ah-blockhost { flex: 1 0 auto; position: relative; z-index: 2; display: flex; min-height: 0; margin: 0; --ah-bar-h: 0px; }
+.m-screen.ah :is(.ah-ticket, .ah-tkghost) { flex: 1 1 auto; display: flex; flex-direction: column; margin: 0; padding: 0; background: var(--tk-paper); border-radius: 6px; box-shadow: none; color: var(--tk-ink); overflow: hidden; }
+.m-screen.ah .ah-ticket > .ah-pbar { display: none; }
+/* A background solve gets a status row below the card body. A pending suggestion uses its own wait line. */
+.m-screen.ah .ah-ticket.ah-waiting:not(.ah-awaiting-suggestion) > .ah-pbar { display: flex; height: auto; min-height: 0; margin: 0 14px; padding: 0; border-top: 0; background: none; box-shadow: none; }
+.m-screen.ah .ah-ticket > .ah-pbar > .m-wlb { flex: 0 0 100%; }
+.m-screen.ah .ah-ticket > .ah-pbar .ah-pbt { padding-inline: 0; }
+.m-screen.ah .ah-tkbody { padding: 10px 14px 8px; }
+.m-screen.ah .ah-tkrow { position: relative; z-index: 1; display: flex; width: 100%; padding: 10px 0 18px; margin: -10px 0 -18px; border: 0; background: none; text-align: left; cursor: pointer; align-items: baseline; gap: 8px; font: 500 var(--tk3)/1.2 var(--f-text); color: var(--tk-mute); }
+.m-screen.ah .ah-tkrow b { color: var(--tk-ink); font-weight: 600; }
+/* (the first plan's card: no Week sheet behind it yet; a number's place held, quiet on each ground) */
+.m-screen.ah div.ah-tkrow { cursor: default; }
+.m-screen.ah :is(.ah-tick, .ah-tkx) .m-skel { background: rgb(0 0 0 / .08); }
+.m-screen.ah .ah-gwline .m-skel { background: rgb(255 255 255 / .18); }
+.m-screen.ah .ah-tkrow .ah-dl::before { content: ", "; color: inherit; }
+.m-screen.ah .ah-tkrow .ah-dl:empty::before { content: none; }
+.m-screen.ah .ah-tkg { display: none; } /* The selected tab already labels the week. */
+.m-screen.ah .ah-tkx { margin-left: auto; white-space: nowrap; }
+/* (the week's bank before its points, as on its tab; owner, 2026-11-11) */
+.m-screen.ah :is(.ah-tkf, .ah-tkb) { margin-right: 8px; font: 500 var(--tk4)/1 var(--f-text); color: var(--tk-mute); }
+.m-screen.ah .ah-tkrow.nowas .ah-was { display: none; }  /* (no room on one line: screen-ticket.js fitRows) */
+.m-screen.ah :is(.ah-tkb, .ah-tick .b).neg { color: var(--loss); }
+.m-screen.ah .ah-tkx .xp, .m-screen.ah .ah-tkx .xp-u { color: var(--tk-xp); font-weight: 600; }
+/* (the card's numbers at the text's one size, their "xP" too: two sizes on the card, design_1109a slip) */
+.m-screen.ah :is(.ah-tkx, .ah-tkline) .xp-u { font-size: 1em; margin-left: .2em; }
+.m-screen.ah .ah-tkx .ah-was { font-size: var(--tk3); }
+/* the slip (owner, 2026-11-09, design_1109a slip): two sizes, the title's and the text's (--tk3); the move, its one number at
+   the right edge, the two buttons, then every other action in one row (the tear line removed: owner, 2026-11-10, "without
+   this crap too") */
+.m-screen.ah .ah-tktitle { display: flex; align-items: center; gap: 8px; margin: 5px 0 3px; }
+.m-screen.ah .ah-tkhead { flex: 1 1 auto; min-width: 0; margin: 0; font: 700 var(--tk1)/1.15 var(--f-text); letter-spacing: -.01em; color: var(--tk-ink); }
+@media (min-height: 641px) { .m-screen.ah .ah-tkhead { min-height: 2lh; } }
+.m-screen.ah .ah-tkhead.long { font-size: var(--tk3); line-height: 1.33; letter-spacing: 0; }
+/* your transfers of the week: the small green line above the title */
+.m-screen.ah .ah-tkmine { display: block; font: 600 var(--tk3)/1.33 var(--f-text); letter-spacing: 0; color: #1f8a4c; }  /* your transfers above a suggestion on top of them (screen-ticket.js) */
+/* the title's names: each a door to his card, underlined as the line's doors (.ah-tkor .ah-door) */
+/* (above the row's tap area, which reaches down over the title: z-index 1, .ah-tkrow; a tap on a name opened the Week sheet,
+   journeys 2026-11-08) */
+.m-screen.ah .ah-tkname { position: relative; z-index: 2; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: rgb(20 23 26 / .35); }
+.m-screen.ah .ah-tkplayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+.m-screen.ah .ah-tktitle:has(.ah-tkarrival) { margin-inline-end: -8px; }
+.m-screen.ah .ah-tkarrival { display: inline-flex; align-items: baseline; gap: 3px; max-width: 100%; vertical-align: baseline; }
+.m-screen.ah .ah-tkarrival .ah-offergain { flex: none; }
+.m-screen.ah .ah-tkrule {
+  z-index: 3;
+}
+.m-screen.ah .ah-tkrule::before {
+  inset: -12px -4px -12px 0;
+}
+.m-screen.ah .ah-tkname::before { content: ""; position: absolute; inset: -8px -2px; }
+.m-screen.ah .ah-tkname:focus-visible { outline: 2px solid var(--acc-bg); outline-offset: 2px; }
+.m-screen.ah :is(.ah-tkline, .ah-tkpad.l) { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 500 var(--tk3)/1.33 var(--f-text); color: var(--tk-mute); }
+.m-screen.ah .ah-tkline .ah-tkl { flex: 1 1 auto; min-width: 0; }
+.m-screen.ah .ah-tkline .ah-tkr { flex: none; white-space: nowrap; color: var(--tk-ink); }
+.m-screen.ah .ah-tkline.ah-tkone { display: flex; align-items: center; gap: 5px; overflow: hidden; margin-right: 0; padding-right: 3px; white-space: nowrap; font-size: var(--tk3); letter-spacing: -.02em; color: var(--tk-ink); }
+.m-screen.ah .ah-tkline.ah-offergain { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; vertical-align: baseline; }
+.m-screen.ah .ah-tkcompare { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.m-screen.ah .ah-tkpoints { flex: none; margin-left: auto; }
+.ah-tkobjective {
+  color: var(--tk-mute);
+  font-weight: 600;
+}
+.ah-scorehelp .ah-tkobjective {
+  color: var(--muted);
+}
+.m-screen.ah .ah-scoreinfo { position: relative; flex: none; display: inline-grid; place-items: center; width: 14px; height: 14px; margin: 0; padding: 0; border: 1.25px solid currentColor; border-radius: 50%; background: var(--tk-paper); color: var(--tk-ink); font: 700 11px/1 var(--f-text); }
+.m-screen.ah .ah-scoreinfo::before { content: ""; position: absolute; inset: -14px 0 -14px -29px; }
+.ah-scorehelp { padding: 0 16px 24px; color: var(--ink); }
+.ah-scorehelp > p { margin: 12px 0 0; font: 400 var(--t-body)/1.45 var(--f-text); }
+.m-screen.ah .ah-tkline .xp, .m-screen.ah .ah-tkline .xp-u, .m-screen.ah .ah-tkline .xp-g { color: var(--tk-xp); font-weight: 600; }
+/* (a loss in the muted ink at the line's weight, never the gain's blue; books review 2026-11-08) */
+.m-screen.ah .ah-tkline .xp-g.neg, .m-screen.ah .ah-tkline .xp-g.neg + .xp-u { color: var(--tk-mute); font-weight: 500; }
+/* the row under the buttons: the take-back, Reset all weeks, Bring in a player, Play a chip, all alike (no "·" between:
+   a wrapped row began with one; design_1109a's art director) */
+/* (one line kept when it has no link, as every row of the card: screen-ticket.js cardRows; its 20 px the line's, its padding
+   on top (content-box): border-box it was 20 px with the padding, no line; owner, 2026-11-09, "why card size changing") */
+.m-screen.ah .ah-tklinks { --tk-link-line: 20px; --tk-link-gap: 2px; display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: var(--tk-link-gap); box-sizing: content-box; min-height: var(--tk-link-line); padding: 8px 14px 10px; font: 500 var(--tk3)/var(--tk-link-line) var(--f-text); }
+/* (two groups, the take-backs and the doors, each kept whole: four links are wider than the card at 393 px, so the doors go
+   under the take-backs as one, never "Play a chip" alone on a row) */
+.m-screen.ah .ah-tklinks > span { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 2px; min-width: 0; }  /* (a link that doesn't fit goes under, whole: Reset all weeks ran 4 px past the card at 320 px, text 23 px; lineup-reset) */
+.m-screen.ah .ah-tklinks > span:not(:has(button:not([hidden]))) { display: none; }
+.m-screen.ah .ah-rsbtn { position: relative; z-index: 1; margin: -12px 0 -10px; padding: 12px 0 10px; border: 0; background: none; color: var(--tk-ink); font: 500 var(--tk3)/20px var(--f-text); white-space: nowrap; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; text-decoration-color: rgb(20 23 26 / .35); }
+.m-screen.ah .ah-rsbtn[hidden] { display: none; }
+/* (the words alone: a ring round its tall tap area ran over the lines above and under it) */
+.m-screen.ah .ah-rsbtn:focus-visible { outline: none; text-decoration: underline; }
+/* (each sign says its one meaning: back a step, or take a swap back; Reset all weeks wears none, its words and red say it) */
+.m-screen.ah .ah-rsbtn.undo::before { content: "\21A9\FE0E" / ""; margin-right: 3px; font-weight: 400; text-decoration: none; display: inline-block; }
+.m-screen.ah .ah-rsbtn.undo.back::before { content: "\2190" / ""; }
+.m-screen.ah :is(.ah-tkor, .ah-tksug) .ah-door { position: relative; z-index: 1; display: inline; height: auto; min-height: 0; padding: 13px 0 10px; margin: -13px 0 -10px; border: 0; background: none; color: var(--tk-ink); font: 500 var(--tk3)/20px var(--f-text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; text-decoration-color: rgb(20 23 26 / .35); }
+.m-screen.ah :is(.ah-tkor, .ah-tksug) .ah-door::before, .m-screen.ah :is(.ah-tkor, .ah-tksug) .ah-door::after { content: none; }
+.m-screen.ah :is(.ah-tkor, .ah-tksug) .ah-door:disabled { color: var(--tk-mute); text-decoration: none; opacity: 1; }
+.m-screen.ah .ah-tkacts { position: relative; display: flex; gap: 8px; margin-top: auto; padding: 18px 14px 0; border-top: 0; }
+/* (Make the swap at the end of the transfer's row, its own width: the names take what is left; owner, 2026-11-09) */
+/* (…no taller than the names' row: at the buttons' 46 px it grew the card 21 px past its height, off a phone's screen;
+   owner, 2026-11-09, "why cards height increased so it not fit in phone") */
+/* (greyed while the card waits, as the app's other disabled controls: they looked live, a tap did nothing; journeys and
+   books review, 2026-11-08) */
+.m-screen.ah .ah-tkacts :is(.ah-alt, .ah-go):disabled { opacity: .45; cursor: default; }
+/* (a place with no button, .ah-tkpad: its size kept, so each button sits where it does on every card; card audit 2026-11-10) */
+.m-screen.ah .ah-alt, .m-screen.ah .ah-go, .m-screen.ah .ah-tkacts > .ah-tkpad { flex: 1 1 0; min-width: 0; height: calc(46rem / 17); padding: 0 8px; border-radius: 6px; font: 700 var(--tk3)/1 var(--f-text); color: var(--tk-ink); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-screen.ah .ah-alt { border: 1.5px solid var(--tk-ink); background: none; }
+.m-screen.ah .ah-go { border: 0; background: var(--tk-go); color: var(--pop-ink); }
+/* an iPhone SE's screen: the whole page in one look */
+/* (each row's shirt 7 px lower up to 720 px of height, 6 px up to 620: the card's second pair of buttons and its links row
+   fit 375 × 667 and 320 × 568, 31 and 27 px past the bottom with the pitch at its floor; owner, 2026-11-11, "pitch a bit
+   smaller"); 3 px less a row since the made card's five rows, 14 px past 375 × 667: qa-tk125 fit) */
+@media (max-height: 720px) { .m-screen.ah .ah-pitch { max-height: var(--ah-pitch-fit); } .m-screen.ah { --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px) + 24px); --ah-ticket-h: calc(204rem / 17); } .m-screen.ah .ah-pitch .pm { --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 18px); } }
+/* up to 720 px of height (the card's 204 px, above): the card's line at the "Or…" line's size and 1.25, the body's, the
+"Or…" line's and the buttons' spacing the 640 px screen's: its three-row line ("Worse than saving your free transfer.
+−1.0xP vs saving, …") had the page scroll 22 px at 375 × 667, 14 px at 390 × 712 (qa-tk79/80 fit; owner, 2026-11-09:
+"Smaller line text") */
+@media (max-height: 720px) {
+  .m-screen.ah .ah-tkbody { padding: 7px 12px 6px; }
+  .m-screen.ah .ah-tkrow { padding: 7px 0 15px; margin: -7px 0 -15px; }  /* (its tap area to the body's new top: 3 px out of the card at 393 × 702, ticket QA; its foot 3 px up too, so its centre stays where it was, off the title names' tap areas: sheet-reach at 375 × 667) */
+  .m-screen.ah .ah-tkacts { padding: 16px 12px 0; }
+  .m-screen.ah .ah-tklinks { padding: 4px 12px 6px; }  /* (a wrapped row fits 375 × 667 too: qa-tk108 fit, 1 px of scroll) */
+}
+@media (max-height: 640px) {
+  .m-screen.ah { --tk1: calc(21rem / 17); --tk2: calc(16rem / 17); --tk3: calc(14rem / 17); --tk4: calc(12rem / 17); --ah-tab-h: calc(23rem / 17); --ah-ticket-h: calc(164rem / 17); --ah-pitch-floor: calc(5 * (var(--tk4) * 1.1 + var(--tk4) * 1.2 + 16px) + 32px); }
+  .m-screen.ah .ah-pitch .pm { --pm-hlo: calc(var(--tk4) * 1.1 + var(--tk4) * 1.2 + 16px); }
+  .m-screen.ah .ah-alt, .m-screen.ah .ah-go, .m-screen.ah .ah-tkacts > .ah-tkpad { height: calc(40rem / 17); }
+}
+@media (max-width: 340px) { .m-screen.ah .pm-card .pm-pn { max-width: 66px; } }
+.m-screen.ah .ah-tick .p .xp-u { display: inline !important; margin-left: .2em; font-size: var(--tk4); font-weight: 500; }
+/* two players compared (sheets/player.js pairView): the totals table, then the line panels */
+.ps-pair { margin-top: 16px; }
+.ps-hh { border: 1px solid var(--hair); border-radius: 10px; overflow: hidden; }
+.ps-hh-r { display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: center; padding: 9px 12px; border-top: 1px solid var(--hair); font: 400 var(--t-body)/1.25 var(--f-text); }
+.ps-hh-r:first-child { border-top: 0; }
+.ps-hh-l { text-align: center; font-size: var(--t-sub); color: var(--muted); }
+.ps-hh-v { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ps-hh-v.b { justify-content: flex-end; }
+.ps-hh-v.best { font-weight: 700; color: #1f8a4c; }
+.ps-ok { font-style: normal; font-size: .85em; color: #1f8a4c; }
+.ps-pairline { margin-top: 16px; }
+/* Compare players, in the card's body under its line (screen-ticket.js compareRow): a link as the links row's, its
+   weight and ink theirs (its 700 was Show suggestion's when that sat here, 2026-11-09; card audit 2026-11-10) */
+.m-screen.ah :is(.ah-tksug, .ah-tkpad.s) { margin-top: 12px; }
+/* (Compare players and Bring in a player side by side, the links row's spacing) */
+.m-screen.ah .ah-tksug { display: flex; flex-wrap: wrap; column-gap: 14px; }
+/* (…under the buttons, the card's sides: screen-ticket.js paintTicket; owner, 2026-11-11) */
+.m-screen.ah .ah-ticket > .ah-tksug { margin: auto 0; padding: 6px 14px; border-top: 0; }  /* (the room left halved above and below it, never pressed to the line under it) */  /* (the buttons' own, above the links row's line) */
+/* (the buttons where Compare players stood: 12 px under the line, the body's 8 px foot and 4 px; the room it left, above
+   the links instead; owner, 2026-11-11, "why the space under '2 free transfers' grew") */
+.m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) { margin-top: 0; padding-top: 4px; }
+/* (Compare players and Bring in a player two buttons under the card's own, side by side as Show another | Transfer:
+   lower, a grey fill, no border, so they read as the second pair; owner, 2026-11-11, "make them two buttons like show
+   another and transfer, only a bit different") */
+.m-screen.ah .ah-ticket > .ah-tksug { gap: 8px; flex-wrap: nowrap; }
+.m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door) { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; height: calc(36rem / 17); min-height: 0; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: var(--tk-paper2); color: var(--tk-ink); font: 600 var(--tk3)/1 var(--f-text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door):disabled { color: var(--tk-mute); opacity: .6; cursor: default; }
+.m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door):focus-visible { outline: 2px solid var(--tk-ink); outline-offset: 2px; }
+@media (max-height: 720px) {
+  .m-screen.ah .ah-blockhost .ah-ticket > .ah-tksug { margin: auto 0; padding: 4px 12px; }
+  .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) { padding-top: 6px; }
+  /* (a short screen's card under its height, the second pair lower and the links row gone where it holds nothing: at
+     375 × 667 the card ran 51 px past the bottom; owner, 2026-11-11, "fit it") */
+  .m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door) { height: calc(32rem / 17); }
+  .m-screen.ah .ah-ticket > .ah-tklinks:not(:has(button:not([hidden]))) { visibility: hidden; }
+}
+@media (max-height: 640px) {
+  .m-screen.ah .ah-blockhost .ah-ticket > .ah-tksug { margin: auto 0; padding-block: 2px; }  /* (not the body row's 6 px top: below)*/
+  .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) { padding-top: 0; }
+  /* (…and the card's height that content's: 164 px with the pitch at its floor, three tabs and the head ran 11 px past
+     568) */
+  .m-screen.ah { --ah-ticket-h: calc(162rem / 17); --ah-stack-gap: 4px; }
+  /* (a short screen's card under its height: the two pairs lower, the links row closer, and gone where it holds
+     nothing; at 320 × 568 the card ran 55 px past the bottom with the pitch at its floor; owner, 2026-11-11, "fit it") */
+  .m-screen.ah .ah-ticket > .ah-tksug > :is(.ah-rsbtn, .ah-door) { height: calc(30rem / 17); }
+  .m-screen.ah .ah-ticket > .ah-tkacts:has(+ .ah-tksug) :is(.ah-alt, .ah-go, .ah-tkpad) { height: calc(36rem / 17); }
+  .m-screen.ah .ah-ticket > .ah-tklinks { padding: 2px 12px 4px; }
+  .m-screen.ah .ah-weekpicker :is(.ah-tick[data-gw], .ah-pageweeks) { height: 2rem; }
+  .m-screen.ah .ah-rail, .m-screen.ah .ah-ticks { min-height: 0; }
+}
+/* (a row this state of the card has none of, its height kept: screen-ticket.js cardRows) */
+.m-screen.ah .ah-tkpad { visibility: hidden; }
+/* (a transfer's Compare players link under its line, v1.3.217: the card 2.8 px past the bottom at 320 × 568; qa-tk116 ticket) */
+@media (max-height: 640px) { .m-screen.ah :is(.ah-tksug, .ah-tkpad.s) { margin-top: 6px; } }
+
+/* Local Dev mode: the live decision trace beside the planner. */
+.ah-diagnostics { position: fixed; top: 0; right: 0; bottom: 0; width: 360px; box-sizing: border-box; overflow: auto; padding: 20px; border-left: 1px solid var(--hair); background: var(--surface); color: var(--ink); font: 13px/1.5 var(--f-text); z-index: 30; }
+.ah-diagnostics header { margin-bottom: 20px; }
+.ah-diagnostics h2 { font-size: 19px; margin: 0; }
+.ah-diagnostics header span { color: var(--muted); }
+.ah-diagnostics section { border-top: 1px solid var(--hair); padding: 12px 0; }
+.ah-diagnostics h3 { font-size: 14px; margin: 0 0 8px; }
+.ah-diagnostics p { margin: 6px 0; overflow-wrap: anywhere; }
+.ah-diagnostics summary { cursor: pointer; padding: 6px 0; }
+.ah-diagnostics pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.5 ui-monospace, monospace; }
+@media (min-width: 900px) { body.has-diagnostics .m-app { left: calc((100% - 360px) / 2); width: min(calc(100vw - 384px), var(--col-w)); } }
+@media (max-width: 899px) {
+  .ah-diagnostics { top: auto; bottom: 0; width: min(360px, 100vw); max-height: 70svh; padding: 10px 16px; border: 1px solid var(--hair); }
+  .ah-diagnostics header { margin: 0; cursor: pointer; }
+  .ah-diagnostics:not(.expanded) { display: none; }
+}
+.ah-diagnostics header button { border: 0; padding: 0; background: none; text-align: left; color: inherit; }
+
+.m-screen.ah .ah-history .ah-tick .g { color: var(--tk-mute); font-weight: 500; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) { container-type: inline-size; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-tick[data-gw] { min-width: 0; width: max(3rem, calc((100cqw - 4px) / 6)); border-radius: 10px; }
+.m-screen.ah .ah-railwrap .ah-tick[data-gw] > :not(.g) { display: none; }
+.m-screen.ah .ah-history:not(:empty) { padding-inline-start: 2px; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-rail { flex: none; min-width: 0; padding-inline: 0 2px; }
+.m-screen.ah .ah-railwrap:has(.ah-history > button) .ah-ticks { grid-auto-columns: auto; }
+
+.m-screen.ah .ah-historyfacts { min-width: 0; font-variant-numeric: tabular-nums; }
+.m-screen.ah .ah-recapstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; margin: auto 0 0; padding: 8px 14px 10px; border-top: 1px solid var(--hair); font: 500 var(--tk3)/1.33 var(--f-text); }
+.m-screen.ah .ah-recapstats dt { color: var(--tk-mute); font-size: var(--tk4); }
+.m-screen.ah .ah-recapstats dd { margin: 0; }
+.m-screen.ah .ah-recaprank { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4em; }
+.m-screen.ah .ah-recaprank > span { white-space: nowrap; font-size: var(--tk4); }
+.m-screen.ah .ah-recaprank .gain { color: var(--gain); }
+.m-screen.ah .ah-recaprank .loss { color: var(--loss); }
+.m-screen.ah .ah-recapstats:empty { display: none; }
+
+.m-screen.ah .ah-blockhost > .ah-ticket { overflow-y: auto; touch-action: pan-y; }
+.m-screen.ah .ah-blockhost > .ah-ticket > * { flex-shrink: 0; }
+
+/* An empty action row uses only the space left after the decision. */
+.m-screen.ah .ah-blockhost > .ah-ticket:not(.ah-awaiting-suggestion) > .ah-tkacts:has(> .ah-tkpad:only-child) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+@media (max-height: 640px) { .m-screen.ah .ah-tkhead:has(.ah-tkmine) { font-size: var(--tk3); line-height: 1.33; } }
+
+/* Anchor the action rows for both the opening card and its suggestion. */
+.m-screen.ah .ah-ticket:is(:has(> .ah-tkacts > button), .ah-awaiting-suggestion):has(> .ah-tksug) {
+  display: grid;
+  grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr);
+  & > .ah-tkbody { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding-block: 4px; }
+  & .ah-tkbody > :not(.ah-tktitle), & .ah-tkdecision { flex: none; }
+  & .ah-tktitle { min-height: 0; align-items: stretch; margin-block: 2px; }
+  & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tktitle { margin-block-start: auto; }
+  & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tkbody > :last-child { margin-block-end: auto; }
+  & .ah-tkhead { min-height: 0; }
+  & .ah-tkhead:has(.ah-tkmine) { display: flex; flex-direction: column; }
+  & .ah-tkmine { min-height: 1lh; line-height: 1.15; overflow-y: auto; }
+  & > :is(.ah-tkacts, .ah-tksug) { margin-block: 0; padding-block: clamp(2px, 1svh - 4px, 6px); }
+  & > .ah-tksug:has(> :is([data-row^="tk:compare:"], [data-row^="tk:vs:"]):only-child)::after { content: ""; flex: 1 1 0; padding-inline: 8px; }
+  /* The history and chip links can wrap during a solve. Reserve both lines so the buttons stay put. */
+  & > .ah-tklinks {
+    align-content: flex-start;
+    min-height: calc(2 * var(--tk-link-line) + var(--tk-link-gap));
+    padding-block: clamp(2px, 1svh - 4px, 6px);
+  }
+}

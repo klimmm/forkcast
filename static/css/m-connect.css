@@ -1,0 +1,111 @@
+/* ------------------------------------------------------------------ pull to refresh */
+
+.m-ptr { position: absolute; left: 50%; top: calc(var(--safe-top) + 4px); z-index: 58; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--surface); box-shadow: 0 0 0 1px var(--hair);
+  opacity: 0; transform: translateY(-40px); pointer-events: none; }
+.m-ptr i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--track); border-top-color: var(--acc-bg); }
+.m-ptr.ready i, .m-ptr.busy i { animation: m-spin .8s linear infinite; }
+
+/* ------------------------------------------------------------------ gate: Connect, first load (app.js showConnect)
+A light page in document order (DESIGN_V2 §3): "Forkcast" in plain 22/700, the promise, the field, Find my team, the
+ID link, what it costs, Recent, About Forkcast (m-why.css), the not-affiliated line at the foot. The form sits at the
+top: no keyboard lift */
+
+.m-gate {
+  position: absolute; inset: 0; z-index: 150; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  display: flex; flex-direction: column; align-items: stretch; gap: 0; color: var(--ink);  /* .m-gate.loading: not app.css .loading's row */
+  padding: calc(var(--safe-top) + 30px) var(--gutter) calc(max(var(--safe-bot), var(--kb, 0px)) + 16px);
+  background: var(--bg); transition: opacity var(--dur) var(--ease);
+}
+.m-gate[hidden] { display: none; }
+.m-gate.gone { opacity: 0; pointer-events: none; }
+.m-wordmark h1 { margin: 0; font: 700 var(--t-title)/1.2 var(--f-text); letter-spacing: 0; color: var(--ink); }
+.m-legal { margin-top: auto; padding-top: 24px; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); }
+.m-form { margin-top: 24px; }
+.m-form label, .m-label { display: block; margin-bottom: 6px; font: 600 var(--t-sub)/1.3 var(--f-text); color: var(--ink-2); }
+.m-field {
+  display: block; width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); outline: none;
+  background: var(--surface); color: var(--ink); caret-color: var(--acc-bg);
+  font: 400 var(--t-body)/1.3 var(--f-text); font-variant-numeric: tabular-nums;
+}
+/* a field is never under 16 px: iOS zooms the page to a smaller one on focus */
+.m-app input, .m-app textarea { font-size: max(16px, 1em); }
+.m-field::placeholder { color: var(--muted); }
+.m-field:focus { border-color: var(--acc-bg); box-shadow: 0 0 0 1px var(--acc-bg); }
+.m-field.bad { border-color: var(--loss); box-shadow: 0 0 0 1px var(--loss); }
+.m-where { display: inline-block; align-self: flex-start; margin-top: 8px; border: 0; background: none; padding: 4px 0; color: var(--acc); font: 600 var(--t-body)/1.3 var(--f-text); }
+.m-err { margin-top: 10px; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--loss); display: flex; align-items: center; gap: 10px; }
+.m-err:empty { display: none; }
+.m-err.warn { color: var(--lean); }
+.m-err button { flex: none; height: 28px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-btn); background: var(--surface); color: var(--ink); font: 600 var(--t-sub)/1.3 var(--f-text); }
+/* Recent (picker.js): a grey section header, then full-width rows between hairlines: the team, manager · ID under it,
+its points on the right */
+.m-recent { margin: 28px calc(-1 * var(--gutter)) 0; }
+.m-recent[hidden] { display: none; }
+.m-recent-h { margin: 0; padding: 0 var(--gutter) 7px; font: 600 var(--t-sub)/1.3 var(--f-text); color: var(--ink-2); }
+.m-recent-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 11px var(--gutter);
+  border: 0; border-top: 1px solid var(--hair); border-radius: 0; background: var(--surface); text-align: left; color: var(--ink); font: 400 var(--t-body)/1.3 var(--f-text); }
+.m-recent-row:last-child { border-bottom: 1px solid var(--hair); }
+.m-recent-row:active { background: var(--track); }
+.m-recent-t { min-width: 0; }
+.m-recent-t b { display: block; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-recent-t small { display: block; margin-top: 1px; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-recent-pts { font-weight: 600; }
+.m-sheet .m-recent { margin-top: 24px; }  /* Switch team: the same list under its Find my team */
+.m-go { margin-top: 10px; }
+.m-form { display: flex; flex-direction: column; }
+.m-go .m-primary { margin-top: 0; }
+/* while the suggestions show, picking one is the way on (Enter too): the button steps aside */
+.m-gate:has(.m-tp-list:not([hidden])) .m-go { opacity: 0; pointer-events: none; }
+
+/* team picker (picker.js: Connect and Switch team): a combobox and its listbox of teams */
+.m-tp { position: relative; }
+.m-tp-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: min(236px, 36vh); overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); }
+.m-tp-list[hidden] { display: none; }
+.m-tp-opt { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; align-items: center; min-height: 52px; padding: 6px 10px; cursor: pointer; }
+.m-tp-opt + .m-tp-opt { box-shadow: inset 0 1px 0 var(--hair); }
+.m-tp-opt[aria-selected="true"], .m-tp-opt:active { background: var(--track); }
+.m-tp-flag { grid-row: span 2; font-size: var(--t-title); line-height: 1; text-align: center; }
+.m-tp-name { font: 400 var(--t-body)/1.3 var(--f-text); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-tp-name b { font-weight: 600; color: var(--ink); }
+.m-tp-sub { font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-tp-msg { margin-top: 8px; font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--ink-2); }
+.m-tp-msg:empty { display: none; }
+.m-tp-msg.ok { color: var(--clear); }
+.m-tp-msg.warn { color: var(--lean); }
+.m-tp-msg.bad { color: var(--loss); }
+.m-tp-msg.quiet { color: var(--muted); }
+.m-tp-nw { white-space: nowrap; }
+.m-tp-where { position: relative; border: 0; background: none; padding: 0; color: var(--acc); font: inherit; }
+.m-form:has(.m-tp-where) .m-where { display: none; }  /* Connect's own link: the message has it then */
+/* Where do I find my ID? (app.js whereSheet): the address with the ID marked */
+.m-idurl { margin-top: 12px; padding: 12px; border-radius: var(--r-ctl); background: var(--track); font: 400 var(--t-body)/1.3 var(--f-text); overflow-wrap: anywhere; }
+.m-idurl b { padding: 1px 4px; border-radius: var(--r-sm); background: var(--acc-bg); color: var(--acc-ink); }
+.m-idnote { margin-top: 10px; }
+.m-tp-where::before { content: ""; position: absolute; inset: -12px -4px; }
+.m-go .m-foot { text-align: center; margin-top: 8px; }
+.m-note { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--surface); font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--ink-2); }
+.m-note b { color: var(--ink); }
+
+/* first load (app.js firstLoad): the form stays (dimmed, inert); one line "Planning GW6–9" and a thin green bar */
+.m-gate.loading :is(.m-recent, .m-where, .m-err, .m-tp-msg, .m-tp-list) { display: none; }
+.m-gate.loading .m-form { pointer-events: none; }
+.m-gate.loading .m-go .m-primary { opacity: .55; }
+.m-prog { margin-top: 24px; }
+.m-prog:empty { display: none; }
+.m-prog-t { font: 400 var(--t-body)/1.3 var(--f-text); color: var(--ink-2); }
+.m-prog-t.warn { margin-top: 8px; color: var(--warn-ink); font-weight: 600; }  /* amber is --muted's lightness (L* 42 vs 43): the weight carries it */
+.m-prog-t.m-prog-slow { margin-top: 8px; }
+.m-bar { height: 4px; width: 100%; margin-top: 8px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.m-bar i { display: block; height: 100%; width: 0; background: var(--acc-bg); transition: width .3s var(--ease); }
+/* the wait's lines (app.js factPanel; design study 1027a): a quiet panel in the page's paper and ink, two lines at
+most, its number bold, the same height whatever it says. On Connect under the bar, its room kept from the tap on */
+/* (design study 1028c): no box: the words on the page's own ground in the header's type (.ah-gwline's 13/400 ink), the
+number 700 at --t-body; weight, not a hue, since blue = forecast, green = action, red = loss */
+.m-facts { display: flex; align-items: center; box-sizing: border-box; height: calc(2 * 1.3 * var(--t-sub) + 12px); padding: 0; color: var(--ink); font: 400 var(--t-sub)/1.3 var(--f-text); pointer-events: none; }
+.m-facts p { margin: 0; }
+.m-facts b { font-weight: 700; font-size: var(--t-body); }
+.m-facts[hidden] { display: none; }
+.m-prog .m-facts { margin-top: 16px; }
+.m-prog .m-facts[hidden] { display: flex; visibility: hidden; }

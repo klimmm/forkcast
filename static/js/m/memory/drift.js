@@ -3,22 +3,13 @@
 import * as E from '../../plan/engine.js';
 import { COPY, planFromRoad, compare as compareIn, OUT, statusText } from '../calls.js';
 import { chipName, fmt, statusInfo } from '../../ui.js';
-import {
-  EPS,
-  clone,
-  composePins,
-  frozenWeeks,
-  ids,
-  num,
-  pinRoad,
-  refusedMoves,
-  splitItems,
-  squadKey,
-  thawPin,
-  weekAt,
-} from './pins.js';
+import { EPS, clone, composePins, ids, num, pinRoad, refusedMoves, splitItems, squadKey, weekAt } from './pins.js';
+import { thawPin, frozenWeeks, sinceText } from './frozen-pins.js';
 import { idleRules, ruleText, rulesBroken } from './values.js';
 import { solveGap } from '../api.js';
+import { sigOf } from './road-fit.js';
+
+export { sigOf } from './road-fit.js';
 
 // ================================================================ legality and drift (§7.7)
 
@@ -78,19 +69,6 @@ export function legality(cctx, evaluation, pinList = []) {
 const sameSquads = (a, b) =>
   a.gws.length === b.gws.length &&
   a.gws.every((s, i) => [...s.squad].sort().join() === [...(b.gws[i]?.squad || [])].sort().join());
-
-/** When your plan was made, in local time, for "Since …" (F1): "10:23" today, "yesterday 18:05", else "Tue 18:05". */
-export function sinceText(epoch, now = Date.now()) {
-  const ms = Number(epoch) * (Number(epoch) > 1e12 ? 1 : 1000);
-  if (!Number.isFinite(ms)) return 'your last plan';
-  const d = new Date(ms);
-  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const day0 = (t) => new Date(t).setHours(0, 0, 0, 0);
-  const days = Math.round((day0(now) - day0(ms)) / 864e5);
-  if (days === 0) return hm;
-  if (days === 1) return `yesterday ${hm}`;
-  return `${new Intl.DateTimeFormat('en-GB', { weekday: 'short' }).format(d)} ${hm}`;
-}
 
 /**
  * How two plans' squads part over the window, biggest first: [{id, kind: 'keep' (the new best keeps a player yours
@@ -398,8 +376,6 @@ export const solvedKey = (version, values) => {
       .map((k) => [k, v[k]]),
   )}`;
 };
-export const sigOf = (c) =>
-  `${c.must_have}|${c.exclude}|${JSON.stringify(c.hits)}|${JSON.stringify(c.chips)}|${c.cash}${c.lookahead != null ? `|lookahead:${c.lookahead}` : ''}${c.hitCost != null ? `|hitCost:${c.hitCost}` : ''}${c.not_for ? `|notfor:${c.not_for}` : ''}${c.rolls.length ? `|roll:${c.rolls.join(',')}` : ''}${Object.keys(c.caps ?? {}).length ? `|cap:${JSON.stringify(c.caps)}` : ''}`;
 /** A road as the stored plan: its weeks, the values it was solved for, its objective (the planner's own count:
  *  calls.plannerOf), its weeks' own windows (calls.windowGap), the scale by horizon those are on (k_h, api/scale.py
  *  road; engine.objectiveOf atAnchor puts it back on GW A's scale) and its planner's own hits per GW (road.planner:

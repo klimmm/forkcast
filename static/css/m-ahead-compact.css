@@ -1,0 +1,134 @@
+/* ------------------------------------------------------------------ the top of Ahead: one type rule
+Header → plan block (owner, 2026-10-08): the team name (--t-title); every line 15 px regular, ink for content and
+muted for the secondary part; 600 only for the numbers that matter (the window total, each week's points) and for
+green gains and links; a week tile's label and its change 13 px muted, and so the GW line under the team's name */
+.ah-gwline, .ah-gwline b, .ah-gwline .k, .ah-gwline .ah-dl { font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); }
+.ah-gwline .ah-tnum { font-weight: 600; color: var(--ink); }
+.ah-tick .g, .ah-tick .c { font: 400 var(--t-sub)/1.3 var(--f-text); color: var(--muted); text-transform: none; letter-spacing: 0; }
+.ah-tick.sel .g, .ah-tick.sel .c { color: var(--ink); font-weight: 400; }
+.ah-tick .p, .ah-tick.sel .p { font: 600 var(--t-body)/1.3 var(--f-text); color: var(--ink); }
+/* a later week's points in muted ink: provisional, re-planned each week */
+.ah-tick.pencil .p, .ah-tick.sel.pencil .p { color: var(--muted); }
+/* a week's forecast and the window's in the forecast's blue with "xP" (ui.js xpNum; owner, 2026-10-22); a later week's,
+provisional, at 400 */
+.ah-gwline .ah-tnum.xp { color: var(--xp); }
+.ah-tick.pencil .p .xp { font-weight: 400; }
+.ah-tick .p.g-loss { color: var(--loss); font-size: var(--t-body); }
+.ah-block .ah-bn b { font-weight: 400; color: var(--ink); }
+.ah-block .ah-bq2, .ah-block .ah-bq2 * { font-size: var(--t-body); line-height: 1.3; }
+/* a Wildcard or Free Hit week's line over its changes (the Week sheet, COPY.chipWeek): a second line's look, the rows'
+   inset */
+.ah-gwnote { margin: 0; padding: 8px 14px 6px; }
+
+/* design_1102b: the best move's ✕ inside its token, beside "Swap", the same height (owner, 2026-11-02: "why agree have
+large green swap button while disagree have a cross"): a 24 px ring, white on the ink, the outlined partner of the
+filled mint chip (one primary, one secondary: Material 3 buttons, emphasis); its target its own 24 x 24 box
+(WCAG 2.2 SC 2.5.8), never over the token's or the week line's */
+.ah-decks .ah-cm.tno.in { width: 24px; height: 24px; background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.ah-decks .ah-cm.tno.in::before { content: none; }
+.ah-decks .ah-cm.tno.in svg { width: 8px; height: 8px; }
+.ah-tok.mv.nox .ah-tgo { height: 24px; padding: 0 8px; border-radius: 12px; font-size: var(--t-sub); }
+.ah-tok.mv.nox { padding-right: 32px; height: 32px; padding-left: 10px; border-radius: 16px; }
+/* the band over the pitch (owner, 2026-11-02: "three routes here why they all designed differently", "it must not take
+more than two lines", "Full-width strip" picked): the week's best move, or "Rolling is best", the pitch's whole width
+above its turf (the pitch fitted under it: fitPitch), never given way (renderDecks inBand). The move whole on one line,
+"Cunha ✕ → Palmer ✕ +2.2 xP Swap": each name's ✕ the same 24 px ring (renderDecks .tx), refusing that side, the buy's
+not him, the seller's keeps him; Swap, the one primary act, filled (Material 3 buttons, emphasis); the seller's name
+shortened first; 24 px targets (WCAG 2.2 SC 2.5.8) */
+.ah-pitch.band { --ah-band: 60px; }  /* (two lines always: the pitch never moves on a GW switch; QA header, 2026-11-03) */
+/* (with nothing in the band the bar keeps its 1 px bottom border, a ticket takes it: the pitch in the same place in every
+week; QA header, 2026-11-04, 7 px lower once a rolling week's foot went) */
+.m-screen.ah > .ah-pitch.band { margin-top: calc(var(--ah-band) - 1px); }
+/* the week card (owner, 2026-11-03, design_1103c B): the bar and the band's suggestion are one week's, so they touch as
+one card, the bar its white top, the token its black foot (Johnson, Designing with the Mind in Mind, ch. 2: nearness
+makes groups); an empty band leaves the bar whole */
+.m-screen.ah:has(> .ah-pitch.band .ah-tok:is(.mv, .st.best)) .ah-blockhost > .ah-block:has(> .ah-pbar) { border-radius: 12px 12px 0 0; border-bottom: 0; }
+.m-screen.ah > .ah-pitch.band:has(.ah-tok:is(.mv, .st.best)) { margin-top: var(--ah-band); }
+/* (the bar over the ticket against it, so its button and doors keep the 3 px they reach below, their 44 px target: the
+ticket took them, leaving 41; QA chips-sheet, 2026-11-04) */
+.m-screen.ah:has(> .ah-pitch.band .ah-tok:is(.mv, .st.best)) .ah-blockhost { position: relative; z-index: 3; }
+.ah-pitch.band .ah-tok:is(.mv, .st.best) { top: calc(-1 * var(--ah-band)); left: 8px; right: 8px; max-width: none; height: auto; min-height: 52px; padding: 0 4px 0 12px; border-radius: 0 0 12px 12px; }
+.ah-pitch.band .ah-tok:is(.mv, .st.best)::before { inset: 0; }
+/* (one move one line, the tiles' height, none of the spare height around it; the pitch stays where two lines put it:
+renderDecks BAND_LEAST) */
+.ah-pitch.band .ah-tok.mv.tix:not(.multi, .lead) { min-height: 40px; }
+.ah-tok.mv.tix .ah-tn { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; gap: .3em; }
+.ah-tok.mv.tix .ah-tn > :is(.o, .i) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ah-tok.mv.tix .ah-tn > .x { padding-right: 28px; }
+/* (his name a door to his card, over his letters: renderDecks door; no look of its own, a name on the pitch's card has
+none either) */
+.ah-decks .ah-tcard { position: absolute; z-index: 3; padding: 0; border: 0; border-radius: 6px; background: none; touch-action: pan-y; }
+/* the Price change plate as FPL's pitch draws it (owner, 2026-11-04: "are price changes on pitch displayed also updated
+to fpl design", "what number fpl shows? show same"): FPL's Progress (calls.pricePlate), white in either theme, the
+status's colour filling it as far as the progress (--pm-fill: pitch.js secondPlate), the number centred over it in the
+status's ink; a locked price FPL's lock alone */
+.pm .pm-pf.bar { position: relative; background: #FFFFFF; }
+.pm .pm-pf.bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--pm-fill); background: var(--pg); }
+.pm .pm-pf.bar .pm-px { position: relative; color: var(--pg-ink, #37003C); }
+.pm .pm-pf.bar .pm-px > .icon { vertical-align: -1px; }
+.ah-tok.mv.tix .ah-tn > .o { flex: 0 1 auto; font-weight: 400; color: var(--ink-2); }
+.ah-tok.mv.tix .ah-tn > .i { flex: 0 0 auto; }
+/* a comma after a name's mark, the gap before it taken back: "Ajer 🔓, Van Hecke 🔓" (owner, 2026-11-03) */
+.ah-tok.mv.tix .ah-tn > .c { margin-left: -.3em; }
+.ah-tok.mv.tix > .ah-tnum { margin-left: auto; }
+.ah-tok.mv.tix .ah-tgw { margin-left: .3em; font-size: var(--t-sub); font-weight: 400; color: var(--muted); }
+.ah-tok.mv.tix .ah-tclose { margin-right: .4em; font-size: var(--t-sub); font-weight: 600; color: var(--ink); }
+/* a close call's Swap outlined, the act quieter where the count can't tell it from rolling */
+.ah-tok.mv.tix.close > .ah-tgo.m-swap { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+/* a plan's moves, one a line, "Gabriel → N.Williams ✕" over "Dewsbury-Hall → Rice +0.4 xP Swap" (owner, 2026-11-02:
+"it must not take more than two lines"): the band as high as they are (renderDecks --ah-band) */
+.ah-pitch.band .ah-tok.mv.tix.multi { flex-wrap: wrap; row-gap: 0; height: auto; min-height: 52px; padding-top: 2px; padding-bottom: 2px; }
+.ah-tok.mv.tix.multi > .ah-tl { display: contents; }
+.ah-tok.mv.tix.multi .ah-tn { line-height: 24px; }
+.ah-tok.mv.tix.multi .ah-tn { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+/* (its sellers and its buys each whole, on one line where they fit, the buys wrapping to the next where they don't
+   (owner, 2026-11-03, "why these on different lines"); the number and Swap after the buys where they fit, else a line
+   of their own: three buys and the number overlapped; owner, 2026-11-03) */
+.ah-tok.mv.tix.multi .ah-tn > .i { flex: 0 1 auto; }
+/* (two columns: the names on the left, centred on the band's height, one line or two as they fit; the number over
+   Swap at the end; owner, 2026-11-03, "why not centred") */
+.ah-pitch.band .ah-tok.mv.tix.multi { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.ah-tok.mv.tix.multi > .ah-tl { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: .25em; grid-column: 1; grid-row: 1 / span 2; }
+.ah-tok.mv.tix.multi > .ah-tnum { grid-column: 2; grid-row: 1; align-self: end; justify-self: end; margin-left: 0; }
+.ah-tok.mv.tix.multi > .ah-tgo { grid-column: 2; grid-row: 2; align-self: start; justify-self: end; margin-left: 0; }
+
+.ah-tok.mv.tix > .ah-tgo { height: 24px; padding: 0 10px; border-radius: 12px; font-size: var(--t-sub); font-weight: 600; }
+/* the band's seller on the pitch (renderDecks .ah-sold): framed in the band's ink with a white hairline inside, a
+frame, never the filled ink plate a player coming in has, nor red (flags, losses); one nudge as the band names him
+(owner, 2026-11-03, design_1103b "Ink frame": Johnson, Duke, Elements of Choice); none in his open place, whose own
+card is under "Keep" */
+.ah-pitch .pm .pm-card.ah-sold { border-radius: 6px; box-shadow: 0 0 0 1.5px #FFFFFF, 0 0 0 4.5px var(--sp-ink); animation: ah-sold-nudge .25s ease-out 1; }
+.ah-pitch .pm:has(.ah-place) .pm-card.ah-sold { box-shadow: none; animation: none; }
+@keyframes ah-sold-nudge { 40% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ah-pitch .pm .pm-card.ah-sold { animation: none; } }
+.ah-decks .ah-cm.tlk.tx svg { width: 8px; height: 10px; }
+.ah-decks .ah-cm.tx { z-index: 4; width: 24px; height: 24px; background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.ah-decks .ah-cm.tx::before { content: none; }
+.ah-decks .ah-cm.tx svg { width: 8px; height: 8px; }
+
+/* the ?solves=1 panel (ahead/solvelog.js): every fork solve, newest first */
+.ah-solvelog { position: fixed; left: 4px; right: 4px; bottom: 4px; z-index: 9999; max-height: 38vh; overflow: auto; padding: 6px 8px; border-radius: 8px; background: rgb(0 0 0 / .82); color: #FFFFFF; font: 11px/1.35 ui-monospace, Menlo, monospace; }
+.ah-solvelog.folded > div > div { display: none; }
+.ah-solvelog.embedded { position: static; max-height: 38vh; padding: 8px; }
+.ah-solvelog > textarea { display: block; box-sizing: border-box; width: 100%; height: 30vh; margin: 2px 0 4px; background: #111; color: #FFFFFF; font: inherit; }
+.ah-solvelog > button { float: right; margin: -2px 0 2px 8px; padding: 2px 10px; border: 1px solid rgb(255 255 255 / .5); border-radius: 6px; background: none; color: #FFFFFF; font: inherit; }
+.ah-solvelog .ah-copy-command { padding: 1px 5px; border: 1px solid rgb(255 255 255 / .5); border-radius: 4px; background: none; color: #FFFFFF; font: inherit; text-indent: 0; }
+.ah-solvelog > div > div { border-top: 1px solid rgb(255 255 255 / .12); padding: 2px 0 2px 1.2em; text-indent: -1.2em; }
+.ah-solvelog > div > .solving { color: #FFD166; }
+.ah-solvelog > div > :is(.cancelled, .error, .superseded) { color: #FF8A80; }
+
+/* the strip's answer (screen-decks.js tokensOf), two lines at one height in every week, words left (design_1105b A);
+   past text 23 px it grows and the band with it: at 28 px a fixed 52 cut both lines by 3 px */
+.ah-pitch.band .ah-tok.st.best.ah-ans { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; font-weight: 600; }
+.ah-pitch.band .ah-tok.st.best.ah-ans .ah-tw { font-weight: 400; }
+/* (row-gap: the lock and × are 24 px on a 17 px row: at 1 px the title ran 2.6 px into them) */
+.ah-pitch.band .ah-tok.mv.lead { display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content; grid-template-rows: auto auto; column-gap: 6px; row-gap: 5px; align-items: center; align-content: center; padding-top: 3px; padding-bottom: 3px; }
+.ah-pitch.band .ah-tok.mv.lead > .ah-tlead { grid-column: 1 / 3; justify-self: start; grid-row: 1; font-size: var(--t-sub); font-weight: 700; text-align: left; line-height: 1.15; white-space: nowrap; }
+.ah-pitch.band .ah-tok.mv.lead > .ah-tl { grid-column: 1; grid-row: 2; min-width: 0; overflow: hidden; }
+.ah-pitch.band .ah-tok.mv.lead > .ah-tl .ah-tn:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.ah-pitch.band .ah-tok.mv.lead > .ah-tnum { grid-column: 2; grid-row: 2; justify-self: end; margin-left: 0; white-space: nowrap; }
+.ah-pitch.band .ah-tok.mv.lead > .ah-tnum > * { flex-shrink: 1; }
+.ah-pitch.band .ah-tok.mv.lead > .ah-tgo { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+.ah-pitch.band .ah-tok.st.best.ah-ans { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 1px; align-content: center; justify-items: start; padding-top: 3px; padding-bottom: 3px; }
+.ah-pitch.band .ah-tok.st.best.ah-ans > .ah-tl { grid-row: 1; font-size: var(--t-sub); font-weight: 700; }
+.ah-pitch.band .ah-tok.st.best.ah-ans > .ah-tw { grid-row: 2; position: static; transform: none; margin: 0; text-align: left; font-size: var(--t-sub); }

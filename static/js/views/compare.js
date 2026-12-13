@@ -4,7 +4,8 @@
 import * as api from '../api.js';
 import { h, append, statusDot, statusInfo, icon, toast, fmt, fin, plural } from '../ui.js';
 import { card, segmented, loading, empty, errorCard } from '../studio/kit.js';
-import { table, lineChart, playerPicker } from '../studio/tables.js';
+import { table, lineChart } from '../studio/tables.js';
+import { playerPicker } from '../studio/player-picker.js';
 import {
   COMPARE_MAX,
   XI_TITLE,
