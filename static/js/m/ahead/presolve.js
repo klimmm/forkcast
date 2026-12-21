@@ -9,6 +9,7 @@ import { pumpAhead, stopAhead, watchPage } from './presolve-scheduler.js';
 import { AHEAD, preparedFork, rulesKey } from './presolve-state.js';
 import { addPlan } from './transfer-edits.js';
 import { rootValues } from './refusal-roads.js';
+import { coversPlanWeeks } from './plans/forks.js';
 export {
   manualSales,
   pendingSales,
@@ -54,7 +55,7 @@ export { aheadAsks, aheadWaited, pumpAhead, stopAhead } from './presolve-schedul
 export { AHEAD, PAIR, PAIR_AGAIN_MS, PAIR_HOLD_MS, PAIR_TAKES, PREP_BESIDE, pairChanged } from './presolve-state.js';
 export { tapNow, tapSpent } from './tap-budget.js';
 export { ROOT_NARROW, mayAnswer, rootStill } from './solve-constraints.js';
-import { byGain, forkFlights, forkKey, forkPump, forkRead, forkValues, planOfRoad, rollOnly } from './plans.js';
+import { byGain, forkAsk, forkFlights, forkKey, forkRead, forkValues, planOfRoad, rollOnly } from './plans.js';
 import { inkAt } from './buys.js';
 import { swapComparisons } from './plans/fork-options.js';
 import { plPays } from './pieces.js';
@@ -305,15 +306,18 @@ export function presolveSwap(ctx, P, g, pl) {
   const [take] = weekTaps(ctx, P, g, [pl]).takes;
   if (!take) return;
   const a = swapAsk(ctx, P, g, take);
-  if (
-    a &&
-    !memOf(ctx).solved(a.values) &&
-    !forkRead(a.key) &&
-    ctx.api?.solve &&
-    ctx.store.get('conn')?.state !== 'offline'
-  ) {
+  const cached = a ? forkRead(a.key) : null;
+  if (a && !memOf(ctx).solved(a.values) && cached !== 'infeasible' && !coversPlanWeeks(P, cached)) {
     // A restored suggestion may have no bundled swap. Its displayed forecast is an on-screen request.
-    forkPump(ctx, P, { key: a.key, values: a.values, gw: g, card: true, side: true, said: 'Transfer preview' });
+    forkAsk(ctx, P, {
+      key: a.key,
+      values: a.values,
+      gw: g,
+      card: true,
+      side: true,
+      transferPreview: true,
+      said: 'Transfer preview',
+    });
     return;
   }
   presolve(ctx, P, 'week', [take], { gw: g, sig: take.id, owner: take.id });
@@ -332,7 +336,7 @@ function swapKept(ctx, P, g, pl, a) {
     road = got?.weeks?.[g]?.road,
     mem = memOf(ctx);
   if (!road || !a || DRY) return;
-  if (road.weeks?.length !== P.gws.length || !P.gws.every((gw, i) => road.weeks[i].gw === gw)) return;
+  if (!coversPlanWeeks(P, road)) return;
   if (E.CHIPS.some((chip) => a.values[chip]?.some((gw) => Number(gw) > 0))) return;
   const after = P.gws.filter((x) => x > g),
     rolled = new Set(
@@ -456,7 +460,7 @@ const swapRoad = (ctx, P, g, pl) => {
   if (!mem.solved(a.values)) {
     swapKept(ctx, P, g, pl, a);
     const forecast = forkRead(a.key);
-    if (!mem.solved(a.values) && forecast?.weeks?.length)
+    if (!mem.solved(a.values) && coversPlanWeeks(P, forecast))
       mem.offer(forecast, { values: a.values, version: P.b.version });
   }
   return mem.solvedRoad(a.values);

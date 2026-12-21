@@ -15,9 +15,10 @@ export function recordDecision(P, gw, trace) {
 export const decisionOf = (P, gw) => decisions.get(P)?.get(gw);
 export const decisionReason = (t) =>
   ({
+    infeasible: 'The week plan found no feasible solution.',
+    error: 'The week plan calculation failed.',
     pending: 'The main calculation has not returned a plan.',
-    'solver-plan':
-      'Independent moves and minimal feasible groups from the week plan are compared with the best single transfer by projected gain.',
+    'solver-plan': 'Independent moves and minimal feasible groups from the week plan are compared by projected gain.',
   })[t?.reason] ?? 'No decision trace is available for this card.';
 export function showDiagnostics(ctx, P, w, data) {
   showView(ctx, { kind: 'card', P, w, data, trace: data.playerChoice ? null : decisionOf(P, w.gw) });

@@ -9,6 +9,7 @@ import { FORK_MAX, PLACE_ALTS, SQUAD_CHIPS, earlyOf, movesSig, placesAsked, sugg
 import { fitsAt, forkKey, rebought } from './choice-fit.js';
 import { forkRead, forkValues, measurePlan, planOfRoad, takenBy } from './forks.js';
 import { wildcardRollAvailable } from './fork-options.js';
+import { answersSales, pendingSales } from '../suggestion-visibility.js';
 import { transferGroups } from './groups.js';
 
 export function choiceCandidates(ctx, P, g, { w, peek, prep, d0, before, mine, asIs, chipMine }) {
@@ -101,12 +102,13 @@ export function choiceCandidates(ctx, P, g, { w, peek, prep, d0, before, mine, a
   });
   const keeps = (c) => now.every((y) => c.moves.some((m) => sameMove(m, y)));
   const groupOf = (gr) => gr.reduce(plus, { moves: now, chips: {} });
+  const requiredSales = pendingSales(P, g);
   const groups = new Map(),
     split = new Map();
   const classify = (k, c) => {
     const adds = unmade(c);
     if (chipMine || adds.length < 2 || Object.keys(c.chips).length || !keeps(c)) return;
-    const viable = transferGroups(adds, (gr) => fitsAt(ctx, P, g, groupOf(gr), d0));
+    const viable = transferGroups(adds, (gr) => answersSales(requiredSales, gr) && fitsAt(ctx, P, g, groupOf(gr), d0));
     groups.set(k, viable);
     if (!viable.some((gr) => gr.length === adds.length)) split.set(k, viable);
   };

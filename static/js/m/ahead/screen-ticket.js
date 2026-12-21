@@ -1,20 +1,13 @@
 // screen.js mount: the week's ticket: one decision, one line, two buttons (owner, 2026-11-05: "either i transfer, or refuse
 // and see another suggestion"; "stop wasting space on useless crap"; design_1105f prototype/ticket.html)
 
+import { HIT_COST } from '../../plan/engine.js';
 import { fill, fmt, h, plural, xpNum } from '../../ui.js';
 import { CHIPS_OFF, COPY } from '../calls.js';
 import { choosing, previousChoice } from './buys.js';
-import { freeTransfersLeft } from './core.js';
+import { freeTransfersLeft, MINUS } from './core.js';
 import { cardUndo, removeRule, takingBack, tickWas } from './edits.js';
-import {
-  pendingSales,
-  pinOfMove,
-  undoLastTransfer,
-  showingAt,
-  showSuggestion,
-  showTransfer,
-  tappedSuggestion,
-} from './presolve.js';
+import { pinOfMove, undoLastTransfer, showingAt, showSuggestion, showTransfer, tappedSuggestion } from './presolve.js';
 import { fitNum } from './pitch-layout.js';
 import { MOVE_KINDS } from './rule-views.js';
 import { cardRows, lineRow, movesWords } from './screen-ticket-content.js';
@@ -67,7 +60,7 @@ export function ticketPart(V) {
     const block = strip.querySelector(':scope > .ah-ticket'),
       waited = S.cardWait;
     S.cardWait = null;
-    block?.classList.remove('ah-chip-ready');
+    block?.classList.remove('ah-chip-ready', 'ah-suggestion-failed');
     if (!block || !w) {
       if (waited != null) V.paintWait();
       return;
@@ -94,15 +87,12 @@ export function ticketPart(V) {
     // did; the left button where the card has nothing else there, a word beside Reset all weeks where it does (owner,
     // 2026-11-05, "why no undo button")
     const who = choosing(ctx, P, g);
-    const sales = pendingSales(P, g);
     const asked = tappedSuggestion(P, g);
     const refused = P.pins.findLast((p) => Number(p.gw) === g && (p.kind === 'notfor' || (asked && p.fromSuggestion)));
     const swaps = M?.sq ? 0 : w.moves.filter((m) => pinOfMove(P, { ...m, gw: g })).length,
       last = cardUndo(ctx, g);
     // (a transfer Show a transfer drew: its Previous back to the plan's card)
-    const best = tk.find(
-        (t) => t.matches('.mv.lead') && sales.every((p) => t.move?.e.adds.some((m) => m.out === Number(p.player))),
-      ),
+    const best = tk.find((t) => t.matches('.mv.lead')),
       ans = tk.find((t) => t.matches('.ah-ans'));
     // (Show a transfer with none to show, every row gone: the plan's card, no wait and no button that does nothing)
     const none = !best && !!ans && showingAt(P, g) && !!M?.settled && !M.shownOut;
@@ -177,20 +167,26 @@ export function ticketPart(V) {
             V.schedule();
           })
         : null;
-    const { title, line, left, right, awaitingSuggestion, after, offerState } = ticketState(V, P, w, M, {
-      g,
-      next,
-      off,
-      block,
-      btn,
-      onward,
-      who,
-      asked,
-      refused,
-      best,
-      ans,
-      showing,
-    });
+    const { title, line, left, right, awaitingSuggestion, suggestionFailed, after, offerState } = ticketState(
+      V,
+      P,
+      w,
+      M,
+      {
+        g,
+        next,
+        off,
+        block,
+        btn,
+        onward,
+        who,
+        asked,
+        refused,
+        best,
+        ans,
+        showing,
+      },
+    );
     // Keep the week's buttons through repaints so a solve landing cannot take their taps.
     if (S.doors?.g !== g || S.doors.editable !== P.editable) {
       const bring = bringDoor(P, g),
@@ -234,7 +230,11 @@ export function ticketPart(V) {
         h(
           'span.ah-tkx.m-num',
           null,
-          w.ft == null ? null : h('span.ah-tkf', { title: 'Free transfers left' }, `${freeTransfersLeft(w)}FT`),
+          w.hits
+            ? h('span.ah-tkf', { title: 'Transfer points deducted' }, `${MINUS}${HIT_COST * w.hits}`)
+            : w.ft == null
+              ? null
+              : h('span.ah-tkf', { title: 'Free transfers left' }, `${freeTransfersLeft(w)}FT`),
           w.bank == null ? null : h('span.ah-tkb', { class: { neg: w.bank < -1e-9 } }, fmt.money(w.bank)),
           was ? h('s.ah-was', { 'aria-hidden': 'true' }, was) : null,
           xpNum(fmt.pts(w.points, 1)),
@@ -250,6 +250,7 @@ export function ticketPart(V) {
     fitRows(block);
     const sug = block.querySelector(':scope > .ah-tkbody .ah-tksug');
     block.classList.toggle('ah-awaiting-suggestion', awaitingSuggestion);
+    block.classList.toggle('ah-suggestion-failed', suggestionFailed);
     if (bring) bring.disabled = awaitingSuggestion || !P.editable;
     const bringBy = sug ? bring : null;
     if (bringBy) sug.append(bringBy);

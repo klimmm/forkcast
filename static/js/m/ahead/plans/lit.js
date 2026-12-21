@@ -7,6 +7,7 @@ import { chipBackOf } from '../edits.js';
 import { owedAt, paysBack, rollingAt, showingAt, yoursTakenBack } from '../presolve.js';
 import { plPays, squadWeek } from '../pieces.js';
 import { SQUAD_CHIPS } from './suggest.js';
+import { answersSales, pendingSales } from '../suggestion-visibility.js';
 import { litEdges } from './choices.js';
 
 export { fitOf, fitsAt, forkKey, rebought } from './choice-fit.js';
@@ -63,6 +64,7 @@ export function weekBest(P, w, M, D, toks = []) {
   const g = w.gw;
   if (!M.settled) return null;
   const can = litCan(P, w);
+  const sales = pendingSales(P, g);
   // (the 2026-10-18 bars, `early`, no part of it: the solver's move lights whatever they say; owner, 2026-11-02)
   const ok = (pl) => !pl.refRow && !pl.placeOnly;
   // (Show a transfer's by the number the card shows, each swap solved first: the solver's order put +0.7 before +1.0;
@@ -75,7 +77,7 @@ export function weekBest(P, w, M, D, toks = []) {
   const moves = M.plans.filter(
     (pl) =>
       ok(pl) &&
-      can(pl) &&
+      (sales.length ? pl.state === 'ready' && answersSales(sales, planBack(P, g, pl).adds) : can(pl)) &&
       (!pl.forced || (!waits && pl.gain > -Infinity)) &&
       placesOf(D, pl).length &&
       !placesOf(D, pl).some((d) =>
@@ -95,6 +97,7 @@ export function weekBest(P, w, M, D, toks = []) {
       ok(pl) &&
       pl.state === 'ready' &&
       !rollOnly(pl) &&
+      !sales.length &&
       !!pl.choice.chips?.[g] &&
       pl.cmp.delta > (move?.cmp.delta ?? 0),
   );
@@ -191,13 +194,14 @@ export function decksOf(P, w, M) {
     if (!by.has(a)) by.set(a, { a, mine: false, rank, entries: [] });
     by.get(a).entries.push(e);
   };
+  const sales = pendingSales(P, g);
   M.plans.forEach((pl, i) => {
     // (no Wildcard or Free Hit on the pitch: owner, 2026-10-27; Chips… and the Week sheet offer them)
     if (SQUAD_CHIPS.has(pl.choice.chips?.[g])) return;
     const { chipNow, adds, taken, lost, gone, rolls } = planBack(P, g, pl);
     if (chipNow || (!adds.length && !taken.length)) toks.push(pl);
     else if (adds.length) {
-      if (benchOnly(g, pl, adds) && !pl.forced) return;
+      if (benchOnly(g, pl, adds) && !pl.forced && !(sales.length && answersSales(sales, adds))) return;
       for (const m of adds) {
         const pair = adds
           .filter((x) => x !== m)

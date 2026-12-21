@@ -1013,6 +1013,15 @@ bottom ones rounded */
 /* "SUN A 4.2" fits a 56 px card; a wider pair (a DGW's two fixtures) puts the fixture on a line of its own over the
 points (pitch.js fitFixtures), then ellipsises the fixture, never the points */
 .pm .pm-fx { min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; }
+.pm .pm-pf.pm-live {
+  --plate-2-ink: #134e4a;
+  background: #99f6e4;
+  color: var(--plate-2-ink);
+}
+.pm .pm-pf.pm-upcoming {
+  background: var(--plate);
+  color: var(--plate-ink);
+}
 .pm .pm-pf.two { flex-direction: column; align-items: center; gap: 0; height: calc(2 * var(--pm-plate)); }
 .pm .pm-pf.two .pm-fx { max-width: 100%; }
 .pm .pm-card:has(.pm-pf.two) { --pm-tile: var(--pm-tile-two); }
@@ -1495,6 +1504,7 @@ render): what it changed takes one tint that fades within --dur, nothing under R
 
 .m-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity var(--dur) var(--ease); }
 .m-scrim.on { opacity: 1; }
+.m-sheet-control { position: relative; }
 .m-sheet {
   position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% - var(--safe-top) - 6px);
   display: flex; flex-direction: column; border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none;
@@ -1639,6 +1649,10 @@ code or a value 600 */
 /* the Chips sheet (sheets/chips.js: .cs) has the Replace row's mark: its chip's code, filled where the week plays it */
 .cs .rs-automk { display: grid; place-items: center; border-radius: var(--r-sm); background: var(--track); color: var(--ink-2); font: 600 var(--t-cap)/1.3 var(--f-text); }
 .cs .rs-automk.on { background: var(--token); color: var(--token-ink); }
+.m-sheet.cs .m-sbody { padding-bottom: calc(var(--safe-bot) + 8px); }
+.cs .m-sh { padding-bottom: 6px; }
+.cs .rs-sub { margin-bottom: 6px; }
+.m-sheet.cs .ah-lrow { min-height: 44px; padding-block: 4px; }
 .cs .ah-lrow > * { pointer-events: none; }  /* the chip button owns the tap while its comparison updates */
 .cs .ah-lrow .nm span { white-space: normal; }  /* its fact whole ("Best week: GW10 +5.1" wraps, never cut) */
 .cs .ah-lrow .nm span[hidden] { display: none; }
@@ -1730,7 +1744,7 @@ its points on the right */
 
 /* team picker (picker.js: Connect and Switch team): a combobox and its listbox of teams */
 .m-tp { position: relative; }
-.m-tp-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: min(236px, 36vh); overflow-y: auto; overscroll-behavior: contain;
+.m-tp-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;
   border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); }
 .m-tp-list[hidden] { display: none; }
 .m-tp-opt { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; align-items: center; min-height: 52px; padding: 6px 10px; cursor: pointer; }
@@ -3489,7 +3503,7 @@ bench never grey out only pitch", "the top panel must also grey out"; .ah-pitch.
   color: #fff;
   font: 500 var(--tk4) / 1.15 var(--f-text);
 }
-.ah-pdcontrols > button {
+.ah-pdcontrols > :is(button, select) {
   position: relative;
   display: flex;
   align-items: center;
@@ -3573,7 +3587,13 @@ back the next card rises over it */
 .m-screen.ah .ah-tick[data-gw] { display: grid; place-content: center; grid-template-columns: auto; order: 0 !important; height: 2.5rem; width: auto; margin: 0; padding: 0 2px; row-gap: 2px; justify-items: center; background: transparent; border: 0; }
 .m-screen.ah .ah-railwrap > .ah-thumb { display: block; left: 0; pointer-events: none; }
 .m-screen.ah .ah-railwrap .ah-rail { background: transparent; }
-.m-screen.ah .ah-rail .ah-tick > .a, .m-screen.ah .ah-rail .ah-tick .dots { display: none; }
+/* Keep the planned chip on a second line so it fits the narrow week tabs. */
+.m-screen.ah .ah-rail .ah-tick > .a,
+.m-screen.ah .ah-rail .ah-tick .dots:not(:has(em)),
+.m-screen.ah .ah-rail .ah-tick .dots > :not(em) { display: none; }
+.m-screen.ah .ah-rail .ah-tick .g:has(.dots em) { flex-direction: column; align-items: center; gap: 1px; }
+.m-screen.ah .ah-rail .ah-tick .dots em { margin-left: 0; }
+.m-screen.ah .ah-rail .ah-tick .dots em[data-chip="bb"] { background: var(--boost); }
 .m-screen.ah .ah-rail .ah-tick.sel .g { color: var(--ink); }
 .m-screen.ah .ah-rail .ah-tick:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 /* the week's points without your transfers, struck before its own: its tab and its card alike */
@@ -3821,17 +3841,17 @@ back the next card rises over it */
 @media (max-height: 640px) { .m-screen.ah .ah-tkhead:has(.ah-tkmine) { font-size: var(--tk3); line-height: 1.33; } }
 
 /* Anchor the action rows for both the opening card and its suggestion. */
-.m-screen.ah .ah-ticket:is(:has(> .ah-tkacts > button), .ah-awaiting-suggestion):has(> .ah-tksug) {
+.m-screen.ah .ah-ticket:is(:has(> .ah-tkacts > button), .ah-awaiting-suggestion, .ah-chip-ready):has(> .ah-tksug) {
   display: grid;
   grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr);
   & > .ah-tkbody { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding-block: 4px; }
-  & .ah-tkbody > :not(.ah-tktitle), & .ah-tkdecision { flex: none; }
+  & .ah-tkbody > *, & .ah-tkdecision { flex: none; }
   & .ah-tktitle { min-height: 0; align-items: stretch; margin-block: 2px; }
   & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tktitle { margin-block-start: auto; }
   & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tkbody > :last-child { margin-block-end: auto; }
   & .ah-tkhead { min-height: 0; }
   & .ah-tkhead:has(.ah-tkmine) { display: flex; flex-direction: column; }
-  & .ah-tkmine { min-height: 1lh; line-height: 1.15; overflow-y: auto; }
+  & .ah-tkmine { line-height: 1.15; }
   & > :is(.ah-tkacts, .ah-tksug) { margin-block: 0; padding-block: clamp(2px, 1svh - 4px, 6px); }
   & > .ah-tksug:has(> :is([data-row^="tk:compare:"], [data-row^="tk:vs:"]):only-child)::after { content: ""; flex: 1 1 0; padding-inline: 8px; }
   /* The history and chip links can wrap during a solve. Reserve both lines so the buttons stay put. */
@@ -3930,8 +3950,8 @@ one in the selected look's tint and green ring, 600, with its arrow (a second ta
 .m-banner.offline .m-banner-ic { opacity: .6; }
 
 </style>
-<meta name="forkcast-release" content="v1.3.302">
-<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=b0e81ac2e9","/js/m/ahead/bring-in.js":"/js/m/ahead/bring-in.js?v=1de265ac43","/js/m/ahead/buy-plan.js":"/js/m/ahead/buy-plan.js?v=23799b95d8","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=59b201168f","/js/m/ahead/chip-evaluation.js":"/js/m/ahead/chip-evaluation.js?v=da5d84917b","/js/m/ahead/chip-prep.js":"/js/m/ahead/chip-prep.js?v=d57060a543","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=143cf7471c","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=ff3465484e","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=630bca2e55","/js/m/ahead/edits/feedback.js":"/js/m/ahead/edits/feedback.js?v=06466b4862","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=8c1091ef7e","/js/m/ahead/edits/pin-queries.js":"/js/m/ahead/edits/pin-queries.js?v=59a7a86b9d","/js/m/ahead/edits/plan-diff.js":"/js/m/ahead/edits/plan-diff.js?v=8bbc0bbae1","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=1ab6540fa1","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=e1b79950b5","/js/m/ahead/live-week.js":"/js/m/ahead/live-week.js?v=a5fffecd37","/js/m/ahead/move-impact.js":"/js/m/ahead/move-impact.js?v=b0a65d54f7","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=3623ebbd7c","/js/m/ahead/pitch-layout.js":"/js/m/ahead/pitch-layout.js?v=0546e9a1c9","/js/m/ahead/plan-estimates.js":"/js/m/ahead/plan-estimates.js?v=2625cc9279","/js/m/ahead/plan-view.js":"/js/m/ahead/plan-view.js?v=f04c43c033","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choice-candidates.js":"/js/m/ahead/plans/choice-candidates.js?v=18d0e06821","/js/m/ahead/plans/choice-comparison.js":"/js/m/ahead/plans/choice-comparison.js?v=c85c2c408c","/js/m/ahead/plans/choice-dispatch.js":"/js/m/ahead/plans/choice-dispatch.js?v=d492570df0","/js/m/ahead/plans/choice-display.js":"/js/m/ahead/plans/choice-display.js?v=3d0e0bf4d1","/js/m/ahead/plans/choice-fit.js":"/js/m/ahead/plans/choice-fit.js?v=e48a62143a","/js/m/ahead/plans/choice-rows.js":"/js/m/ahead/plans/choice-rows.js?v=ece63d16a3","/js/m/ahead/plans/choice-settling.js":"/js/m/ahead/plans/choice-settling.js?v=6a008c73e2","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=63b445f23e","/js/m/ahead/plans/fork-options.js":"/js/m/ahead/plans/fork-options.js?v=d751d7b11a","/js/m/ahead/plans/fork-wording.js":"/js/m/ahead/plans/fork-wording.js?v=8ca4d1ebf7","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=e607bce4a2","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=f97a8daa61","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c67d78e6ad","/js/m/ahead/presolve-scheduler.js":"/js/m/ahead/presolve-scheduler.js?v=3dd9b457e3","/js/m/ahead/presolve-state.js":"/js/m/ahead/presolve-state.js?v=3b7337c966","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=4351d9db48","/js/m/ahead/refusal-roads.js":"/js/m/ahead/refusal-roads.js?v=42deccd69a","/js/m/ahead/rule-views.js":"/js/m/ahead/rule-views.js?v=e578cf9f58","/js/m/ahead/screen-armband.js":"/js/m/ahead/screen-armband.js?v=f40c80c20e","/js/m/ahead/screen-baking.js":"/js/m/ahead/screen-baking.js?v=832017300f","/js/m/ahead/screen-card-marks.js":"/js/m/ahead/screen-card-marks.js?v=73200ea122","/js/m/ahead/screen-deck-plates.js":"/js/m/ahead/screen-deck-plates.js?v=1f2704f3f4","/js/m/ahead/screen-deck-tokens.js":"/js/m/ahead/screen-deck-tokens.js?v=60c653841e","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=c8e375db95","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=adca15d8a0","/js/m/ahead/screen-history.js":"/js/m/ahead/screen-history.js?v=63ff097a1d","/js/m/ahead/screen-input.js":"/js/m/ahead/screen-input.js?v=c241756663","/js/m/ahead/screen-landing.js":"/js/m/ahead/screen-landing.js?v=c9d5ca16cd","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=30d3013e42","/js/m/ahead/screen-observers.js":"/js/m/ahead/screen-observers.js?v=ce21ed9427","/js/m/ahead/screen-picker.js":"/js/m/ahead/screen-picker.js?v=68535751b9","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=76f9819f59","/js/m/ahead/screen-place-controls.js":"/js/m/ahead/screen-place-controls.js?v=75eae46aac","/js/m/ahead/screen-place-layout.js":"/js/m/ahead/screen-place-layout.js?v=4587dc9e53","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=1cd8d7823d","/js/m/ahead/screen-plan-why.js":"/js/m/ahead/screen-plan-why.js?v=cb2f7e998f","/js/m/ahead/screen-player-data.js":"/js/m/ahead/screen-player-data.js?v=f6721aa092","/js/m/ahead/screen-renderers.js":"/js/m/ahead/screen-renderers.js?v=67b93a2467","/js/m/ahead/screen-row-touch.js":"/js/m/ahead/screen-row-touch.js?v=5c384af36d","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=c6ffd27b7f","/js/m/ahead/screen-rules.js":"/js/m/ahead/screen-rules.js?v=82733ddf55","/js/m/ahead/screen-ticket-content.js":"/js/m/ahead/screen-ticket-content.js?v=b6ea0e0d52","/js/m/ahead/screen-ticket-stack.js":"/js/m/ahead/screen-ticket-stack.js?v=1127dadfb4","/js/m/ahead/screen-ticket-state.js":"/js/m/ahead/screen-ticket-state.js?v=74ca3b4029","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=b51165ec7a","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=d0aaca8488","/js/m/ahead/screen-viewport.js":"/js/m/ahead/screen-viewport.js?v=36ed0676af","/js/m/ahead/screen-wait.js":"/js/m/ahead/screen-wait.js?v=e8c109a524","/js/m/ahead/screen-week-model.js":"/js/m/ahead/screen-week-model.js?v=d1ea72bb08","/js/m/ahead/screen-week-sheet.js":"/js/m/ahead/screen-week-sheet.js?v=ba89116851","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e0ace710f5","/js/m/ahead/screen-why.js":"/js/m/ahead/screen-why.js?v=d6fedc5b58","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=5c5bc0e7a6","/js/m/ahead/solve-constraints.js":"/js/m/ahead/solve-constraints.js?v=b28a1ce274","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=81cfcb6a0f","/js/m/ahead/suggestion-visibility.js":"/js/m/ahead/suggestion-visibility.js?v=5aef37aaf0","/js/m/ahead/tap-budget.js":"/js/m/ahead/tap-budget.js?v=737e4d159b","/js/m/ahead/transfer-alternatives.js":"/js/m/ahead/transfer-alternatives.js?v=9c4bde07df","/js/m/ahead/transfer-edits.js":"/js/m/ahead/transfer-edits.js?v=3e18241525","/js/m/api-solve.js":"/js/m/api-solve.js?v=5509a8ca1c","/js/m/api-transport.js":"/js/m/api-transport.js?v=4b4087d768","/js/m/api.js":"/js/m/api.js?v=903187df0c","/js/m/app.js":"/js/m/app.js?v=243d50081e","/js/m/calls.js":"/js/m/calls.js?v=6407385a62","/js/m/calls/copy-help.js":"/js/m/calls/copy-help.js?v=f2e56d2b07","/js/m/calls/copy-week.js":"/js/m/calls/copy-week.js?v=727153e026","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=994b2147c2","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=084ce1588a","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=4bcdc32877","/js/m/fresh-squad.js":"/js/m/fresh-squad.js?v=fbe18ac4d4","/js/m/memory.js":"/js/m/memory.js?v=12a4222f97","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=952ab29e7e","/js/m/memory/edit-receipts.js":"/js/m/memory/edit-receipts.js?v=e87c96bdd2","/js/m/memory/frozen-pins.js":"/js/m/memory/frozen-pins.js?v=b4890af1d3","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=fd70b0d977","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=3d38e2fe1d","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=27c7551118","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pin-composition.js":"/js/m/memory/pin-composition.js?v=cf95a24444","/js/m/memory/pin-windows.js":"/js/m/memory/pin-windows.js?v=390a66c8db","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=2ec43923e7","/js/m/memory/road-fit.js":"/js/m/memory/road-fit.js?v=f201fc38aa","/js/m/memory/rule-text.js":"/js/m/memory/rule-text.js?v=63bc2be1ca","/js/m/memory/values.js":"/js/m/memory/values.js?v=8ab6622b4c","/js/m/picker.js":"/js/m/picker.js?v=fbf8f6d59b","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=da58664b76","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=79db14f924","/js/m/sheets/plan-settings.js":"/js/m/sheets/plan-settings.js?v=1a527d579d","/js/m/sheets/player-card.js":"/js/m/sheets/player-card.js?v=3b3064618c","/js/m/sheets/player-chart-common.js":"/js/m/sheets/player-chart-common.js?v=ea4ea869c5","/js/m/sheets/player-chart-model.js":"/js/m/sheets/player-chart-model.js?v=1b764f2e66","/js/m/sheets/player-header.js":"/js/m/sheets/player-header.js?v=f73b4de156","/js/m/sheets/player-match-chart.js":"/js/m/sheets/player-match-chart.js?v=28a441049f","/js/m/sheets/player-pair-chart.js":"/js/m/sheets/player-pair-chart.js?v=9723e1e29c","/js/m/sheets/player-stats.js":"/js/m/sheets/player-stats.js?v=a1ea2cc591","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=430334ddc0","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=3adaee0006","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why-pair-table.js":"/js/m/sheets/why-pair-table.js?v=4a2bc1cbd9","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=f23cb2fbdc","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=6294244e7c","/js/m/shell/bundle-loader.js":"/js/m/shell/bundle-loader.js?v=41c8c33753","/js/m/shell/connect.js":"/js/m/shell/connect.js?v=f320ffc419","/js/m/shell/refresh-controls.js":"/js/m/shell/refresh-controls.js?v=1fb661e4ab","/js/m/shell/router.js":"/js/m/shell/router.js?v=3822128533","/js/m/shell/screen-host.js":"/js/m/shell/screen-host.js?v=67fa5e6d30","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=b51fc29336","/js/m/shell/store.js":"/js/m/shell/store.js?v=4398d04451","/js/m/team-finder.js":"/js/m/team-finder.js?v=923fbf8903","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=1dcaabe4a9","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kit-catalog.js":"/js/plan/kit-catalog.js?v=baf69c9478","/js/plan/kits.js":"/js/plan/kits.js?v=747ca555ee","/js/plan/pitch-card.js":"/js/plan/pitch-card.js?v=f3b8bc6871","/js/plan/pitch-player-data.js":"/js/plan/pitch-player-data.js?v=7ac8af8311","/js/plan/pitch.js":"/js/plan/pitch.js?v=d3f5ae2081","/js/studio/backtest-form.js":"/js/studio/backtest-form.js?v=a92b11e8ee","/js/studio/backtest-result.js":"/js/studio/backtest-result.js?v=4a3a617b56","/js/studio/flag-control.js":"/js/studio/flag-control.js?v=e66cc50585","/js/studio/flag-values.js":"/js/studio/flag-values.js?v=0f226c2dd3","/js/studio/flags.js":"/js/studio/flags.js?v=0e91057d9b","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/line-chart.js":"/js/studio/line-chart.js?v=e07adc7ea6","/js/studio/player-picker.js":"/js/studio/player-picker.js?v=5f0602d8af","/js/studio/result-charts.js":"/js/studio/result-charts.js?v=e25f12abc4","/js/studio/result-view.js":"/js/studio/result-view.js?v=056181bb15","/js/studio/run-comparison.js":"/js/studio/run-comparison.js?v=f3084a8cd1","/js/studio/run-detail.js":"/js/studio/run-detail.js?v=05cb845ebc","/js/studio/tables.js":"/js/studio/tables.js?v=0462a93b30","/js/ui-elements.js":"/js/ui-elements.js?v=0a8e2417b8","/js/ui-interaction.js":"/js/ui-interaction.js?v=897c0d58e4","/js/ui-toast.js":"/js/ui-toast.js?v=3c4c5f7e55","/js/ui.js":"/js/ui.js?v=7fa854106a","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=3fec53e85d","/js/views/compare.js":"/js/views/compare.js?v=00bf63ee3f","/js/views/dashboard-player-cards.js":"/js/views/dashboard-player-cards.js?v=54259dc126","/js/views/dashboard.js":"/js/views/dashboard.js?v=5e0c176dcc","/js/views/data.js":"/js/views/data.js?v=b8ebf4b1db","/js/views/docs.js":"/js/views/docs.js?v=dd0fcdd380","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=ac935e231e","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=8195b612ac","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/scenarios.js":"/js/views/planner/scenarios.js?v=0046cc4bbf","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=ef589a8e98","/js/views/planner/squad-editor.js":"/js/views/planner/squad-editor.js?v=a4b5cbff12","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=047aeb7a1d","/js/views/players-table.js":"/js/views/players-table.js?v=cabf7a71fb","/js/views/players.js":"/js/views/players.js?v=bf81b3bc5e","/js/views/preview-result.js":"/js/views/preview-result.js?v=e92e58f054","/js/views/preview.js":"/js/views/preview.js?v=734d9cb0ff","/js/views/runs.js":"/js/views/runs.js?v=df168e2a6e"}}</script>
+<meta name="forkcast-release" content="v1.3.303">
+<script type="importmap">{"imports":{"/js/api.js":"/js/api.js?v=fc33831eee","/js/app.js":"/js/app.js?v=db6c95393a","/js/m/ahead.js":"/js/m/ahead.js?v=b0e81ac2e9","/js/m/ahead/bring-in.js":"/js/m/ahead/bring-in.js?v=3eb3c83ed7","/js/m/ahead/buy-plan.js":"/js/m/ahead/buy-plan.js?v=23799b95d8","/js/m/ahead/buys.js":"/js/m/ahead/buys.js?v=59b201168f","/js/m/ahead/chip-evaluation.js":"/js/m/ahead/chip-evaluation.js?v=da5d84917b","/js/m/ahead/chip-prep.js":"/js/m/ahead/chip-prep.js?v=d57060a543","/js/m/ahead/core.js":"/js/m/ahead/core.js?v=7beb530db7","/js/m/ahead/diagnostics.js":"/js/m/ahead/diagnostics.js?v=77bccbc416","/js/m/ahead/edits.js":"/js/m/ahead/edits.js?v=630bca2e55","/js/m/ahead/edits/feedback.js":"/js/m/ahead/edits/feedback.js?v=06466b4862","/js/m/ahead/edits/lineups.js":"/js/m/ahead/edits/lineups.js?v=759e74730f","/js/m/ahead/edits/pin-queries.js":"/js/m/ahead/edits/pin-queries.js?v=59a7a86b9d","/js/m/ahead/edits/plan-diff.js":"/js/m/ahead/edits/plan-diff.js?v=8bbc0bbae1","/js/m/ahead/edits/rules.js":"/js/m/ahead/edits/rules.js?v=a2b2eb7a7c","/js/m/ahead/edits/say.js":"/js/m/ahead/edits/say.js?v=e1b79950b5","/js/m/ahead/live-week.js":"/js/m/ahead/live-week.js?v=a5fffecd37","/js/m/ahead/move-impact.js":"/js/m/ahead/move-impact.js?v=b0a65d54f7","/js/m/ahead/pieces.js":"/js/m/ahead/pieces.js?v=ab731ef481","/js/m/ahead/pitch-layout.js":"/js/m/ahead/pitch-layout.js?v=0546e9a1c9","/js/m/ahead/plan-estimates.js":"/js/m/ahead/plan-estimates.js?v=2625cc9279","/js/m/ahead/plan-view.js":"/js/m/ahead/plan-view.js?v=f04c43c033","/js/m/ahead/plans.js":"/js/m/ahead/plans.js?v=c063f4749c","/js/m/ahead/plans/choice-candidates.js":"/js/m/ahead/plans/choice-candidates.js?v=a5c20c690e","/js/m/ahead/plans/choice-comparison.js":"/js/m/ahead/plans/choice-comparison.js?v=c85c2c408c","/js/m/ahead/plans/choice-dispatch.js":"/js/m/ahead/plans/choice-dispatch.js?v=d492570df0","/js/m/ahead/plans/choice-display.js":"/js/m/ahead/plans/choice-display.js?v=3d0e0bf4d1","/js/m/ahead/plans/choice-fit.js":"/js/m/ahead/plans/choice-fit.js?v=e48a62143a","/js/m/ahead/plans/choice-rows.js":"/js/m/ahead/plans/choice-rows.js?v=ece63d16a3","/js/m/ahead/plans/choice-settling.js":"/js/m/ahead/plans/choice-settling.js?v=6a008c73e2","/js/m/ahead/plans/choices.js":"/js/m/ahead/plans/choices.js?v=2c6d73236c","/js/m/ahead/plans/fork-options.js":"/js/m/ahead/plans/fork-options.js?v=d751d7b11a","/js/m/ahead/plans/fork-wording.js":"/js/m/ahead/plans/fork-wording.js?v=8ca4d1ebf7","/js/m/ahead/plans/forks.js":"/js/m/ahead/plans/forks.js?v=7c68a0ea98","/js/m/ahead/plans/groups.js":"/js/m/ahead/plans/groups.js?v=1b1abb4034","/js/m/ahead/plans/lit.js":"/js/m/ahead/plans/lit.js?v=d0b5d33113","/js/m/ahead/plans/suggest.js":"/js/m/ahead/plans/suggest.js?v=c67d78e6ad","/js/m/ahead/presolve-scheduler.js":"/js/m/ahead/presolve-scheduler.js?v=a5c2dab305","/js/m/ahead/presolve-state.js":"/js/m/ahead/presolve-state.js?v=3b7337c966","/js/m/ahead/presolve.js":"/js/m/ahead/presolve.js?v=93126ab9be","/js/m/ahead/refusal-roads.js":"/js/m/ahead/refusal-roads.js?v=52b584167e","/js/m/ahead/rule-views.js":"/js/m/ahead/rule-views.js?v=e578cf9f58","/js/m/ahead/screen-armband.js":"/js/m/ahead/screen-armband.js?v=f40c80c20e","/js/m/ahead/screen-baking.js":"/js/m/ahead/screen-baking.js?v=832017300f","/js/m/ahead/screen-card-marks.js":"/js/m/ahead/screen-card-marks.js?v=73200ea122","/js/m/ahead/screen-deck-plates.js":"/js/m/ahead/screen-deck-plates.js?v=1f2704f3f4","/js/m/ahead/screen-deck-tokens.js":"/js/m/ahead/screen-deck-tokens.js?v=60c653841e","/js/m/ahead/screen-decks.js":"/js/m/ahead/screen-decks.js?v=c8e375db95","/js/m/ahead/screen-head.js":"/js/m/ahead/screen-head.js?v=adca15d8a0","/js/m/ahead/screen-history.js":"/js/m/ahead/screen-history.js?v=1ec7ae6422","/js/m/ahead/screen-input.js":"/js/m/ahead/screen-input.js?v=c241756663","/js/m/ahead/screen-landing.js":"/js/m/ahead/screen-landing.js?v=c9d5ca16cd","/js/m/ahead/screen-line.js":"/js/m/ahead/screen-line.js?v=30d3013e42","/js/m/ahead/screen-observers.js":"/js/m/ahead/screen-observers.js?v=ce21ed9427","/js/m/ahead/screen-picker.js":"/js/m/ahead/screen-picker.js?v=3bde2a000f","/js/m/ahead/screen-pitch.js":"/js/m/ahead/screen-pitch.js?v=76f9819f59","/js/m/ahead/screen-place-controls.js":"/js/m/ahead/screen-place-controls.js?v=75eae46aac","/js/m/ahead/screen-place-layout.js":"/js/m/ahead/screen-place-layout.js?v=4587dc9e53","/js/m/ahead/screen-place.js":"/js/m/ahead/screen-place.js?v=1cd8d7823d","/js/m/ahead/screen-plan-why.js":"/js/m/ahead/screen-plan-why.js?v=cb2f7e998f","/js/m/ahead/screen-player-data.js":"/js/m/ahead/screen-player-data.js?v=f6721aa092","/js/m/ahead/screen-renderers.js":"/js/m/ahead/screen-renderers.js?v=67b93a2467","/js/m/ahead/screen-row-touch.js":"/js/m/ahead/screen-row-touch.js?v=5c384af36d","/js/m/ahead/screen-rows.js":"/js/m/ahead/screen-rows.js?v=93944c23dc","/js/m/ahead/screen-rules.js":"/js/m/ahead/screen-rules.js?v=82733ddf55","/js/m/ahead/screen-ticket-content.js":"/js/m/ahead/screen-ticket-content.js?v=b6ea0e0d52","/js/m/ahead/screen-ticket-stack.js":"/js/m/ahead/screen-ticket-stack.js?v=1a90b62250","/js/m/ahead/screen-ticket-state.js":"/js/m/ahead/screen-ticket-state.js?v=b08e307f17","/js/m/ahead/screen-ticket.js":"/js/m/ahead/screen-ticket.js?v=027da3f778","/js/m/ahead/screen-touch.js":"/js/m/ahead/screen-touch.js?v=d0aaca8488","/js/m/ahead/screen-viewport.js":"/js/m/ahead/screen-viewport.js?v=36ed0676af","/js/m/ahead/screen-wait.js":"/js/m/ahead/screen-wait.js?v=5af9041cf9","/js/m/ahead/screen-week-model.js":"/js/m/ahead/screen-week-model.js?v=d1ea72bb08","/js/m/ahead/screen-week-sheet.js":"/js/m/ahead/screen-week-sheet.js?v=ba89116851","/js/m/ahead/screen-week.js":"/js/m/ahead/screen-week.js?v=e0ace710f5","/js/m/ahead/screen-why.js":"/js/m/ahead/screen-why.js?v=d6fedc5b58","/js/m/ahead/screen.js":"/js/m/ahead/screen.js?v=5c5bc0e7a6","/js/m/ahead/solve-constraints.js":"/js/m/ahead/solve-constraints.js?v=b28a1ce274","/js/m/ahead/solvelog.js":"/js/m/ahead/solvelog.js?v=81cfcb6a0f","/js/m/ahead/suggestion-visibility.js":"/js/m/ahead/suggestion-visibility.js?v=5524261429","/js/m/ahead/tap-budget.js":"/js/m/ahead/tap-budget.js?v=737e4d159b","/js/m/ahead/transfer-alternatives.js":"/js/m/ahead/transfer-alternatives.js?v=9c4bde07df","/js/m/ahead/transfer-edits.js":"/js/m/ahead/transfer-edits.js?v=3e18241525","/js/m/api-solve.js":"/js/m/api-solve.js?v=5509a8ca1c","/js/m/api-transport.js":"/js/m/api-transport.js?v=0786d097a3","/js/m/api.js":"/js/m/api.js?v=c345834a09","/js/m/app.js":"/js/m/app.js?v=413166a87d","/js/m/calls.js":"/js/m/calls.js?v=6407385a62","/js/m/calls/copy-help.js":"/js/m/calls/copy-help.js?v=f2e56d2b07","/js/m/calls/copy-week.js":"/js/m/calls/copy-week.js?v=727153e026","/js/m/calls/copy.js":"/js/m/calls/copy.js?v=994b2147c2","/js/m/calls/helpers.js":"/js/m/calls/helpers.js?v=1d8ca8efe0","/js/m/calls/measure.js":"/js/m/calls/measure.js?v=084ce1588a","/js/m/calls/prices.js":"/js/m/calls/prices.js?v=4bcdc32877","/js/m/fresh-squad.js":"/js/m/fresh-squad.js?v=fbe18ac4d4","/js/m/memory.js":"/js/m/memory.js?v=12a4222f97","/js/m/memory/chip-cache.js":"/js/m/memory/chip-cache.js?v=469da99c8d","/js/m/memory/drift.js":"/js/m/memory/drift.js?v=952ab29e7e","/js/m/memory/edit-receipts.js":"/js/m/memory/edit-receipts.js?v=e87c96bdd2","/js/m/memory/frozen-pins.js":"/js/m/memory/frozen-pins.js?v=b4890af1d3","/js/m/memory/live-api.js":"/js/m/memory/live-api.js?v=fd70b0d977","/js/m/memory/live-heal.js":"/js/m/memory/live-heal.js?v=a92ed2d2c4","/js/m/memory/live-model.js":"/js/m/memory/live-model.js?v=3d38e2fe1d","/js/m/memory/live-state.js":"/js/m/memory/live-state.js?v=c73b87b817","/js/m/memory/live.js":"/js/m/memory/live.js?v=c575ef129f","/js/m/memory/pin-composition.js":"/js/m/memory/pin-composition.js?v=cf95a24444","/js/m/memory/pin-windows.js":"/js/m/memory/pin-windows.js?v=390a66c8db","/js/m/memory/pins.js":"/js/m/memory/pins.js?v=2ec43923e7","/js/m/memory/road-fit.js":"/js/m/memory/road-fit.js?v=f201fc38aa","/js/m/memory/rule-text.js":"/js/m/memory/rule-text.js?v=d0ecb32c85","/js/m/memory/values.js":"/js/m/memory/values.js?v=ca590cc4b0","/js/m/picker.js":"/js/m/picker.js?v=caa72786e4","/js/m/qa-mods.js":"/js/m/qa-mods.js?v=6846c3f093","/js/m/sheets/about.js":"/js/m/sheets/about.js?v=60efc1dfe7","/js/m/sheets/buylist.js":"/js/m/sheets/buylist.js?v=da58664b76","/js/m/sheets/chips.js":"/js/m/sheets/chips.js?v=b8d304dd7d","/js/m/sheets/plan-settings.js":"/js/m/sheets/plan-settings.js?v=1a527d579d","/js/m/sheets/player-card.js":"/js/m/sheets/player-card.js?v=3b3064618c","/js/m/sheets/player-chart-common.js":"/js/m/sheets/player-chart-common.js?v=ea4ea869c5","/js/m/sheets/player-chart-model.js":"/js/m/sheets/player-chart-model.js?v=1b764f2e66","/js/m/sheets/player-header.js":"/js/m/sheets/player-header.js?v=f73b4de156","/js/m/sheets/player-match-chart.js":"/js/m/sheets/player-match-chart.js?v=28a441049f","/js/m/sheets/player-pair-chart.js":"/js/m/sheets/player-pair-chart.js?v=9723e1e29c","/js/m/sheets/player-stats.js":"/js/m/sheets/player-stats.js?v=a1ea2cc591","/js/m/sheets/player.js":"/js/m/sheets/player.js?v=430334ddc0","/js/m/sheets/replace.js":"/js/m/sheets/replace.js?v=3adaee0006","/js/m/sheets/strip.js":"/js/m/sheets/strip.js?v=78b24d4cc7","/js/m/sheets/why-pair-table.js":"/js/m/sheets/why-pair-table.js?v=4a2bc1cbd9","/js/m/sheets/why.js":"/js/m/sheets/why.js?v=f23cb2fbdc","/js/m/sheets/wish.js":"/js/m/sheets/wish.js?v=1ed5186758","/js/m/sheets/you.js":"/js/m/sheets/you.js?v=6294244e7c","/js/m/shell/bundle-loader.js":"/js/m/shell/bundle-loader.js?v=2b0df97604","/js/m/shell/connect.js":"/js/m/shell/connect.js?v=1441dfd9d3","/js/m/shell/refresh-controls.js":"/js/m/shell/refresh-controls.js?v=1fb661e4ab","/js/m/shell/router.js":"/js/m/shell/router.js?v=9fa0d2febf","/js/m/shell/screen-host.js":"/js/m/shell/screen-host.js?v=67fa5e6d30","/js/m/shell/sheets.js":"/js/m/shell/sheets.js?v=2ab78b5cdb","/js/m/shell/store.js":"/js/m/shell/store.js?v=4398d04451","/js/m/team-finder.js":"/js/m/team-finder.js?v=4ef5786dd9","/js/marks.js":"/js/marks.js?v=124db486e1","/js/plan/engine.js":"/js/plan/engine.js?v=0995024cb9","/js/plan/engine/evaluate.js":"/js/plan/engine/evaluate.js?v=7b0b39fb03","/js/plan/engine/phone.js":"/js/plan/engine/phone.js?v=1dcaabe4a9","/js/plan/engine/solver.js":"/js/plan/engine/solver.js?v=a054129350","/js/plan/engine/squad.js":"/js/plan/engine/squad.js?v=1ce39604a6","/js/plan/kit-catalog.js":"/js/plan/kit-catalog.js?v=baf69c9478","/js/plan/kits.js":"/js/plan/kits.js?v=747ca555ee","/js/plan/pitch-card.js":"/js/plan/pitch-card.js?v=dde054eefc","/js/plan/pitch-player-data.js":"/js/plan/pitch-player-data.js?v=8ee86cee26","/js/plan/pitch.js":"/js/plan/pitch.js?v=069513bf6f","/js/studio/backtest-form.js":"/js/studio/backtest-form.js?v=a92b11e8ee","/js/studio/backtest-result.js":"/js/studio/backtest-result.js?v=4a3a617b56","/js/studio/flag-control.js":"/js/studio/flag-control.js?v=e66cc50585","/js/studio/flag-values.js":"/js/studio/flag-values.js?v=0f226c2dd3","/js/studio/flags.js":"/js/studio/flags.js?v=0e91057d9b","/js/studio/kit.js":"/js/studio/kit.js?v=e716329914","/js/studio/line-chart.js":"/js/studio/line-chart.js?v=e07adc7ea6","/js/studio/player-picker.js":"/js/studio/player-picker.js?v=5f0602d8af","/js/studio/result-charts.js":"/js/studio/result-charts.js?v=e25f12abc4","/js/studio/result-view.js":"/js/studio/result-view.js?v=056181bb15","/js/studio/run-comparison.js":"/js/studio/run-comparison.js?v=f3084a8cd1","/js/studio/run-detail.js":"/js/studio/run-detail.js?v=05cb845ebc","/js/studio/tables.js":"/js/studio/tables.js?v=0462a93b30","/js/ui-elements.js":"/js/ui-elements.js?v=0a8e2417b8","/js/ui-interaction.js":"/js/ui-interaction.js?v=897c0d58e4","/js/ui-toast.js":"/js/ui-toast.js?v=3c4c5f7e55","/js/ui.js":"/js/ui.js?v=7fa854106a","/js/vendor/qr.js":"/js/vendor/qr.js?v=ff498ff3a5","/js/views/backtests.js":"/js/views/backtests.js?v=3fec53e85d","/js/views/compare.js":"/js/views/compare.js?v=00bf63ee3f","/js/views/dashboard-player-cards.js":"/js/views/dashboard-player-cards.js?v=54259dc126","/js/views/dashboard.js":"/js/views/dashboard.js?v=5e0c176dcc","/js/views/data.js":"/js/views/data.js?v=b8ebf4b1db","/js/views/docs.js":"/js/views/docs.js?v=dd0fcdd380","/js/views/fixtures.js":"/js/views/fixtures.js?v=aff79f3067","/js/views/planner.js":"/js/views/planner.js?v=ac935e231e","/js/views/planner/cards.js":"/js/views/planner/cards.js?v=8195b612ac","/js/views/planner/model.js":"/js/views/planner/model.js?v=85a70b3242","/js/views/planner/scenarios.js":"/js/views/planner/scenarios.js?v=0046cc4bbf","/js/views/planner/settings.js":"/js/views/planner/settings.js?v=0253f5e488","/js/views/planner/solve.js":"/js/views/planner/solve.js?v=ef589a8e98","/js/views/planner/squad-editor.js":"/js/views/planner/squad-editor.js?v=a4b5cbff12","/js/views/planner/squad.js":"/js/views/planner/squad.js?v=047aeb7a1d","/js/views/players-table.js":"/js/views/players-table.js?v=cabf7a71fb","/js/views/players.js":"/js/views/players.js?v=bf81b3bc5e","/js/views/preview-result.js":"/js/views/preview-result.js?v=e92e58f054","/js/views/preview.js":"/js/views/preview.js?v=734d9cb0ff","/js/views/runs.js":"/js/views/runs.js?v=df168e2a6e"}}</script>
 </head>
 <body>
 <div class="m-app" id="app">
@@ -6749,6 +6769,7 @@ var init_pitch_player_data = __esm({
       const d = typeof f === "string" ? fdr : f?.[rating];
       return {
         ...typeof f === "string" ? { opp: f.toUpperCase(), home: f === f.toUpperCase() } : { opp: String(f?.opp ?? "").toUpperCase(), home: !!f?.home },
+        ...typeof f?.status === "string" ? { status: f.status } : {},
         fdr: fin(d) && d >= 1 && d <= 5 ? Math.round(Number(d)) : null
       };
     };
@@ -6798,10 +6819,18 @@ function secondPlate(id, p, o, fx, pts2, approx) {
       h("span.pm-opp", { class: f.fdr ? `fdr-${f.fdr}` : null, dataset: { fdr: f.fdr ?? "" } }, oppText(f))
     ])
   );
-  const ptsEl = () => xpNum(pts2, "b.pm-px", { class: { approx } });
+  const ptsEl = () => p?.points !== void 0 ? h("b.pm-px", null, p.points ?? DASH3) : xpNum(pts2, "b.pm-px", { class: { approx } });
+  const pointsLabel = p?.points !== void 0 ? `Points ${p.points ?? DASH3}` : null;
   const s = o.second ?? "both";
+  const live = fx?.some((fixture) => fixture.status === "live");
+  const upcoming = fx?.length && fx.every((fixture) => fixture.status === "upcoming");
+  if (o.liveScoring && s !== "fx" && upcoming)
+    return [h("span.pm-pf.pm-upcoming", null, fxEl()), `Upcoming: ${oppSpoken(fx)}`];
+  if (o.liveScoring && s !== "fx" && fx?.length === 0) return [h("span.pm-pf.pm-upcoming", null, fxEl()), "No fixture"];
+  if (o.liveScoring && live && (s === "pts" || s === "both"))
+    return [h("span.pm-pf.pm-live", null, s === "both" ? fxEl() : null, ptsEl()), `Live: ${pointsLabel}`];
   if (s === "fx") return [h("span.pm-pf", null, fxEl()), null];
-  if (s === "pts") return [h("span.pm-pf", null, ptsEl()), null];
+  if (s === "pts") return [h("span.pm-pf", null, ptsEl()), pointsLabel];
   if (typeof s === "object") {
     const text = s.text(id, p) ?? DASH3, bar = s.bar?.(id, p);
     const plate = h(
@@ -6812,7 +6841,7 @@ function secondPlate(id, p, o, fx, pts2, approx) {
     if (bar) plate.style.setProperty("--pm-fill", `${bar.fill}%`);
     return [plate, `${s.label} ${text}`];
   }
-  return [h("span.pm-pf", null, fxEl(), ptsEl()), null];
+  return [h("span.pm-pf", null, fxEl(), ptsEl()), pointsLabel];
 }
 function fitFixtures(root) {
   const range4 = document.createRange();
@@ -7175,6 +7204,7 @@ function mountPitch(host, {
   bought = null,
   inFor: inFor2 = null,
   second = "both",
+  liveScoring = false,
   fixtureRating: fixtureRating2 = "fdr",
   sold = null,
   approx = false,
@@ -7201,6 +7231,7 @@ function mountPitch(host, {
     horizon: horizon ?? gw,
     first,
     capPoints,
+    liveScoring,
     sold,
     onPlayer,
     onBench,
@@ -7563,23 +7594,29 @@ function plain(err, { entry } = (
   console.warn("Forkcast:", err.message || String(err), err.detail || "");
   return SERVER_ERROR;
 }
-var CLIENT_KEY, local, SCALE_KEY, scalingOn, setScaling, CLIENT_ID, clientMemo, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, TIMEOUT_MS, get2, post2, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
+var CLIENT_KEY, CLIENT_ID, LOOPBACK, page, preview, storagePrefix, storage2, local, SCALE_KEY, scalingOn, setScaling, clientMemo, releaseName, RELEASE_TIMEOUT_MS, heard, heardRelease, TIMEOUT_MS, get2, post2, UNREACHABLE, BUSY, SERVER_ERROR, isDown, offlineNow;
 var init_api_transport = __esm({
   "js/m/api-transport.js"() {
     init_api();
     CLIENT_KEY = "fc:client";
+    CLIENT_ID = /^[0-9a-f]{32}$/;
+    LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
+    page = globalThis.location;
+    preview = LOOPBACK.has(page?.hostname ?? "") ? new URLSearchParams(page.search).get("draftPreview") : null;
+    storagePrefix = preview && CLIENT_ID.test(preview) ? `fc:draft:${preview}:` : "";
+    storage2 = () => storagePrefix ? sessionStorage : localStorage;
     local = {
       get(k) {
         try {
-          return localStorage.getItem(k);
+          return storage2().getItem(storagePrefix + k);
         } catch {
           return null;
         }
       },
       set(k, v) {
         try {
-          if (v == null) localStorage.removeItem(k);
-          else localStorage.setItem(k, v);
+          if (v == null) storage2().removeItem(storagePrefix + k);
+          else storage2().setItem(storagePrefix + k, v);
           return true;
         } catch {
           return false;
@@ -7595,8 +7632,9 @@ var init_api_transport = __esm({
       /** Keys starting with `prefix` (app.js signOut clears one team's). */
       keys(prefix = "") {
         try {
-          return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(
-            (k) => k?.startsWith(prefix)
+          const store2 = storage2();
+          return Array.from({ length: store2.length }, (_, i) => store2.key(i)).flatMap(
+            (key) => key?.startsWith(storagePrefix + prefix) ? [key.slice(storagePrefix.length)] : []
           );
         } catch {
           return [];
@@ -7606,7 +7644,6 @@ var init_api_transport = __esm({
     SCALE_KEY = "fc:forecast-scaling";
     scalingOn = () => local.get(SCALE_KEY) === "1";
     setScaling = (on) => local.set(SCALE_KEY, on ? "1" : "0");
-    CLIENT_ID = /^[0-9a-f]{32}$/;
     clientMemo = null;
     releaseName = (v) => typeof v === "string" && /^v\d+(\.\d+)*$/.test(v) ? v : null;
     RELEASE_TIMEOUT_MS = 3e3;
@@ -7847,6 +7884,7 @@ __export(api_exports, {
   loadSnapshot: () => loadSnapshot,
   local: () => local,
   offlineNow: () => offlineNow,
+  openDraftSquad: () => openDraftSquad,
   openFreshSquad: () => openFreshSquad,
   plain: () => plain,
   putMemory: () => putMemory,
@@ -8027,7 +8065,7 @@ function mirrorMemory(doc) {
   if (!s || Number(s.bundle.meta?.gw) !== Number(doc.gw)) return;
   local.set(KEYS.snapshot, JSON.stringify({ ...s, bundle: { ...s.bundle, memory: doc } }));
 }
-var KEYS, LOOPBACK, RECENT_MAX, isEntry, recent, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, getMeta2, GUEST_ENTRY, openFreshSquad, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getHistoricalLineup, getPlayer, getScouts, getSolves, clearSolves;
+var KEYS, RECENT_MAX, isEntry, recent, BUNDLE_TIMEOUT_MS, FIRST_BUNDLE_TIMEOUT_MS, CARDS_TIMEOUT_MS, getMeta2, GUEST_ENTRY, openFreshSquad, openDraftSquad, getBundle, getCards, getAllForecast, getAllCards, MATCH, CUP, getHistoricalLineup, getPlayer, getScouts, getSolves, clearSolves;
 var init_api2 = __esm({
   "js/m/api.js"() {
     init_api();
@@ -8035,7 +8073,6 @@ var init_api2 = __esm({
     init_api_transport();
     init_api_solve();
     KEYS = { recent: "fc:recent", snapshot: "fc:snapshot" };
-    LOOPBACK = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
     RECENT_MAX = 6;
     isEntry = (v) => /^\d{1,10}$/.test(String(v ?? ""));
     recent = {
@@ -8060,6 +8097,7 @@ var init_api2 = __esm({
     getMeta2 = () => get2("/api/meta");
     GUEST_ENTRY = "-1";
     openFreshSquad = (key, signal) => post2("/api/m/fresh-squad", { key }, { signal });
+    openDraftSquad = (squad) => post2("/api/m/draft-squad", squad);
     getBundle = (entry, {
       refresh,
       have,
@@ -10654,7 +10692,7 @@ function ruleWords(p, nameOf, {
         desc: p.in != null ? `${nm(p.player)} goes in GW${g} and ${nm(p.in)} comes in.` : `${nm(p.player)} goes in GW${g}; the plan picks his replacement.`,
         removable: true
       };
-    case "wish":
+    case "wish": {
       if (p.chip)
         return {
           icon: "plus",
@@ -10662,12 +10700,14 @@ function ruleWords(p, nameOf, {
           desc: `${nm(p.player)} is in your GW${g} ${chipName(p.chip)} squad; the chip picks the rest.`,
           removable: true
         };
+      const last = p.must?.find(([id]) => Number(id) === Number(p.player))?.[2] ?? g;
       return {
         icon: "plus",
-        text: `${nm(p.player)} from GW${g}`,
-        desc: `The plan brings ${nm(p.player)} in by GW${g} and keeps him through GW${to}.`,
+        text: last > g ? `${nm(p.player)} from GW${g}` : `${nm(p.player)} in GW${g}`,
+        desc: last > g ? `The plan brings ${nm(p.player)} in by GW${g} and keeps him through GW${last}.` : `The plan includes ${nm(p.player)} in GW${g}.`,
         removable: true
       };
+    }
     case "slide":
       return {
         icon: "swap",
@@ -10925,18 +10965,20 @@ function solveKept(api, args, opts, said = {}) {
     opts
   );
   const q = p.then((r) => {
-    if (r?.swap && r.road?.key != null && r.version != null) {
-      SWAPS.delete(r.road.key);
-      SWAPS.set(r.road.key, { weeks: r.swap, version: r.version });
-      for (const k of SWAPS.keys()) {
-        if (SWAPS.size <= SWAPS_MAX) break;
-        SWAPS.delete(k);
-      }
-    }
     const v = r?.road?.values;
     const gws = (r?.road?.weeks || []).map((w) => Number(w.gw));
     const broken = r?.state === "done" && v && gws.length ? brokenCells(r.road, ownPins(v, gws)).filter((x) => x.want === "in") : [];
-    if (!broken.length) return r;
+    if (!broken.length) {
+      if (r?.state === "done" && r.swap && r.road?.key != null && r.version != null) {
+        SWAPS.delete(r.road.key);
+        SWAPS.set(r.road.key, { weeks: r.swap, version: r.version });
+        for (const k of SWAPS.keys()) {
+          if (SWAPS.size <= SWAPS_MAX) break;
+          SWAPS.delete(k);
+        }
+      }
+      return r;
+    }
     const g = Math.min(...broken.map((x) => x.gw));
     const dropped = broken.map((x) => ({ id: x.id, gw: x.gw })).sort((a, b) => a.gw - b.gw);
     return {
@@ -11547,8 +11589,11 @@ function statePart(V) {
   const lockedNow2 = () => frozenNow().length > 0;
   const composeNow = (list = pinsNow()) => {
     const { S } = V;
+    const composed = composePins(list, { from: S.A, to: endNow() });
+    const active = V.ctx.bundle?.entry?.active_chip;
     return {
-      ...composePins(list, { from: S.A, to: endNow() }),
+      ...composed,
+      chips: active ? { ...composed.chips, [S.A]: active } : composed.chips,
       lookahead: V.ctx.data?.lookahead,
       hitCost: V.ctx.data?.hitCost
     };
@@ -13253,10 +13298,10 @@ function clip(name, label) {
   );
   let wh = null;
   const fit = () => {
-    const page = fig.closest(".m-gate, .m-sbody"), sec = fig.parentElement;
-    if (!wh || !page || !sec || !fig.clientWidth) return;
+    const page2 = fig.closest(".m-gate, .m-sbody"), sec = fig.parentElement;
+    if (!wh || !page2 || !sec || !fig.clientWidth) return;
     const rest = sec.getBoundingClientRect().height - img.getBoundingClientRect().height;
-    const tall = page.clientHeight - rest - FIT_GAP;
+    const tall = page2.clientHeight - rest - FIT_GAP;
     img.style.width = `${Math.floor(Math.min(fig.clientWidth, Math.max(0, tall) * wh[0] / wh[1]))}px`;
   };
   const watched2 = /* @__PURE__ */ new Set();
@@ -13282,7 +13327,7 @@ function clip(name, label) {
 function landing(_ctx, { start = null } = {}) {
   const rec = h("section.wf-sec.wf-rec", { hidden: true }), scouts = h("section.wf-sec.wf-scouts", { hidden: true });
   const proof = h("details.wf-more", { hidden: true, open: true }, h("summary", null, COPY.whyProof), rec, scouts);
-  const page = h(
+  const page2 = h(
     "div.wf",
     null,
     ...[
@@ -13314,7 +13359,7 @@ function landing(_ctx, { start = null } = {}) {
     const parts2 = [live, ...r?.scouts ?? []].filter((s) => s?.rivals?.length || s?.provisional_gw);
     if (parts2.length) fill2(scouts, scoutsSection(parts2, live));
   });
-  return page;
+  return page2;
 }
 function open(ctx2) {
   return ctx2.sheets.open({
@@ -13882,11 +13927,15 @@ var init_buy_plan = __esm({
 function bringIn(ctx2, id, g, bp) {
   const P = plan(ctx2);
   if (bp?.kind === "pick") {
-    const pin = wishPin(P, id, g), was = asksOf(P).find((q) => q.id === pin.id && JSON.stringify(q.must) !== JSON.stringify(pin.must));
-    const taken2 = [...new Map([...bringInTakes(P, id, g, bp), ...was ? [was] : []].map((q) => [q.id, q])).values()], what2 = withTaken(P, pin.label, taken2);
+    const pins2 = (bp.players ?? [id]).map((player) => wishPin(P, player, g));
+    const replaced = asksOf(P).filter(
+      (q) => pins2.some((pin) => q.id === pin.id && JSON.stringify(q.must) !== JSON.stringify(pin.must))
+    );
+    const taken2 = [...new Map([...bringInTakes(P, id, g, bp), ...replaced].map((q) => [q.id, q])).values()];
+    const what2 = withTaken(P, pins2.map((pin) => pin.label).join(", "), taken2);
     return edit(ctx2, {
-      pins: [tookBy(bp.refusals?.length ? { ...pin, purchaseRefusals: bp.refusals } : pin, taken2)],
-      drop: [pin.id, ...taken2.map((q) => q.id)],
+      pins: pins2.map((pin) => tookBy(bp.refusals?.length ? { ...pin, purchaseRefusals: bp.refusals } : pin, taken2)),
+      drop: [...pins2.map((pin) => pin.id), ...taken2.map((q) => q.id)],
       road: bp.road,
       from: g,
       what: what2,
@@ -13915,7 +13964,7 @@ function bringIn(ctx2, id, g, bp) {
 }
 function pitchChoice(ctx2, P, g = null) {
   const pick = choosing(ctx2, P, g);
-  return pick?.bp || pick?.pending ? null : pick;
+  return pick?.bp || pick?.pending || pick?.players ? null : pick;
 }
 function setChoice(ctx2, P, choice) {
   const pick = { ...choice, team: teamKey(P) };
@@ -13938,6 +13987,17 @@ function chooseOnPitch(ctx2, id, g) {
     return false;
   }
   if (squadWeek(weekOf(P, g))) return bringIn(ctx2, id, g, { kind: "pick", in: Number(id), road: null });
+  const current2 = choosing(ctx2, P, g);
+  if (current2?.bp || current2?.players) {
+    const selected = current2.players ?? [current2.id];
+    if (!selected.includes(Number(id))) {
+      const players = [...selected, Number(id)];
+      const previous = current2.bp && !current2.pending ? current2 : current2.previous;
+      const pick = setChoice(ctx2, P, { id: Number(id), g, players, previous });
+      void suggestPurchase(ctx2, pick);
+    }
+    return true;
+  }
   if (!replaceable(ctx2, id, g).length) {
     sayBuyProblem(ctx2, P, id, buyPlan(ctx2, id, g), "info");
     return false;
@@ -13961,12 +14021,15 @@ async function suggestPurchase(ctx2, pick) {
   let bp = null, exhausted = false;
   let error = COPY.unfinished;
   try {
-    const res = await wishSolve(ctx2, P, pick.id, pick.g, "wish", refusals);
+    const players = pick.players ?? [pick.id];
+    const res = await solveWishes(ctx2, P, players, pick.g, "wish", refusals);
     if (choosing(ctx2, plan(ctx2)) !== pending) return;
     if (res?.road) {
       const candidate = holdBuy(ctx2, pick.id, pick.g, res.road);
-      if (candidate?.kind === "pick" && weekWith(P, pick.g, { bp: candidate })?.moves.some((m) => m.in === pick.id))
-        bp = { ...candidate, refusals };
+      if (candidate?.kind === "pick") {
+        const incoming = new Set(weekWith(P, pick.g, { bp: candidate })?.moves.map((m) => m.in));
+        if (players.every((player) => incoming.has(player))) bp = { ...candidate, players, refusals };
+      }
     }
     if (res?.error?.code === "infeasible") {
       exhausted = !!pick.bp;
@@ -13977,7 +14040,7 @@ async function suggestPurchase(ctx2, pick) {
   if (choosing(ctx2, plan(ctx2)) === pending)
     setChoice(ctx2, P, {
       ...pick,
-      previous: bp ? pick : pick.previous,
+      previous: bp && (!pick.players || pick.bp) ? pick : pick.previous,
       bp: bp ?? pick.bp,
       exhausted,
       error: bp ? null : error
@@ -14020,7 +14083,10 @@ function replaceWith(ctx2, out) {
   return made;
 }
 function bringInTakes(P, id, g, bp) {
-  if (bp?.kind === "pick") return wishTakes(P, id, g);
+  if (bp?.kind === "pick")
+    return [
+      ...new Map((bp.players ?? [id]).flatMap((player) => wishTakes(P, player, g).map((p) => [p.id, p]))).values()
+    ];
   const pins = buyPins(P, id, g, bp);
   const ids5 = new Set(pins.map((p) => p.id));
   const ownBuy = (q, p) => q.kind === "sell" && p.kind === "sell" && q.in != null && Number(q.in) === Number(p.player) && Number(q.gw) < Number(p.gw);
@@ -14104,7 +14170,7 @@ function sayBuyProblem(ctx2, P, id, bp, kind = "warn") {
     next == null ? {} : { action: { label: COPY.bringIn(null, next), onClick: () => bringInFrom(ctx2, id, next) } }
   );
 }
-var tookBy, teamKey, choosing, choiceCanReset, stopChoosing, replaceable, choosable, canChooseSub, PLACED, placedAt, placedDone, fundsOf, freedBy, buyPins, wishSolve, wishTakes, removesText, fitsLater, solvesRound;
+var tookBy, teamKey, choosing, choiceCanReset, stopChoosing, replaceable, choosable, canChooseSub, PLACED, placedAt, placedDone, fundsOf, freedBy, buyPins, solveWishes, wishSolve, wishTakes, removesText, fitsLater, solvesRound;
 var init_bring_in = __esm({
   "js/m/ahead/bring-in.js"() {
     init_calls();
@@ -14149,12 +14215,13 @@ var init_bring_in = __esm({
         })
       )
     ];
-    wishSolve = (ctx2, P, id, g, purpose, refusals = []) => solveFor(
+    solveWishes = (ctx2, P, players, g, purpose, refusals) => solveFor(
       ctx2,
-      [wishPin(P, id, g), ...refusals],
+      [...players.map((player) => wishPin(P, player, g)), ...refusals],
       purpose,
-      wishTakes(P, id, g).map((p) => p.id)
+      players.flatMap((player) => wishTakes(P, player, g).map((p) => p.id))
     );
+    wishSolve = (ctx2, P, id, g, purpose, refusals = []) => solveWishes(ctx2, P, [id], g, purpose, refusals);
     wishTakes = (P, id, g) => [
       ...new Map([...clashing(P, wishPin(P, id, g)), ...laterBuys(P, id, g)].map((p) => [p.id, p])).values()
     ];
@@ -14637,6 +14704,36 @@ var init_fork_options = __esm({
   }
 });
 
+// js/m/ahead/suggestion-visibility.js
+var manualSales, pendingSales, answersSales, suggestionKey, showTransfer, showingAt, showSuggestion, tappedSuggestion;
+var init_suggestion_visibility = __esm({
+  "js/m/ahead/suggestion-visibility.js"() {
+    init_core();
+    init_presolve_state();
+    manualSales = (P, g) => (P.pins ?? []).filter(
+      (p) => p.kind === "sell" && p.in != null && Number(p.gw) === g && (p.manual || p.must?.some(([, , end]) => end > g))
+    );
+    pendingSales = (P, g) => {
+      const moves = weekOf(P, g)?.moves ?? [];
+      return (P.pins ?? []).filter(
+        (p) => Number(p.gw) === g && (p.awaitingBuyer || p.kind === "sell" && p.in == null && !moves.some((m) => Number(m.out) === Number(p.player)))
+      );
+    };
+    answersSales = (sales, moves) => sales.every((p) => moves.some((m) => Number(m.out) === Number(p.player)));
+    suggestionKey = (P, g) => JSON.stringify([P.entry, g, weekOf(P, g)?.chip ?? null, manualSales(P, g).map((p) => [p.player, p.in, p.at])]);
+    showTransfer = (P, g, on = true) => {
+      AHEAD.showing[on ? "add" : "delete"](suggestionKey(P, g));
+      PAIR.rev++;
+    };
+    showingAt = (P, g) => AHEAD.showing.has(suggestionKey(P, g));
+    showSuggestion = (P, g, on = true) => {
+      AHEAD.suggested[on ? "add" : "delete"](suggestionKey(P, g));
+      PAIR.rev++;
+    };
+    tappedSuggestion = (P, g) => pendingSales(P, g).length > 0 || AHEAD.suggested.has(suggestionKey(P, g));
+  }
+});
+
 // js/m/ahead/plans/groups.js
 function transferGroups(moves, fits) {
   const supports = moves.map(() => []);
@@ -14726,11 +14823,12 @@ function choiceCandidates(ctx2, P, g, { w, peek, prep, d0, before, mine, asIs, c
   });
   const keeps = (c) => now.every((y) => c.moves.some((m) => sameMove2(m, y)));
   const groupOf = (gr) => gr.reduce(plus, { moves: now, chips: {} });
+  const requiredSales = pendingSales(P, g);
   const groups = /* @__PURE__ */ new Map(), split = /* @__PURE__ */ new Map();
   const classify = (k, c) => {
     const adds = unmade(c);
     if (chipMine || adds.length < 2 || Object.keys(c.chips).length || !keeps(c)) return;
-    const viable = transferGroups(adds, (gr) => fitsAt(ctx2, P, g, groupOf(gr), d0));
+    const viable = transferGroups(adds, (gr) => answersSales(requiredSales, gr) && fitsAt(ctx2, P, g, groupOf(gr), d0));
     groups.set(k, viable);
     if (!viable.some((gr) => gr.length === adds.length)) split.set(k, viable);
   };
@@ -14969,6 +15067,7 @@ var init_choice_candidates = __esm({
     init_choice_fit();
     init_forks();
     init_fork_options();
+    init_suggestion_visibility();
     init_groups();
   }
 });
@@ -14995,10 +15094,11 @@ function weekBest(P, w, M2, D, toks2 = []) {
   const g = w.gw;
   if (!M2.settled) return null;
   const can = litCan(P, w);
+  const sales = pendingSales(P, g);
   const ok = (pl) => !pl.refRow && !pl.placeOnly;
   const waits = !!M2.shownOut || shownWaits(M2.plans), worth = (pl) => pl.forced ? pl.gain : pl.cmp.delta;
   const moves = M2.plans.filter(
-    (pl) => ok(pl) && can(pl) && (!pl.forced || !waits && pl.gain > -Infinity) && placesOf(D, pl).length && !placesOf(D, pl).some(
+    (pl) => ok(pl) && (sales.length ? pl.state === "ready" && answersSales(sales, planBack(P, g, pl).adds) : can(pl)) && (!pl.forced || !waits && pl.gain > -Infinity) && placesOf(D, pl).length && !placesOf(D, pl).some(
       (d) => litEdges(
         d.a,
         d.entries.find((e) => e.pl === pl)
@@ -15007,7 +15107,7 @@ function weekBest(P, w, M2, D, toks2 = []) {
   );
   const move = moves.reduce((m, pl) => !m || worth(pl) > worth(m) ? pl : m, null);
   const chips = toks2.filter(
-    (pl) => ok(pl) && pl.state === "ready" && !rollOnly(pl) && !!pl.choice.chips?.[g] && pl.cmp.delta > (move?.cmp.delta ?? 0)
+    (pl) => ok(pl) && pl.state === "ready" && !rollOnly(pl) && !sales.length && !!pl.choice.chips?.[g] && pl.cmp.delta > (move?.cmp.delta ?? 0)
   );
   return chips.reduce((m, pl) => !m || pl.cmp.delta > m.cmp.delta ? pl : m, null) ?? move;
 }
@@ -15056,12 +15156,13 @@ function decksOf(P, w, M2) {
     if (!by.has(a)) by.set(a, { a, mine: false, rank, entries: [] });
     by.get(a).entries.push(e);
   };
+  const sales = pendingSales(P, g);
   M2.plans.forEach((pl, i) => {
     if (SQUAD_CHIPS.has(pl.choice.chips?.[g])) return;
     const { chipNow, adds, taken, lost, gone, rolls } = planBack(P, g, pl);
     if (chipNow || !adds.length && !taken.length) toks2.push(pl);
     else if (adds.length) {
-      if (benchOnly(g, pl, adds) && !pl.forced) return;
+      if (benchOnly(g, pl, adds) && !pl.forced && !(sales.length && answersSales(sales, adds))) return;
       for (const m of adds) {
         const pair2 = adds.filter((x) => x !== m).map((x) => ({ a: anchorOf(x.out), out: Number(x.out), in: Number(x.in) }));
         put(anchorOf(m.out), { pl, inId: Number(m.in), adds, pair: pair2, taken, lost, gone, rolls }, i);
@@ -15124,6 +15225,7 @@ var init_lit = __esm({
     init_presolve();
     init_pieces();
     init_suggest();
+    init_suggestion_visibility();
     init_choices();
     init_choice_fit();
     litCan = (P, w) => owedAt(P, w) ? (pl) => pl?.state === "ready" && paysBack(w, pl) : (pl) => plPays(pl) || pl?.state === "ready" && !!pl.forced && showingAt(P, w.gw);
@@ -15743,7 +15845,7 @@ function plansOf(ctx2, P, g, { peek = false, prep = false } = {}) {
   const w = weekOf(P, g);
   if (inkAt(ctx2, P, g) || !w) return [];
   const chipMine = SQUAD_CHIPS.has(w.chip) ? w.chip : null;
-  if (!prep && !ctx2.presolveOn?.() && !chipMine && !tappedSuggestion(P, g) && !showingAt(P, g) && !rowsAreWanted(g) && (w.moves.length || !P.pins.some((p) => p.kind === "notfor" && Number(p.gw) === g)))
+  if (!prep && (!ctx2.presolveOn?.() || tookOf(P, w)?.said) && !chipMine && !tappedSuggestion(P, g) && !showingAt(P, g) && !rowsAreWanted(g) && (w.moves.length || !P.pins.some((p) => p.kind === "notfor" && Number(p.gw) === g)))
     return [];
   const lean = !prep && !ctx2.presolveOn?.();
   const model2 = memOf(ctx2)?.model?.();
@@ -16920,6 +17022,7 @@ function chipStates(ctx2, P, g, src = null) {
   const { here, best } = halfBests(P, src, g);
   const last = here[here.length - 1], after = last < (g <= half ? half : LAST_ROUND) ? last : null;
   return CHIP_ROW.map((c) => {
+    if (g === P.A && c === P.b.entry?.active_chip) return { chip: c, state: "on", fixed: true };
     if (w?.chip === c) {
       const mine = chipPins(P).some((x) => x.chip === c && x.gw === g);
       if ((P.mark ?? P.approx).has(g)) return { chip: c, state: "on", mine, solving: true };
@@ -17013,6 +17116,7 @@ var init_pieces = __esm({
     chipBack = (P, g) => g <= halfEnd(P) ? halfEnd(P) + 1 : null;
     chipsAvail = (P, g) => {
       const e = P.b.entry;
+      if (g === P.A && e.active_chip) return [];
       const half = halfEnd(P);
       const here = (x) => x <= half === g <= half;
       return CHIP_ROW.filter(
@@ -17149,6 +17253,7 @@ __export(forks_exports, {
   FORK_REFS: () => FORK_REFS,
   answeredBy: () => answeredBy,
   asTaken: () => asTaken,
+  coversPlanWeeks: () => coversPlanWeeks,
   earlierWeeksPin: () => earlierWeeksPin,
   forkAgain: () => forkAgain,
   forkAsk: () => forkAsk,
@@ -17166,9 +17271,11 @@ __export(forks_exports, {
   rulesWords: () => rulesWords,
   takenBy: () => takenBy
 });
-function answeredBy(P, key, values) {
-  const v = `${P.b?.version}|`, solved = [...FORK_ROADS].filter(([k, r2]) => k.startsWith(v) && r2?.weeks?.length && r2.values).map(([, r2]) => r2);
-  const model2 = P.base?.weeks?.length && P.base.values ? [P.base] : [];
+function answeredBy(P, ask) {
+  const { key, values } = ask;
+  const usable = (road) => road?.weeks?.length && road.values && (!fullTransfer(ask) || coversPlanWeeks(P, road));
+  const v = `${P.b?.version}|`, solved = [...FORK_ROADS].filter(([k, r2]) => k.startsWith(v) && usable(r2)).map(([, r2]) => r2);
+  const model2 = usable(P.base) ? [P.base] : [];
   const to = num4(values.to), past = (x) => to != null && (x.values?.to == null || num4(x.values.to) > to);
   const r = model2.find((x) => valuesKey(P, x.values) === key) ?? [...model2, ...solved].find((x) => (!past(x) || x.windows?.[to] != null) && rootStill(x.values, values, x));
   if (r) globalThis.__fcTrace?.("answered", r.key);
@@ -17188,9 +17295,12 @@ function noteAnswered(ctx2, P, ask, road) {
   } catch {
   }
 }
+function existingAnswer(P, ask) {
+  return FORK_ROADS.has(ask.key) ? null : answeredBy(P, ask);
+}
 function forkAsk(ctx2, P, ask) {
   const { key } = ask;
-  const sent = !FORK_ROADS.has(key) && answeredBy(P, key, ask.values);
+  const sent = existingAnswer(P, ask);
   if (sent) {
     noteAnswered(ctx2, P, ask, sent);
     return keepNewest(FORK_ROADS, key, sent, FORK_ROADS_MAX);
@@ -17202,6 +17312,8 @@ function forkAsk(ctx2, P, ask) {
       forkAgain(ctx2, left);
       return "error";
     }
+    FORK_ROADS.delete(key);
+  } else if (ask.transferPreview && got?.weeks && !coversPlanWeeks(P, got)) {
     FORK_ROADS.delete(key);
   } else if (got) {
     globalThis.__fcTrace?.("drawn", got.key);
@@ -17235,7 +17347,7 @@ function forkPump(ctx2, P, ask) {
     forkAgain(ctx2, 0);
     return;
   }
-  const now = plan(ctx2) ?? P, sent = !FORK_ROADS.has(ask.key) && answeredBy(now, ask.key, ask.values);
+  const now = plan(ctx2) ?? P, sent = existingAnswer(now, ask);
   if (sent) {
     noteAnswered(ctx2, now, ask, sent);
     keepNewest(FORK_ROADS, ask.key, sent, FORK_ROADS_MAX);
@@ -17310,7 +17422,19 @@ function forkPump(ctx2, P, ask) {
   flight.cancel = () => p.cancel?.();
   p.then(
     (res) => {
-      if (res.road && res.version != null && res.version === P.b.version && prepItems(ctx2, P).some((x) => x.key === ask.key)) {
+      const currentVersion = res.version != null && res.version === P.b.version;
+      const wrongVersion = res.version != null && !currentVersion;
+      const incomplete = res.road && fullTransfer(ask) && !coversPlanWeeks(P, res.road);
+      const invalidPreview = ask.transferPreview && (res.version == null || incomplete);
+      if (!ask.ahead && res.road && (wrongVersion || invalidPreview)) {
+        keepNewest(FORK_ROADS, ask.key, { failedAt: Date.now() }, FORK_ROADS_MAX);
+        return;
+      }
+      if (ask.ahead && incomplete) {
+        AHEAD.failed.add(ask.key);
+        return;
+      }
+      if (res.road && currentVersion && prepItems(ctx2, P).some((x) => x.key === ask.key)) {
         keepChipRoad(ctx2.api?.local, P.entry, ask.key, res.road);
       }
       if (ask.ahead && (res.road || res.state === "error")) {
@@ -17318,7 +17442,7 @@ function forkPump(ctx2, P, ask) {
         if (res.version != null)
           memOf(ctx2).offer(res.road, { values: ask.values, error: res.error, version: res.version });
         if (res.version == null || !res.road && res.error?.code !== "infeasible") AHEAD.failed.add(ask.key);
-        if (preparedFork(ask) && res.road) forkKept(ask.key, res.road);
+        if (preparedFork(ask) && res.road && currentVersion) forkKept(ask.key, res.road);
       } else if (res.road || res.state === "error") {
         keepNewest(
           FORK_ROADS,
@@ -17371,7 +17495,7 @@ function resetForks() {
   AHEAD.dropped.clear();
   AHEAD.landed.clear();
 }
-var FORK_ROADS, FORK_ROADS_MAX, ROOT_FIRST, ROOT_WAIT_MS, flightMayAnswer, forkKept, FORK_REFS, forkRead, FORK_FLIGHTS, forkFlights, FORK_TIMER, FORK_DUE, forkDue;
+var FORK_ROADS, FORK_ROADS_MAX, coversPlanWeeks, fullTransfer, ROOT_FIRST, ROOT_WAIT_MS, flightMayAnswer, forkKept, FORK_REFS, forkRead, FORK_FLIGHTS, forkFlights, FORK_TIMER, FORK_DUE, forkDue;
 var init_forks = __esm({
   "js/m/ahead/plans/forks.js"() {
     init_memory();
@@ -17387,6 +17511,8 @@ var init_forks = __esm({
     init_fork_options();
     FORK_ROADS = /* @__PURE__ */ new Map();
     FORK_ROADS_MAX = 96;
+    coversPlanWeeks = (P, road) => road?.weeks?.length === P.gws.length && P.gws.every((gw, i) => road.weeks[i]?.gw === gw);
+    fullTransfer = (ask) => ask.transferPreview || ask.ahead && ask.kind === "take" && ask.values.to == null;
     ROOT_FIRST = /* @__PURE__ */ new Set();
     ROOT_WAIT_MS = 5e3;
     flightMayAnswer = (ask) => forkFlights().find(
@@ -17403,6 +17529,146 @@ var init_forks = __esm({
     FORK_TIMER = null;
     FORK_DUE = 0;
     forkDue = () => FORK_TIMER ? FORK_DUE : null;
+  }
+});
+
+// js/m/ahead/presolve-scheduler.js
+function sheetComparisons(ctx2, P, g, accepted, root) {
+  if (weekOf(P, g)?.moves.length) return [];
+  const draft = draftOf(ctx2);
+  const own = planOfRoad2(ctx2, P, accepted, g, draft)?.choice;
+  const next = planOfRoad2(ctx2, P, root, g, draft)?.choice;
+  if (own?.moves.length !== 1 || !next || Object.keys(next.chips).length || !next.moves.some((m) => sameMove(m, own.moves[0])))
+    return [];
+  const added = next.moves.filter((m) => !sameMove(m, own.moves[0]));
+  const choice = (group) => ({ moves: [...own.moves, ...group], chips: {} });
+  return transferGroups(added, (group) => fitsAt(ctx2, P, g, choice(group), draft)).filter((group) => group.length < added.length).map((group) => forkValues(ctx2, P, g, choice(group)));
+}
+function prepareFollowups(ctx2, P, mem, source2, sheet) {
+  if (!sheet) return;
+  for (const take of source2.made) {
+    if (!take.root) continue;
+    const g = take.gw;
+    const roadWeek2 = (road) => road?.weeks?.find((w) => Number(w.gw) === g);
+    const accepted = mem.solvedRoad(take.values);
+    const root = forkRead(take.root.key);
+    const own = roadWeek2(accepted);
+    const suggested = roadWeek2(root);
+    if (!own || !suggested || SQUAD_CHIPS.has(own.chip)) continue;
+    const buys = new Set((own.in ?? []).map(Number));
+    if ((suggested.in ?? []).filter((id) => !buys.has(Number(id))).length < 2) continue;
+    if (buys.size !== 1) continue;
+    for (const values of sheetComparisons(ctx2, P, g, accepted, root)) {
+      const key = valuesKey(P, values);
+      if (source2.asks.some((ask) => ask.key === key) || forkRead(key) != null) continue;
+      source2.asks.push({ ...take, key, values, kind: "ref", take: take.key, root: null, ref: null });
+    }
+  }
+}
+function pumpAhead(ctx2) {
+  const P = plan(ctx2), mem = memOf(ctx2);
+  if (P?.healing) {
+    urgentRoots(ctx2, P);
+    return false;
+  }
+  if (!P || leftBehind(ctx2, P)) return false;
+  let left = false;
+  const now = Date.now();
+  AHEAD.asked = AHEAD.asked.filter((x) => x.at > now - PRESOLVE_WINDOW_MS);
+  let seen = 0;
+  const all = /* @__PURE__ */ new Set(), week = /* @__PURE__ */ new Set();
+  const counts = () => {
+    for (; seen < AHEAD.asked.length; seen++) {
+      const x = AHEAD.asked[seen];
+      all.add(x.key);
+      if (x.src === "week") week.add(x.key);
+    }
+  };
+  for (const src of ["sheet", "week", "next"]) {
+    const s = AHEAD.srcs.get(src);
+    if (!s || !sameView(s.P, P)) continue;
+    if (src !== "sheet" && (!sameView(AHEAD.at?.P, P) || AHEAD.at.g !== s.gw)) continue;
+    prepareFollowups(ctx2, P, mem, s, src === "sheet");
+    for (const a of s.asks) {
+      const held = mem.solved(a.values) || preparedFork(a) && forkRead(a.key) != null;
+      const lost = !held && AHEAD.landed.get(a.key) === (ctx2.bundle?.version ?? null);
+      if (AHEAD.failed.has(a.key) || held || AHEAD.landed.has(a.key) && !lost) continue;
+      const sent = answeredBy(P, a);
+      if (sent) {
+        noteAnswered(ctx2, P, { ...a, ahead: true }, sent);
+        if (preparedFork(a)) forkKept(a.key, sent);
+        if (a.kind !== "root") mem.offer(sent, { values: a.values, version: P.b?.version });
+        AHEAD.landed.set(a.key, P.b?.version ?? null);
+        continue;
+      }
+      left = true;
+      if (forkFlights().some(([, f]) => f.key === a.key)) continue;
+      counts();
+      const again = all.has(a.key);
+      if (!again && (all.size >= PRESOLVE_RATE.all || src === "week" && week.size >= PRESOLVE_RATE.week)) {
+        forkAgain(ctx2, AHEAD.asked[0].at + PRESOLVE_WINDOW_MS - now);
+        continue;
+      }
+      forkPump(ctx2, P, a);
+    }
+  }
+  return left;
+}
+function urgentRoots(ctx2, P) {
+  const take = memOf(ctx2)?.getPlan().pending?.ahead;
+  if (!take) return;
+  for (const [, s] of AHEAD.srcs) {
+    for (const a of s.asks) {
+      if (a.kind !== "root" || a.take !== take || AHEAD.urgent.has(a.key) || forkRead(a.key) != null) continue;
+      const f = forkFlights().find(([, x]) => x.key === a.key);
+      if (f && !f[1].sk) continue;
+      AHEAD.urgent.add(a.key);
+      if (f) ctx2.api.urgentSolve?.(f[1].sk).catch(() => {
+      });
+      else forkPump(ctx2, P, { ...a, ahead: true, card: true, urgent: true });
+    }
+  }
+}
+function stopAhead(src = null) {
+  for (const k of src ? [src] : [...AHEAD.srcs.keys()]) AHEAD.srcs.delete(k);
+  let gone = 0;
+  for (const [lane, f] of forkFlights()) {
+    if (!f.ahead || src && f.src !== src || aheadWaited(f)) continue;
+    f.cancel?.();
+    if (lane) FORK_FLIGHTS.delete(lane);
+    else PAIR.flight = null;
+    gone++;
+  }
+  if (gone && AHEAD.ctx && attach()?.ctx === AHEAD.ctx) forkAgain(AHEAD.ctx, 0);
+}
+function watchPage(ctx2) {
+  AHEAD.ctx = ctx2;
+  if (AHEAD.watching || typeof document === "undefined" || !document.addEventListener) return;
+  AHEAD.watching = true;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") stopAhead();
+    else if (AHEAD.ctx && attach()?.ctx === AHEAD.ctx) pairChanged(AHEAD.ctx);
+  });
+}
+var PRESOLVE_RATE, PRESOLVE_WINDOW_MS, aheadAsks, aheadWaited;
+var init_presolve_scheduler = __esm({
+  "js/m/ahead/presolve-scheduler.js"() {
+    init_memory();
+    init_core();
+    init_forks();
+    init_choice_fit();
+    init_groups();
+    init_suggest();
+    init_presolve_state();
+    PRESOLVE_RATE = { all: 30, week: 16 };
+    PRESOLVE_WINDOW_MS = 6e4;
+    aheadAsks = (f, P, g) => {
+      if (!f.ahead) return false;
+      if (aheadWaited(f)) return true;
+      const s = AHEAD.srcs.get(f.src);
+      return !!s && s.P.entry === P.entry && s.P.A === P.A && (f.src === "sheet" || s.gw === g) && s.asks.some((a) => a.key === f.key);
+    };
+    aheadWaited = (f) => !!f.ahead && !!AHEAD.ctx && memOf(AHEAD.ctx)?.getPlan().pending?.ahead === f.key;
   }
 });
 
@@ -17764,33 +18030,11 @@ var init_diagnostics = __esm({
     listeners = /* @__PURE__ */ new WeakMap();
     decisionOf = (P, gw) => decisions.get(P)?.get(gw);
     decisionReason = (t) => ({
+      infeasible: "The week plan found no feasible solution.",
+      error: "The week plan calculation failed.",
       pending: "The main calculation has not returned a plan.",
-      "solver-plan": "Independent moves and minimal feasible groups from the week plan are compared with the best single transfer by projected gain."
+      "solver-plan": "Independent moves and minimal feasible groups from the week plan are compared by projected gain."
     })[t?.reason] ?? "No decision trace is available for this card.";
-  }
-});
-
-// js/m/ahead/suggestion-visibility.js
-var manualSales, pendingSales, suggestionKey, showTransfer, showingAt, showSuggestion, tappedSuggestion;
-var init_suggestion_visibility = __esm({
-  "js/m/ahead/suggestion-visibility.js"() {
-    init_core();
-    init_presolve_state();
-    manualSales = (P, g) => (P.pins ?? []).filter(
-      (p) => p.kind === "sell" && p.in != null && Number(p.gw) === g && (p.manual || p.must?.some(([, , end]) => end > g))
-    );
-    pendingSales = (P, g) => P.pins.filter((p) => p.awaitingBuyer && Number(p.gw) === g);
-    suggestionKey = (P, g) => JSON.stringify([P.entry, g, weekOf(P, g)?.chip ?? null, manualSales(P, g).map((p) => [p.player, p.in, p.at])]);
-    showTransfer = (P, g, on = true) => {
-      AHEAD.showing[on ? "add" : "delete"](suggestionKey(P, g));
-      PAIR.rev++;
-    };
-    showingAt = (P, g) => AHEAD.showing.has(suggestionKey(P, g));
-    showSuggestion = (P, g, on = true) => {
-      AHEAD.suggested[on ? "add" : "delete"](suggestionKey(P, g));
-      PAIR.rev++;
-    };
-    tappedSuggestion = (P, g) => pendingSales(P, g).length > 0 || AHEAD.suggested.has(suggestionKey(P, g));
   }
 });
 
@@ -17911,7 +18155,7 @@ function rootValues(ctx2, P, g, extra = [], drop2 = []) {
     ctx2,
     [
       ...P.gws.filter((x) => x >= g).map((x) => pinHits(cap2, x)),
-      ...sales.map((p) => ({ ...p, awaitingBuyer: false })),
+      ...sales.map((p) => ({ ...p, excl: [[Number(p.player), g, g]], awaitingBuyer: false })),
       ...extra.filter((p) => p.id !== roll)
     ],
     [...drop2, ...P.pins.filter((p) => p.id === roll).map((p) => p.id)]
@@ -17937,19 +18181,6 @@ function noHitsFrom(P, g, values, own = false, last = g) {
   for (const y of rolled) delete caps[y];
   const spec = Object.entries(caps).sort(([x], [y]) => Number(x) - Number(y)).map(([y, n]) => `${y}:${n}`).join(",");
   return { ...values, max_hits: 0, ...spec ? { max_hits_gw: spec } : {} };
-}
-function singleTransferValues(values, g, accepted) {
-  const caps = new Map(
-    String(values.max_buys_gw ?? "").split(",").filter(Boolean).map((x) => {
-      const [gw, cap2] = x.split(":").map(Number);
-      return [gw, cap2];
-    })
-  );
-  caps.set(g, Math.min(caps.get(g) ?? Infinity, accepted + 1));
-  return {
-    ...values,
-    max_buys_gw: [...caps].sort(([a], [b]) => a - b).map(([gw, n]) => `${gw}:${n}`).join(",")
-  };
 }
 function refusalRoads(ctx2, P, g, { peek = false, prep = false, depth = 1, offered = null } = {}) {
   const yours = weekOf(P, g)?.moves || [], out = [], seen = /* @__PURE__ */ new Set(), d0 = draftOf(ctx2);
@@ -17986,12 +18217,6 @@ function refusalRoads(ctx2, P, g, { peek = false, prep = false, depth = 1, offer
     };
     const road = free;
     const ms = road ? movesOf2(road) : [];
-    let single;
-    if (root && ms.length > 1 && !SQUAD_CHIPS.has(weekOf(P, g)?.chip)) {
-      const v = singleTransferValues(values, g, yours.length);
-      const k = valuesKey(P, v), answer = ask(k, v);
-      single = { key: k, values: v, road: answer?.weeks ? answer : null, answered: answer != null, single: true };
-    }
     if (root && !prep) {
       const checks = ms.length > 1 ? ms.map((move) => ({
         ...move,
@@ -18000,24 +18225,12 @@ function refusalRoads(ctx2, P, g, { peek = false, prep = false, depth = 1, offer
       recordDecision(P, g, {
         key,
         checks,
-        reason: road ? "solver-plan" : "pending",
+        reason: road ? "solver-plan" : got ?? "pending",
         original: ms,
-        requests: [
-          { label: "Week plan", key, values, state: road ? "ready" : got ?? "pending", moves: ms },
-          ...single ? [
-            {
-              label: "Best single transfer",
-              key: single.key,
-              values: single.values,
-              state: single.road ? "ready" : single.answered ? "unavailable" : "pending",
-              moves: movesOf2(single.road)
-            }
-          ] : []
-        ]
+        requests: [{ label: "Week plan", key, values, state: road ? "ready" : got ?? "pending", moves: ms }]
       });
     }
     out.push({ key, road });
-    if (single) out.push(single);
     const refusal = root && offered ? offered : ms.length === 1 ? ms : [];
     if (!d || !refusal.length) return;
     if (chain && road && ms.length === 1 && !peek && !prep) presolveNext(ctx2, P, g, road, extra, d0);
@@ -18049,147 +18262,6 @@ var init_refusal_roads = __esm({
     ROOTS = /* @__PURE__ */ new Map();
     clearRoots = () => ROOTS.clear();
     sideBusy = (g, key) => forkFlights().some(([, f]) => f.side && !f.root && f.key !== key && f.gw !== g);
-  }
-});
-
-// js/m/ahead/presolve-scheduler.js
-function sheetComparisons(ctx2, P, g, accepted, root) {
-  if (weekOf(P, g)?.moves.length) return [];
-  const draft = draftOf(ctx2);
-  const own = planOfRoad2(ctx2, P, accepted, g, draft)?.choice;
-  const next = planOfRoad2(ctx2, P, root, g, draft)?.choice;
-  if (own?.moves.length !== 1 || !next || Object.keys(next.chips).length || !next.moves.some((m) => sameMove(m, own.moves[0])))
-    return [];
-  const added = next.moves.filter((m) => !sameMove(m, own.moves[0]));
-  const choice = (group) => ({ moves: [...own.moves, ...group], chips: {} });
-  return transferGroups(added, (group) => fitsAt(ctx2, P, g, choice(group), draft)).filter((group) => group.length < added.length).map((group) => forkValues(ctx2, P, g, choice(group)));
-}
-function prepareFollowups(ctx2, P, mem, source2, sheet) {
-  for (const take of source2.made) {
-    if (!take.root) continue;
-    const g = take.gw;
-    const roadWeek2 = (road) => road?.weeks?.find((w) => Number(w.gw) === g);
-    const accepted = mem.solvedRoad(take.values);
-    const root = forkRead(take.root.key);
-    const own = roadWeek2(accepted);
-    const suggested = roadWeek2(root);
-    if (!own || !suggested || SQUAD_CHIPS.has(own.chip)) continue;
-    const buys = new Set((own.in ?? []).map(Number));
-    if ((suggested.in ?? []).filter((id) => !buys.has(Number(id))).length < 2) continue;
-    const add = (values, kind) => {
-      const key = valuesKey(P, values);
-      if (source2.asks.some((ask) => ask.key === key) || forkRead(key) != null) return;
-      source2.asks.push({ ...take, key, values, kind, take: take.key, root: null, ref: null });
-    };
-    add(singleTransferValues(take.root.values, g, buys.size), "root");
-    if (sheet && buys.size === 1) for (const values of sheetComparisons(ctx2, P, g, accepted, root)) add(values, "ref");
-  }
-}
-function pumpAhead(ctx2) {
-  const P = plan(ctx2), mem = memOf(ctx2);
-  if (P?.healing) {
-    urgentRoots(ctx2, P);
-    return false;
-  }
-  if (!P || leftBehind(ctx2, P)) return false;
-  let left = false;
-  const now = Date.now();
-  AHEAD.asked = AHEAD.asked.filter((x) => x.at > now - PRESOLVE_WINDOW_MS);
-  let seen = 0;
-  const all = /* @__PURE__ */ new Set(), week = /* @__PURE__ */ new Set();
-  const counts = () => {
-    for (; seen < AHEAD.asked.length; seen++) {
-      const x = AHEAD.asked[seen];
-      all.add(x.key);
-      if (x.src === "week") week.add(x.key);
-    }
-  };
-  for (const src of ["sheet", "week", "next"]) {
-    const s = AHEAD.srcs.get(src);
-    if (!s || !sameView(s.P, P)) continue;
-    if (src !== "sheet" && (!sameView(AHEAD.at?.P, P) || AHEAD.at.g !== s.gw)) continue;
-    prepareFollowups(ctx2, P, mem, s, src === "sheet");
-    for (const a of s.asks) {
-      const held = mem.solved(a.values) || preparedFork(a) && forkRead(a.key) != null;
-      const lost = !held && AHEAD.landed.get(a.key) === (ctx2.bundle?.version ?? null);
-      if (AHEAD.failed.has(a.key) || held || AHEAD.landed.has(a.key) && !lost) continue;
-      const sent = answeredBy(P, a.key, a.values);
-      if (sent) {
-        noteAnswered(ctx2, P, { ...a, ahead: true }, sent);
-        if (preparedFork(a)) forkKept(a.key, sent);
-        if (a.kind !== "root") mem.offer(sent, { values: a.values, version: P.b?.version });
-        AHEAD.landed.set(a.key, P.b?.version ?? null);
-        continue;
-      }
-      left = true;
-      if (forkFlights().some(([, f]) => f.key === a.key)) continue;
-      counts();
-      const again = all.has(a.key);
-      if (!again && (all.size >= PRESOLVE_RATE.all || src === "week" && week.size >= PRESOLVE_RATE.week)) {
-        forkAgain(ctx2, AHEAD.asked[0].at + PRESOLVE_WINDOW_MS - now);
-        continue;
-      }
-      forkPump(ctx2, P, a);
-    }
-  }
-  return left;
-}
-function urgentRoots(ctx2, P) {
-  const take = memOf(ctx2)?.getPlan().pending?.ahead;
-  if (!take) return;
-  for (const [, s] of AHEAD.srcs) {
-    for (const a of s.asks) {
-      if (a.kind !== "root" || a.take !== take || AHEAD.urgent.has(a.key) || forkRead(a.key) != null) continue;
-      const f = forkFlights().find(([, x]) => x.key === a.key);
-      if (f && !f[1].sk) continue;
-      AHEAD.urgent.add(a.key);
-      if (f) ctx2.api.urgentSolve?.(f[1].sk).catch(() => {
-      });
-      else forkPump(ctx2, P, { ...a, ahead: true, card: true, urgent: true });
-    }
-  }
-}
-function stopAhead(src = null) {
-  for (const k of src ? [src] : [...AHEAD.srcs.keys()]) AHEAD.srcs.delete(k);
-  let gone = 0;
-  for (const [lane, f] of forkFlights()) {
-    if (!f.ahead || src && f.src !== src || aheadWaited(f)) continue;
-    f.cancel?.();
-    if (lane) FORK_FLIGHTS.delete(lane);
-    else PAIR.flight = null;
-    gone++;
-  }
-  if (gone && AHEAD.ctx && attach()?.ctx === AHEAD.ctx) forkAgain(AHEAD.ctx, 0);
-}
-function watchPage(ctx2) {
-  AHEAD.ctx = ctx2;
-  if (AHEAD.watching || typeof document === "undefined" || !document.addEventListener) return;
-  AHEAD.watching = true;
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") stopAhead();
-    else if (AHEAD.ctx && attach()?.ctx === AHEAD.ctx) pairChanged(AHEAD.ctx);
-  });
-}
-var PRESOLVE_RATE, PRESOLVE_WINDOW_MS, aheadAsks, aheadWaited;
-var init_presolve_scheduler = __esm({
-  "js/m/ahead/presolve-scheduler.js"() {
-    init_memory();
-    init_core();
-    init_forks();
-    init_choice_fit();
-    init_groups();
-    init_suggest();
-    init_refusal_roads();
-    init_presolve_state();
-    PRESOLVE_RATE = { all: 30, week: 16 };
-    PRESOLVE_WINDOW_MS = 6e4;
-    aheadAsks = (f, P, g) => {
-      if (!f.ahead) return false;
-      if (aheadWaited(f)) return true;
-      const s = AHEAD.srcs.get(f.src);
-      return !!s && s.P.entry === P.entry && s.P.A === P.A && (f.src === "sheet" || s.gw === g) && s.asks.some((a) => a.key === f.key);
-    };
-    aheadWaited = (f) => !!f.ahead && !!AHEAD.ctx && memOf(AHEAD.ctx)?.getPlan().pending?.ahead === f.key;
   }
 });
 
@@ -18471,8 +18543,17 @@ function presolveSwap(ctx2, P, g, pl) {
   const [take] = weekTaps(ctx2, P, g, [pl]).takes;
   if (!take) return;
   const a = swapAsk(ctx2, P, g, take);
-  if (a && !memOf(ctx2).solved(a.values) && !forkRead(a.key) && ctx2.api?.solve && ctx2.store.get("conn")?.state !== "offline") {
-    forkPump(ctx2, P, { key: a.key, values: a.values, gw: g, card: true, side: true, said: "Transfer preview" });
+  const cached2 = a ? forkRead(a.key) : null;
+  if (a && !memOf(ctx2).solved(a.values) && cached2 !== "infeasible" && !coversPlanWeeks(P, cached2)) {
+    forkAsk(ctx2, P, {
+      key: a.key,
+      values: a.values,
+      gw: g,
+      card: true,
+      side: true,
+      transferPreview: true,
+      said: "Transfer preview"
+    });
     return;
   }
   presolve(ctx2, P, "week", [take], { gw: g, sig: take.id, owner: take.id });
@@ -18480,7 +18561,7 @@ function presolveSwap(ctx2, P, g, pl) {
 function swapKept(ctx2, P, g, pl, a) {
   const from = pl.road?.from ?? pl.road?.key, got = SWAPS.get(from), road = got?.weeks?.[g]?.road, mem = memOf(ctx2);
   if (!road || !a || DRY) return;
-  if (road.weeks?.length !== P.gws.length || !P.gws.every((gw, i) => road.weeks[i].gw === gw)) return;
+  if (!coversPlanWeeks(P, road)) return;
   if (CHIPS2.some((chip) => a.values[chip]?.some((gw) => Number(gw) > 0))) return;
   const after = P.gws.filter((x) => x > g), rolled = new Set(
     String(a.values.no_buys_gw ?? "").split(",").map(Number)
@@ -18570,6 +18651,7 @@ var init_presolve = __esm({
     init_presolve_state();
     init_transfer_edits();
     init_refusal_roads();
+    init_forks();
     init_suggestion_visibility();
     init_refusal_roads();
     init_transfer_alternatives();
@@ -18619,7 +18701,7 @@ var init_presolve = __esm({
       if (!mem.solved(a.values)) {
         swapKept(ctx2, P, g, pl, a);
         const forecast = forkRead(a.key);
-        if (!mem.solved(a.values) && forecast?.weeks?.length)
+        if (!mem.solved(a.values) && coversPlanWeeks(P, forecast))
           mem.offer(forecast, { values: a.values, version: P.b.version });
       }
       return mem.solvedRoad(a.values);
@@ -18765,6 +18847,7 @@ function chipPlan(ctx2, g, chip, road = null, { less = null } = {}) {
 }
 function chipOff(ctx2, g) {
   const P = plan(ctx2);
+  if (g === P?.A && P.b.entry?.active_chip) return false;
   const { mine, picks, pins: back, drop: drop2 } = chipOffParts(P, g);
   const off = withTaken(P, `No chip in GW${g}`, picks);
   if (!mine)
@@ -18886,14 +18969,14 @@ function sellFrom(ctx2, g, out, inn, { week = false } = {}) {
 function requestSale(ctx2, g, out) {
   const P = plan(ctx2);
   const label = `Sell ${P.L.name(out)} from GW${g}`;
-  const pin = { ...pinSell(out, g, P.end, { label }), awaitingBuyer: true };
+  const pin = { ...pinSell(out, g, g, { label }), awaitingBuyer: true };
   return edit(ctx2, { pins: [pin], from: g, what: label, text: () => label });
 }
 function sellAny(ctx2, g, out) {
   const P = plan(ctx2);
   const nm = P.L.name;
   const sold = (Q) => Q.weeks.filter((w) => w.gw <= g).flatMap((w) => w.moves.filter((m) => m.out === out).map((m) => ({ ...m, gw: w.gw }))).at(-1) ?? null;
-  const pin = pinSell(out, g, P.end, { label: `Sell ${nm(out)} from GW${g}` });
+  const pin = pinSell(out, g, g, { label: `Sell ${nm(out)} from GW${g}` });
   const { chain, asks } = sellsOn(asksOf(P), out, g);
   const taken = clashing(P, pin, asks);
   const sale = `${nm(out)} sold from GW${g}`;
@@ -18928,7 +19011,7 @@ function veto(ctx2, m, { scope = "gw", fromSuggestion = false } = {}) {
   })();
   if (mine) {
     const g0 = Number(mine.gw);
-    const sale = pinSell(m.out, g0, P.end, { label: `Sell ${nm(m.out)} from GW${g0}` });
+    const sale = pinSell(m.out, g0, g0, { label: `Sell ${nm(m.out)} from GW${g0}` });
     const others = [
       ...new Map(
         [
@@ -19376,7 +19459,7 @@ function screenWait(V) {
     const m = planWait();
     return ctx2.store.get("conn")?.state === "updating" || !!m && !m.road && !m.error && m.since != null;
   };
-  function waitNow() {
+  function waitNow({ skipWeek = false } = {}) {
     const { S, ctl, ctx: ctx2 } = V;
     if (ctl.hidden) return null;
     const conn = ctx2.store.get("conn")?.state, now = Date.now();
@@ -19384,7 +19467,7 @@ function screenWait(V) {
       S.waitAll = null;
       return { key: "updating", word: "Updating", scope: "the forecast", p: null };
     }
-    const plan2 = replanning(), w = S.wait ? S.wl : null, c = w ? null : S.cardWait ?? null;
+    const plan2 = replanning(), w = !skipWeek && S.wait ? S.wl : null, c = w ? null : S.cardWait ?? null;
     if (!plan2 && !w && c == null) {
       S.waitAll = null;
       return null;
@@ -19412,7 +19495,7 @@ function screenWait(V) {
   }
   function paintWait() {
     const { S, fitFacts, strip, waitSaid, waitV } = V;
-    const block = strip.querySelector(":scope > .ah-block:not(.ah-fitprobe)"), W = block?.classList.contains("ah-chip-ready") ? null : waitNow(), pbt = block?.querySelector(".ah-pbt");
+    const block = strip.querySelector(":scope > .ah-block:not(.ah-fitprobe)"), W = block?.classList.contains("ah-chip-ready") ? null : waitNow({ skipWeek: block?.classList.contains("ah-suggestion-failed") }), pbt = block?.querySelector(".ah-pbt");
     const on = !!W && !!pbt, was = !!block?.classList.contains("ah-waiting");
     block?.classList.toggle("ah-waiting", on);
     block?.classList.toggle("ah-wkeep", on && !!S.lineKeep);
@@ -19718,7 +19801,9 @@ function historicalPitch(V, { fitPitch, pendingRail, render }) {
     V.pitchHost.removeAttribute("aria-busy");
     V.ctx.pitch.switchPitchLineup(V.pitchHost, historical);
   }
-  let mountedHistory, recap;
+  const plateKey = "fc:ahead:history-plate";
+  const pointPlate = { label: "Points", text: (_, player) => player?.points ?? "\u2014" };
+  let mountedHistory, recap, selectedPlate;
   function showHistorical(week, P) {
     const { S, ctx: ctx2, pitchHost, strip } = V;
     const g = week.gw;
@@ -19728,8 +19813,15 @@ function historicalPitch(V, { fitPitch, pendingRail, render }) {
     if (P) V.renderRail(P, g);
     else pendingRail(g);
     const previous = ctx2.bundle.entry.history.find((row) => row.gw === g - 1);
-    const key = `${ctx2.bundle.meta.season}/${ctx2.bundle.entry.id}/${g}`;
-    if (recap?.key === key && recap.week === week && recap.previous === previous && recap.card.isConnected) return;
+    const live = ctx2.bundle.meta.live_gw === g;
+    const key = `${ctx2.bundle.meta.season}/${ctx2.bundle.entry.id}/${g}/${live}`;
+    const latest = !ctx2.bundle.entry.history.some((row) => row.gw > g);
+    const minute = Math.floor(Date.now() / 6e4);
+    let cached2 = pastLineups.get(key);
+    const interval = latest || cached2?.lineup?.provisional ? minute : null;
+    if (interval != null && cached2?.minute !== interval) cached2 = void 0;
+    if (recap?.key === key && recap.interval === interval && recap.week === week && recap.previous === previous && recap.card.isConnected)
+      return;
     const change = week.overall_rank != null && previous?.overall_rank > 0 ? previous.overall_rank - week.overall_rank : null;
     const transferTitle = h("div.ah-tktitle");
     const chip = chipName(week.chip);
@@ -19744,6 +19836,7 @@ function historicalPitch(V, { fitPitch, pendingRail, render }) {
       fill(transferTitle, h("h2.ah-tkhead", null, label, deduction, h("span.ah-tkmine", null, details)));
     }
     const stat = (label, value) => value == null ? null : h("div", null, h("dt", null, label), h("dd", null, value));
+    const points = h("b", null, week.points == null ? "Points pending" : `${week.points} pts`);
     const card = h(
       "section.ah-block.ah-ticket.ah-historyfacts",
       { "aria-label": `Gameweek ${g} recap` },
@@ -19758,22 +19851,24 @@ function historicalPitch(V, { fitPitch, pendingRail, render }) {
             null,
             h(
               "b",
-              { title: "Overall rank" },
-              "Rank ",
-              week.overall_rank == null ? "Pending" : fmt.int(week.overall_rank)
+              {
+                title: live && week.points != null ? `FPL published this rank at ${week.points} gameweek points` : "Overall rank"
+              },
+              "Overall rank ",
+              week.overall_rank == null ? "pending" : fmt.int(week.overall_rank)
             ),
             change == null ? null : h(
               "span",
               { class: { gain: change > 0, loss: change < 0 } },
               change === 0 ? "Unchanged" : `${change > 0 ? "\u2191" : "\u2193"} ${fmt.int(Math.abs(change))}`,
-              ` (${fmt.pct(Math.abs(change) / previous.overall_rank * 100)})`
+              change === 0 ? null : ` (${fmt.pct(Math.abs(change) / previous.overall_rank * 100)})`
             )
           ),
           h(
             "span.ah-tkx.m-num",
             null,
             week.bank == null ? null : h("span.ah-tkb", { title: "Bank" }, fmt.money(week.bank)),
-            h("b", null, week.points == null ? "Points pending" : `${week.points} pts`)
+            points
           )
         ),
         transferTitle
@@ -19787,14 +19882,30 @@ function historicalPitch(V, { fitPitch, pendingRail, render }) {
         stat("Chip played", transferChip ? null : chip)
       )
     );
-    recap = { key, week, previous, card };
+    recap = { key, interval, week, previous, card };
     const mount2 = (lineup2) => {
       fill(strip, card);
       showTransfers(lineup2);
+      if (live && lineup2.live_points != null) {
+        if (week.points == null && week.overall_rank == null && week.rank == null) {
+          points.textContent = `${lineup2.live_points} pts`;
+          points.title = "Provisional lineup total before autosubs";
+        } else if (lineup2.live_points !== week.points) {
+          points.title = `The live lineup has ${lineup2.live_points} pts before autosubs`;
+        }
+      }
       showPitch(true);
       if (mountedHistory === lineup2 && pitchHost.dataset.historyChip === (week.chip ?? "")) return fitPitch();
       mountedHistory = lineup2;
       pitchHost.dataset.historyChip = week.chip ?? "";
+      const hasFixtures = Object.values(lineup2.players).some((player) => Array.isArray(player.fixtures));
+      const modes = /* @__PURE__ */ new Map([
+        ["pts", "Points"],
+        ["both", "Points + opponent"],
+        ["fx", "Opponent"]
+      ]);
+      const saved = selectedPlate ?? ctx2.api.local.get(plateKey);
+      const mode = hasFixtures && modes.has(saved) ? saved : "pts";
       ctx2.pitch.mountPitch(pitchHost, {
         ...lineup2,
         gw: g,
@@ -19804,28 +19915,49 @@ function historicalPitch(V, { fitPitch, pendingRail, render }) {
         gapRows: true,
         chip: week.chip,
         flip: false,
-        second: { label: "Points", text: (_, player) => player?.points ?? "\u2014" }
+        liveScoring: live,
+        second: mode === "pts" && !live ? pointPlate : mode
       });
+      if (hasFixtures) {
+        const switcher = h(
+          "select.ah-pdbtn",
+          {
+            "aria-label": "Player data",
+            onChange: (event) => {
+              selectedPlate = event.currentTarget.value;
+              ctx2.api.local.set(plateKey, selectedPlate);
+              mountedHistory = null;
+              mount2(lineup2);
+              pitchHost.querySelector("select.ah-pdbtn")?.focus({ preventScroll: true });
+            }
+          },
+          [...modes].map(([value, label]) => h("option", { value, selected: value === mode }, label))
+        );
+        pitchHost.querySelector(":scope > .pm")?.prepend(h("div.ah-pp.ah-pdcontrols", null, switcher));
+      }
       fitPitch();
     };
-    let result = pastLineups.get(key);
-    if (result?.players) return mount2(result);
+    if (cached2?.lineup) return mount2(cached2.lineup);
     const selected = () => recap?.card === card && strip.isConnected && ctx2.store.get("gw") === g && ctx2.bundle?.entry?.id === entryId;
     const entryId = ctx2.bundle.entry.id;
     strip.inert = true;
     pitchHost.setAttribute("aria-busy", "true");
     pitchHost.inert = true;
-    if (!result) {
-      result = ctx2.api.getHistoricalLineup(ctx2.bundle.entry.id, g);
-      pastLineups.set(key, result);
+    if (!cached2) {
+      cached2 = { minute, request: ctx2.api.getHistoricalLineup(entryId, g) };
+      pastLineups.set(key, cached2);
     }
-    result.then(
+    const loading = cached2;
+    loading.request.then(
       (lineup2) => {
-        pastLineups.set(key, lineup2);
-        if (selected()) mount2(lineup2);
+        loading.lineup = lineup2;
+        if (selected()) {
+          recap.interval = latest || lineup2.provisional ? loading.minute : null;
+          mount2(lineup2);
+        }
       },
       () => {
-        if (pastLineups.get(key) === result) pastLineups.delete(key);
+        if (pastLineups.get(key) === loading) pastLineups.delete(key);
         if (selected()) {
           strip.inert = false;
           pitchHost.removeAttribute("aria-busy");
@@ -20837,7 +20969,7 @@ function bindTicketStack({ atEdge, ctx: ctx2, letGo, setGw, spend, stack, strip 
   };
   stack.addEventListener("pointerdown", (e) => {
     if (at2?.px != null || e.target.closest(".ah-weekpicker")) return;
-    for (const selector of [".ah-tkmine", ".ah-tkbody", ".ah-ticket"]) {
+    for (const selector of [".ah-tkbody", ".ah-ticket"]) {
       const area = e.target.closest(selector);
       if (area && area.scrollHeight > area.clientHeight + 1 && getComputedStyle(area).overflowY === "auto") return;
     }
@@ -20897,13 +21029,15 @@ var init_screen_ticket_stack = __esm({
 function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2, asked, refused, best, ans, showing }) {
   const { S, ctx: ctx2, inkAt: inkAt2 } = V;
   let after = null;
-  let title, line = null, left = null, right = null, awaitingSuggestion = false, diagnosticComparison = null;
+  let title, line = null, left = null, right = null, awaitingSuggestion = false, suggestionFailed = false, diagnosticComparison = null;
   const placed = P.healing && !w.moves.length ? placedAt(g) : null;
   if (!placed) placedDone();
   const yours = M2?.sq ? [] : placed ? [placed] : w.moves;
+  const imported = importedMoves(P, g);
+  const displayedMoves = [...imported, ...yours];
   const chipSquad = squadWeek(w);
-  const withMine = (t) => yours.length ? [
-    h("span.ah-tkmine", null, yours.map((m) => `${P.L.name(m.out)} \u2192 ${P.L.name(m.in)}`).join(", ")),
+  const withMine = (t) => displayedMoves.length ? [
+    h("span.ah-tkmine", null, displayedMoves.map((m) => `${P.L.name(m.out)} \u2192 ${P.L.name(m.in)}`).join(", ")),
     h("span.ah-tkdecision", null, t)
   ] : t;
   const withCompare = (row, one = null) => h(
@@ -20936,27 +21070,24 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
   const moreAvail = !!best && !M2?.sq && !!w.moves.length && best.move.e.adds.length >= 1 && !best.move.e.taken.length && !best.move.e.chipNow;
   const owes = !!best && short && asked;
   const freeLeft = !M2?.sq && !placed && !!w.moves.length && !extraWeek(P, g);
-  const wanted = asked || showing || !!refused;
+  const wanted = asked || showing || !!refused && !w.moves.length;
   const offerable = !!best && !placed && (!w.moves.length ? wanted : owes || moreAvail && asked);
   const answerRoad = () => short ? owedRoad(ctx2, P, g, { peek: true }) : refusalRoads(ctx2, P, g, { peek: true, depth: 0 })[0];
-  const failedHow = () => {
-    const r = answerRoad();
-    if (!r || r.road != null || !r.key) return null;
-    const f = forkRead(r.key);
-    return f === "error" || f === "infeasible" ? f : null;
-  };
-  const failed2 = asked && !best ? failedHow() : null;
-  const answered = () => answerRoad()?.road != null || !!failedHow();
-  const solving = !!S.wait || !!M2 && !M2.settled || !!M2?.shownOut || !!M2?.all?.owedOut || asked && !best && !answered();
+  const answer = wanted && !best ? answerRoad() : null;
+  const result = answer?.key && answer.road == null ? forkRead(answer.key) : null;
+  const failed2 = result === "error" || result === "infeasible" ? result : null;
+  const unanswered = asked && !best && answer?.road == null && !failed2;
+  const solving = !failed2 && (!!S.wait || !!M2 && !M2.settled || !!M2?.shownOut || !!M2?.all?.owedOut || unanswered);
+  const saveAnswered = !!ans || asked && !best && !solving && !short && answer?.road != null;
   const wait2 = () => {
     S.cardWait = g;
-    S.cardAsk = !!(who2?.pending || asked && !best && !answered());
+    S.cardAsk = !!(who2?.pending || unanswered);
     title = withMine("");
     line = withCompare(COPY.waitShort);
     awaitingSuggestion = true;
   };
   const opening = () => {
-    title = COPY.noTransferMade;
+    title = imported.length ? withMine("") : COPY.noTransferMade;
     line = withCompare(null);
     left = askLeft();
   };
@@ -20998,6 +21129,7 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
     if (placed) after = inPlaces(w, [placed]);
   };
   const showFailure = (reason) => {
+    suggestionFailed = true;
     const inf = reason === "infeasible";
     if (yours.length) made();
     else {
@@ -21011,8 +21143,8 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
   };
   const constrained = purchaseOffer(ctx2, P, who2);
   const offerState = { current: null };
-  const offer = (result) => {
-    offerState.current = result;
+  const offer = (result2) => {
+    offerState.current = result2;
     const {
       candidate: { e, pl },
       pts: pts2,
@@ -21024,9 +21156,9 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
       another,
       take,
       exhausted
-    } = result;
+    } = result2;
     const moves = e.adds, own = pl.road?.weeks?.find((x) => Number(x.gw) === g);
-    after = result.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
+    after = result2.preview ?? (own ? viewOfRoadWeek(own, P.L) : null) ?? (moves.length ? inPlaces(w, moves) : null);
     diagnosticComparison = { gain: pts2, rounds, vs };
     const alternatives = moves.length < 2 || who2 ? null : () => (M2?.plans ?? []).flatMap((single) => {
       if (single.state !== "ready" || single.refRow || Object.keys(single.choice.chips ?? {}).length) return [];
@@ -21051,9 +21183,9 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
         )
       ];
     });
-    const points = result.decision ? displayPts : pts2;
+    const points = result2.decision ? displayPts : pts2;
     const besideTransfer = moves.length > 0 && pts2 != null && points != null;
-    const gain = pts2 == null ? lineRow(COPY.vsNext(rounds, vs), "\u2026") : moveLine(ctx2, pts2, pl.forced || pts2 < 0, rounds, vs, !!result.decision, points, alternatives, {
+    const gain = pts2 == null ? lineRow(COPY.vsNext(rounds, vs), "\u2026") : moveLine(ctx2, pts2, pl.forced || pts2 < 0, rounds, vs, !!result2.decision, points, alternatives, {
       objective: objectiveScore(pl.cmp),
       besideTransfer
     });
@@ -21071,14 +21203,14 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
     const { e, pl } = best.move;
     clearTimeout(S.swapAsk);
     S.swapAsk = setTimeout(() => presolveSwap(ctx2, P, g, pl));
-    const { preview } = swapForecast(ctx2, P, g, pl);
+    const { preview: preview2 } = swapForecast(ctx2, P, g, pl);
     const pts2 = cardGain(ctx2, P, g, pl), rounds = pl.cmp?.gws.length || solverWeeks(P, g, P.gws).length;
     const displayPts = shownDelta(pl.cmp);
     const ms = e.adds, vs = COPY.planVs(true);
     const not = best.dataset.notIn ? { gw: g, moves: ms, out: Number(best.dataset.notOut), in: Number(best.dataset.notIn) } : null;
     return {
       candidate: best.move,
-      preview,
+      preview: preview2,
       pts: pts2,
       displayPts,
       rounds,
@@ -21092,9 +21224,9 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
       take: (ev) => {
         showSuggestion(P, g, false);
         showTransfer(P, g, false);
-        const result = best.querySelector(".ah-tgo") ? best.take(ev) : best.click();
+        const result2 = best.querySelector(".ah-tgo") ? best.take(ev) : best.click();
         tookSaid(g, { pts: pts2, displayPts, rounds, vs, decision: true });
-        return result;
+        return result2;
       }
     };
   };
@@ -21142,15 +21274,15 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
     offer(weekOffer());
   } else if (placed) {
     wait2();
-  } else if (failed2 && !solving) {
+  } else if (failed2) {
     showFailure(failed2);
-  } else if (freeLeft && asked && ans && !short && !solving) {
+  } else if (freeLeft && asked && saveAnswered && !short && !solving) {
     noTransferAnswer();
   } else if (yours.length && !(wanted && solving)) {
     made();
   } else if (wanted && solving || P.healing && !yours.length && !short) {
     wait2();
-  } else if (wanted && ans) {
+  } else if (wanted && saveAnswered) {
     noTransferAnswer();
   } else if (!yours.length && !short) {
     opening();
@@ -21174,9 +21306,9 @@ function ticketState(V, P, w, M2, { g, next, off, block, btn, onward, who: who2,
       pl,
       moves: pl.choice.moves.filter((m) => !w.moves.some((y) => y.out === m.out && y.in === m.in))
     })),
-    status: offerState.current ? "Suggestion" : who2?.pending ? "Calculating" : who2 ? "Choosing a player" : M2?.live ? "Live week" : block.classList.contains("ah-chip-ready") ? chipName(w.chip) : solving ? "Calculating" : yours.length ? "Your transfers" : wanted && ans ? "Save transfers" : "Suggestion not requested"
+    status: offerState.current ? "Suggestion" : who2?.pending ? "Calculating" : who2 ? "Choosing a player" : M2?.live ? "Live week" : block.classList.contains("ah-chip-ready") ? chipName(w.chip) : failed2 ? "Plan unavailable" : solving ? "Calculating" : yours.length ? "Your transfers" : wanted && saveAnswered ? "Save transfers" : "Suggestion not requested"
   });
-  return { title, line, left, right, awaitingSuggestion, after, offerState };
+  return { title, line, left, right, awaitingSuggestion, suggestionFailed, after, offerState };
 }
 var inPlaces;
 var init_screen_ticket_state = __esm({
@@ -21233,7 +21365,7 @@ function ticketPart(V) {
     const { S, ctx: ctx2, dlEl, bringDoor, chipsDoor, inkAt: inkAt2, openWeek, rsBtn, setGw, strip } = V;
     const block = strip.querySelector(":scope > .ah-ticket"), waited = S.cardWait;
     S.cardWait = null;
-    block?.classList.remove("ah-chip-ready");
+    block?.classList.remove("ah-chip-ready", "ah-suggestion-failed");
     if (!block || !w) {
       if (waited != null) V.paintWait();
       return;
@@ -21249,13 +21381,10 @@ function ticketPart(V) {
       setGw(next);
     }) : null;
     const who2 = choosing(ctx2, P, g);
-    const sales = pendingSales(P, g);
     const asked = tappedSuggestion(P, g);
     const refused = P.pins.findLast((p) => Number(p.gw) === g && (p.kind === "notfor" || asked && p.fromSuggestion));
     const swaps = M2?.sq ? 0 : w.moves.filter((m) => pinOfMove(P, { ...m, gw: g })).length, last = cardUndo(ctx2, g);
-    const best = tk.find(
-      (t) => t.matches(".mv.lead") && sales.every((p) => t.move?.e.adds.some((m) => m.out === Number(p.player)))
-    ), ans = tk.find((t) => t.matches(".ah-ans"));
+    const best = tk.find((t) => t.matches(".mv.lead")), ans = tk.find((t) => t.matches(".ah-ans"));
     const none = !best && !!ans && showingAt(P, g) && !!M2?.settled && !M2.shownOut;
     const showing = !swaps && !refused && showingAt(P, g) && !none && (!best || !!best.move?.pl?.forced), shown2 = showing && !last;
     const backButton = (row, run, words = COPY.previous, back = true) => h(
@@ -21287,20 +21416,26 @@ function ticketPart(V) {
       showTransfer(P, g, false);
       V.schedule();
     }) : null;
-    const { title, line, left, right, awaitingSuggestion, after, offerState } = ticketState(V, P, w, M2, {
-      g,
-      next,
-      off,
-      block,
-      btn,
-      onward,
-      who: who2,
-      asked,
-      refused,
-      best,
-      ans,
-      showing
-    });
+    const { title, line, left, right, awaitingSuggestion, suggestionFailed, after, offerState } = ticketState(
+      V,
+      P,
+      w,
+      M2,
+      {
+        g,
+        next,
+        off,
+        block,
+        btn,
+        onward,
+        who: who2,
+        asked,
+        refused,
+        best,
+        ans,
+        showing
+      }
+    );
     if (S.doors?.g !== g || S.doors.editable !== P.editable) {
       const bring2 = bringDoor(P, g), chips2 = CHIPS_OFF ? null : chipsDoor(P, g);
       bring2.textContent = COPY.bringInPlayer;
@@ -21332,7 +21467,7 @@ function ticketPart(V) {
         h(
           "span.ah-tkx.m-num",
           null,
-          w.ft == null ? null : h("span.ah-tkf", { title: "Free transfers left" }, `${freeTransfersLeft(w)}FT`),
+          w.hits ? h("span.ah-tkf", { title: "Transfer points deducted" }, `${MINUS4}${HIT_COST * w.hits}`) : w.ft == null ? null : h("span.ah-tkf", { title: "Free transfers left" }, `${freeTransfersLeft(w)}FT`),
           w.bank == null ? null : h("span.ah-tkb", { class: { neg: w.bank < -1e-9 } }, fmt.money(w.bank)),
           was ? h("s.ah-was", { "aria-hidden": "true" }, was) : null,
           xpNum(fmt.pts(w.points, 1))
@@ -21346,6 +21481,7 @@ function ticketPart(V) {
     fitRows(block);
     const sug = block.querySelector(":scope > .ah-tkbody .ah-tksug");
     block.classList.toggle("ah-awaiting-suggestion", awaitingSuggestion);
+    block.classList.toggle("ah-suggestion-failed", suggestionFailed);
     if (bring) bring.disabled = awaitingSuggestion || !P.editable;
     const bringBy = sug ? bring : null;
     if (bringBy) sug.append(bringBy);
@@ -21396,6 +21532,7 @@ function keptActs(g, kids) {
 var ACTS_KEPT, ACTS;
 var init_screen_ticket = __esm({
   "js/m/ahead/screen-ticket.js"() {
+    init_engine();
     init_ui();
     init_calls();
     init_buys();
@@ -23729,7 +23866,6 @@ function rowsPart(V) {
   const openChips = (g) => {
     const { ctx: ctx2, learn } = V;
     learn("chips");
-    ctx2.askChips?.(g);
     ctx2.openSheet("chips", { gw: g });
   };
   const chipsDoor = (P, g) => door(P, ".ah-chips", "chips", COPY.chipsDoor, COPY.chipsSaid(g, weekOf(P, g)?.chip ?? null), () => openChips(g));
@@ -25535,7 +25671,7 @@ function weekPicker(V) {
                 "span.m.dots",
                 { "aria-hidden": "true" },
                 flags.map((f) => h("span.gwk", null, f)),
-                w.chip ? h("em", null, w.chip.toUpperCase()) : null,
+                w.chip ? h("em", { dataset: { chip: w.chip } }, w.chip.toUpperCase()) : null,
                 w.hits ? h("i.hit", null, ` ${MINUS4}${HIT_COST * w.hits}`) : null
               ) : null,
               change ? h("span.c", null, change) : null
@@ -26928,6 +27064,7 @@ __export(core_exports, {
   freeTransfersLeft: () => freeTransfersLeft,
   frozenOf: () => frozenOf,
   ids: () => ids4,
+  importedMoves: () => importedMoves,
   inFor: () => inFor,
   inTeamAt: () => inTeamAt,
   info: () => info,
@@ -27120,8 +27257,13 @@ function boardMarks(w, after, pos, moves = []) {
     return { place, id, sold, kind: sold != null ? "in" : w.xi.includes(id) ? "down" : "up" };
   });
 }
+function importedMoves(P, gw) {
+  const entry = P.b?.entry;
+  return gw === P.A && entry?.imported_out?.length ? pairedMoves(entry.imported_out, entry.imported_in, P.L) : [];
+}
 function inFor(P, w) {
   const out = {};
+  for (const m of importedMoves(P, w?.gw)) out[m.in] = P.L.name(m.out);
   const squad = w?.chip === "wc" || w?.chip === "fh";
   for (const m of w?.moves || []) out[m.in] = squad ? true : P.L.name(m.out);
   return out;
@@ -27150,8 +27292,8 @@ function wishPin(P, id, g) {
     kind: "wish",
     player: Number(id),
     gw: g,
-    label: `${P.L.name(id)} from GW${g}`,
-    must: [[id, g, P.end]],
+    label: `${P.L.name(id)} in GW${g}`,
+    must: [[id, g, g]],
     excl: g > P.A ? [[id, P.A, g - 1]] : []
   });
 }
@@ -27524,14 +27666,16 @@ function open2(ctx2, { gw } = (
 )) {
   const P0 = plan(ctx2);
   if (!P0) return null;
-  const g = Number(gw);
+  let g = Number(gw);
+  ctx2.askChips?.(g);
   const act = (c) => useChip(ctx2, c, g);
   const offs = [];
   let tick = null;
   return ctx2.sheets.open({
     title: COPY.chipsIn(g),
-    detent: "medium",
-    fit: true,
+    // The rail already caps the sheet. Use that space and let swipes scroll straight away.
+    detent: "large",
+    below: ".ah-weekpicker",
     cls: "cs",
     label: COPY.chipsIn(g),
     onClose: () => {
@@ -27546,11 +27690,13 @@ function open2(ctx2, { gw } = (
       const list = h("div.ah-list", { role: "group", "aria-label": COPY.chipsIn(g) });
       const buttons = /* @__PURE__ */ new Map();
       const foot = h("p.m-foot", { hidden: true });
-      const wv = waitView(), wbox = h("div.m-wait", { hidden: true }, wv.t, wv.bar), opened = Date.now(), seen = /* @__PURE__ */ new Set();
+      const wv = waitView(), wbox = h("div.m-wait", { hidden: true }, wv.t, wv.bar), seen = /* @__PURE__ */ new Set();
+      let opened = Date.now();
       let step = { done: -1, at: opened, max: 0 };
       body.append(sub2, wbox, list, foot);
       let drawn = null;
       const factOf = (r) => {
+        if (r.fixed) return "Active on the imported squad";
         if (r.state === "on") return r.mine ? COPY.chipTakeOff : COPY.chipByForkcast;
         if (r.state === "off") return COPY.chipPlayed(r.at, r.back);
         if (r.state === "moved") return COPY.chipMoveHere(r.at);
@@ -27589,6 +27735,7 @@ function open2(ctx2, { gw } = (
       const numberOf = (r) => r.cmp ? [xpGain(shownDelta(r.cmp))] : r.solving ? h("small", null, COPY.waitShort) : null;
       const saidOf = (r, fact) => {
         const n = chipName(r.chip);
+        if (r.fixed) return `${n} is already active in GW${g}.`;
         const pts2 = r.cmp ? `: ${fmt.signed(shownDelta(r.cmp))} points over ${COPY.span(r.cmp.gws)} ${COPY.chipVs(COPY.chipNoChip)}` : "";
         if (r.state === "on") return `${n} planned for GW${g}${r.mine ? "" : " by Forkcast"}${pts2}. Takes it off.`;
         if (r.state === "off") return `${n}: ${fact.toLowerCase()}.`;
@@ -27626,7 +27773,7 @@ function open2(ctx2, { gw } = (
             list.append(button2);
           }
           const { button, mark, name, note, number } = buttons.get(chip);
-          button.disabled = !can || r.state === "off";
+          button.disabled = !can || r.state === "off" || !!r.fixed;
           button.setAttribute("aria-label", saidOf(r, fact));
           if (on) button.setAttribute("aria-pressed", "true");
           else button.removeAttribute("aria-pressed");
@@ -27651,6 +27798,29 @@ function open2(ctx2, { gw } = (
       }
       draw(false);
       afterPaint(() => draw(true));
+      offs.push(
+        ctx2.store.on("gw", (next) => {
+          if (next === g) return;
+          const P = plan(ctx2);
+          if (!P?.gws.includes(next)) {
+            sheet.close();
+            return;
+          }
+          presolveTaps(ctx2, null, { owner: offs });
+          g = next;
+          ctx2.askChips?.(g);
+          const title = COPY.chipsIn(g);
+          body.querySelector("h2").textContent = title;
+          sheet.el.setAttribute("aria-label", title);
+          list.setAttribute("aria-label", title);
+          sub2.textContent = COPY.chipsSub(solverWeeks(P, g));
+          body.scrollTop = 0;
+          seen.clear();
+          opened = Date.now();
+          step = { done: -1, at: opened, max: 0 };
+          draw(true);
+        })
+      );
       offs.push(ctx2.store.on("memory", () => queueMicrotask(() => draw(true))));
       offs.push(ctx2.store.on("aheadPair", () => queueMicrotask(() => draw(true))));
       tick = setInterval(() => {
@@ -31529,6 +31699,8 @@ init_engine();
 init_kits();
 init_pitch();
 init_ui();
+init_api2();
+init_calls();
 
 // js/m/fresh-squad.js
 init_ui();
@@ -31584,8 +31756,6 @@ function freshSquad(back, enter2, lookahead, fresh = false) {
 }
 
 // js/m/app.js
-init_api2();
-init_calls();
 init_memory();
 
 // js/m/picker.js
@@ -31766,6 +31936,7 @@ function teamPicker(ctx2, {
       S.results = results;
       S.active = -1;
       paint();
+      list.scrollTop = 0;
       if (!results.length) say2(COPY2.none(q), "warn", where(null));
       else if (out.named > results.length) say2(COPY2.named(out.named, q), "warn", where(null));
       else say2(null);
@@ -31893,8 +32064,8 @@ function teamPicker(ctx2, {
 }
 
 // js/m/shell/bundle-loader.js
-init_api2();
 init_ui();
+init_api2();
 var POLL_MS = { updating: 5e3, "offline-data": 6e4, ready: 12e4 };
 var pollMs = (b) => POLL_MS[b.state] ?? POLL_MS.ready;
 var BACKOFF_MS = [5e3, 1e4, 2e4, 3e4];
@@ -32034,7 +32205,7 @@ function createBundleLoader({ store: store2, weeksOf: weeksOf2, dataOf, selectWe
     else holdBare(offline ? null : b.bare, b.version ?? null);
     if (changed) {
       const data = dataOf(b, at2);
-      selectWeek2(data, b);
+      selectWeek2(data, b, { snapshot: snapshot2 });
       store2.set({ bundle: b, data });
       if (!offline && !snapshot2) saveSnapshot(entry, b);
     }
@@ -32057,6 +32228,7 @@ init_ui();
 init_ui();
 init_api2();
 init_calls();
+init_memory();
 
 // js/m/team-finder.js
 init_api();
@@ -32067,6 +32239,21 @@ function takeFinderTransfer() {
   if (!saved) return null;
   sessionStorage.removeItem(TRANSFER_LINK);
   return JSON.parse(saved);
+}
+function readDraftTransfer(value) {
+  if (!value) return void 0;
+  try {
+    const { gw, source: source2, target, remainingFt, bank } = JSON.parse(value);
+    if (!Number.isInteger(gw) || gw < 1 || gw > 38 || !validSquadIds(target)) return void 0;
+    if (validSquadIds(source2)) return { gw, source: source2, target };
+    if (Number.isInteger(remainingFt) && remainingFt >= 0 && Number.isFinite(bank) && bank >= 0)
+      return { gw, target, remainingFt, bank };
+  } catch {
+    return void 0;
+  }
+}
+function validSquadIds(ids5) {
+  return Array.isArray(ids5) && ids5.length === 15 && new Set(ids5).size === 15 && ids5.every((id) => Number.isSafeInteger(id) && id > 0);
 }
 function mountTeamFinder(container, openTeam) {
   container.innerHTML = `
@@ -32107,8 +32294,8 @@ function mountTeamFinder(container, openTeam) {
   const results = container.querySelector("ol");
   const other2 = container.querySelector("[data-team-finder-other]");
   const showOther = other2?.querySelector("input");
-  const preview = container.querySelector("dialog");
-  if (!form || !input || !(remaining instanceof HTMLInputElement) || !(bank instanceof HTMLInputElement) || !week || !weekStatus || !names || !button || !status2 || !results || !other2 || !showOther || !preview)
+  const preview2 = container.querySelector("dialog");
+  if (!form || !input || !(remaining instanceof HTMLInputElement) || !(bank instanceof HTMLInputElement) || !week || !weekStatus || !names || !button || !status2 || !results || !other2 || !showOther || !preview2)
     return;
   showOther.addEventListener("change", () => {
     for (const row of results.querySelectorAll("li[data-other]")) row.toggleAttribute("hidden", !showOther.checked);
@@ -32164,7 +32351,9 @@ function mountTeamFinder(container, openTeam) {
       } else if (matched < count && match.total && count === 15) {
         status2.append(" Enter remaining free transfers or ITB to check teams with fewer matching players.");
       }
-      if (match.screenshot_week && match.screenshot_week !== match.week) {
+      if (match.restored_free_hit) {
+        status2.textContent = `GW${match.screenshot_week}: matched all ${count} players in the squad restored after the Free Hit.`;
+      } else if (match.screenshot_week && match.screenshot_week !== match.week) {
         status2.textContent = `Screenshot shows GW${match.screenshot_week}. ${status2.textContent}`;
       }
       const hasChecks = match.matches.some((row) => row.transfers);
@@ -32240,7 +32429,7 @@ function mountTeamFinder(container, openTeam) {
               });
             } else {
               openPreview.textContent = "Preview transfers";
-              openPreview.addEventListener("click", () => showPreview(preview, label, match, row));
+              openPreview.addEventListener("click", () => showPreview(preview2, label, match, row));
             }
             li.append(openPreview);
           }
@@ -32351,10 +32540,12 @@ var DISMISS_PX = 130;
 function createSheets(app2, { landed = (_address) => {
 } } = {}) {
   const stack = [];
+  const blocked = /* @__PURE__ */ new Map();
+  let activeControl = null;
   const sync = () => {
     app2.classList.toggle(
       "sheet-large",
-      stack.some((s) => s.detent === "large")
+      stack.some((s) => s.detent === "large" && !s.below)
     );
     document.documentElement.classList.toggle("m-sheeted", stack.length > 0);
     stack.forEach((s, i) => {
@@ -32369,23 +32560,52 @@ function createSheets(app2, { landed = (_address) => {
       cancelAnimationFrame(waking);
       waking = 0;
       woken = null;
-      pageInert(true);
+      const top = stack.at(-1);
+      const control = top.below ? $(top.below, app2) : null;
+      if (activeControl !== control) {
+        activeControl?.classList.remove("m-sheet-control");
+        activeControl?.style.removeProperty("z-index");
+        if (control) {
+          control.classList.add("m-sheet-control");
+          control.style.zIndex = String(Number(top.scrim.style.zIndex) + 1);
+        }
+        activeControl = control;
+      }
+      pageInert(true, control);
     } else
       waking ||= requestAnimationFrame(() => {
         waking = 0;
         const then = woken;
         woken = null;
         if (!stack.length) {
+          activeControl?.classList.remove("m-sheet-control");
+          activeControl?.style.removeProperty("z-index");
+          activeControl = null;
           pageInert(false);
           then?.();
         }
       });
   };
-  const pageInert = (on) => {
+  const pageInert = (on, control = null) => {
     const gated = document.documentElement.classList.contains("m-gated");
-    for (const c of app2.children) {
-      const off = on || gated && c.matches(".m-screen");
-      if (!c.matches(".m-sheet, .m-scrim") && c.inert !== off) c.inert = off;
+    const off = /* @__PURE__ */ new Set();
+    if (on) {
+      for (let node = control; node?.parentElement && node.parentElement !== app2; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) if (sibling !== node) off.add(sibling);
+      }
+    }
+    for (const child of app2.children) {
+      if (child.matches(".m-sheet, .m-scrim")) continue;
+      if (on && !child.contains(control) || gated && child.matches(".m-screen")) off.add(child);
+    }
+    for (const [node, was] of blocked) {
+      if (off.has(node)) continue;
+      node.inert = was && !(node.matches(".m-screen") && !gated);
+      blocked.delete(node);
+    }
+    for (const node of off) {
+      if (!blocked.has(node)) blocked.set(node, node.inert);
+      node.inert = true;
     }
   };
   let waking = 0, woken = null;
@@ -32406,6 +32626,11 @@ function createSheets(app2, { landed = (_address) => {
   };
   const offset = (sheet, d = sheet.detent) => Math.max(0, sheet.el.offsetHeight - heightOf(sheet, d));
   const place = (sheet) => {
+    if (sheet.below) {
+      const rail = $(sheet.below, app2);
+      const space = rail?.getClientRects().length ? app2.getBoundingClientRect().bottom - rail.getBoundingClientRect().bottom - 4 : null;
+      sheet.el.style.maxHeight = space > 0 ? `${Math.floor(space)}px` : "";
+    }
     const off = offset(sheet);
     sheet.el.style.transform = `translateY(${off}px)`;
     sheet.el.style.setProperty("--sheet-off", `${off}px`);
@@ -32505,7 +32730,7 @@ function createSheets(app2, { landed = (_address) => {
       last = y;
       fl.add(y, t);
       const at2 = base + y - y0;
-      el.style.transform = `translateY(${at2 < 0 ? at2 / 3 : at2}px)`;
+      el.style.transform = `translateY(${at2 < 0 ? sheet.below ? 0 : at2 / 3 : at2}px)`;
     };
     const end = (y = last, t = null) => {
       if (y0 == null) return;
@@ -32593,9 +32818,10 @@ function createSheets(app2, { landed = (_address) => {
     cls,
     close = true,
     dismissible = true,
-    fit = false
+    fit = false,
+    below
   } = (
-    /** @type {{title?: unknown, sub?: unknown, detent?: string, detents?: string[], build?: (body: HTMLElement, sheet) => void, onClose?: () => void, label?: string, cls?: string, close?: boolean, dismissible?: boolean, fit?: boolean}} */
+    /** @type {{title?: unknown, sub?: unknown, detent?: string, detents?: string[], build?: (body: HTMLElement, sheet) => void, onClose?: () => void, label?: string, cls?: string, close?: boolean, dismissible?: boolean, fit?: boolean, below?: string}} */
     {}
   )) {
     const gone = stack.length >= 2 ? stack[stack.length - 1] : null;
@@ -32626,6 +32852,7 @@ function createSheets(app2, { landed = (_address) => {
       dismissible,
       onClose,
       fit,
+      below,
       entry: !!gone?.entry,
       detents: detents || (detent === "large" ? ["large"] : [detent, "large"]),
       opener: document.activeElement,
@@ -33011,12 +33238,12 @@ function createConnect({ ctx: ctx2, gate: gate2, screen: screen2, loader: loader
       beforeReveal: transfer ? () => applyFinderTransfers(transfer, () => my === loading) : null
     });
   }
-  async function applyFinderTransfers({ gw, source: source2, target }, current2) {
+  async function applyFinderTransfers({ gw, source: source2, target, remainingFt, bank }, current2) {
     const data = ctx2.data;
     const before = new Set(data.base.squad.map((p) => p.id));
     const wanted = new Set(target);
     const fail3 = (message) => store2.set("finderMessage", message);
-    if (data.gw !== gw || source2.length !== before.size || !source2.every((id) => before.has(id))) {
+    if (data.gw !== gw || source2 && (source2.length !== before.size || !source2.every((id) => before.has(id)))) {
       return fail3(
         `The published team no longer matches the GW${gw} search result. Search again to check the latest squad.`
       );
@@ -33026,13 +33253,20 @@ function createConnect({ ctx: ctx2, gate: gate2, screen: screen2, loader: loader
       target.filter((id) => !before.has(id)),
       playerLookup({ base: data.base, players: data.players })
     );
-    if (moves.some((move) => move.out == null || move.in == null) || moves.length > data.base.ft) {
+    if (moves.some((move) => move.out == null || move.in == null) || remainingFt == null && moves.length > data.base.ft) {
       return fail3("The squad or free transfers have changed. Search again before applying the moves.");
     }
     const draft = moves.reduce((d, m) => applyMove(d, gw, m.out, m.in), createDraft());
     const check = evaluate({ base: data.base, players: data.players, draft, horizon: [gw] });
     if (!check.ok) return fail3("These transfers no longer fit the current squad and prices.");
-    const [ahead, { snapshot: snapshot2, restore: restore2 }] = await Promise.all([Promise.resolve().then(() => (init_ahead(), ahead_exports)), Promise.resolve().then(() => (init_say(), say_exports))]);
+    const expected = check.gws[0];
+    if (remainingFt != null && expected.ft - expected.used !== remainingFt || bank != null && Math.round(expected.bank * 10) !== Math.round(bank * 10))
+      return fail3("The published team and current prices no longer give the draft\u2019s bank and free transfers.");
+    if (!moves.length && remainingFt == null) return;
+    const [ahead, { edit: edit2, snapshot: snapshot2, restore: restore2 }] = await Promise.all([
+      Promise.resolve().then(() => (init_ahead(), ahead_exports)),
+      Promise.resolve().then(() => (init_say(), say_exports))
+    ]);
     if (!current2()) return;
     store2.set("finderMessage", `Opening GW${gw} with transfers\u2026`);
     const progress = $(".m-prog-t", gate2);
@@ -33050,8 +33284,29 @@ function createConnect({ ctx: ctx2, gate: gate2, screen: screen2, loader: loader
     if (!current2()) return;
     if (!plan2) return fail3("Forkcast is still loading this plan. Try opening the transfer result again.");
     const original = snapshot2(ctx2);
-    const expected = check.gws[0];
-    const confirmed = (week) => week?.squad.length === wanted.size && week.squad.every((id) => wanted.has(id)) && week.ft === expected.ft && week.used === expected.used && week.hits === expected.hits && week.bank === expected.bank;
+    const confirmed = (week) => week?.squad.length === wanted.size && week.squad.every((id) => wanted.has(id)) && week.ft === expected.ft && week.used === expected.used && week.hits === expected.hits && week.bank != null && Math.round(week.bank * 10) === Math.round(expected.bank * 10);
+    if (remainingFt != null) {
+      const label = `RMT squad for GW${gw}`;
+      const sales = moves.map((move) => pinSell(move.out, gw, plan2.end, { in: move.in, week: true }));
+      const roll = pinRoll(gw, sales.length);
+      const hits = expected.hits > 0 ? [pinHits(expected.hits, gw)] : [];
+      const weekSales = (p) => p.pins.filter((pin) => Number(pin.gw) === gw && (pin.kind === "sell" || isExact(pin)));
+      const saved = (p) => {
+        const existing = weekSales(p);
+        const limit = p.pins.find((pin) => pin.id === roll.id);
+        return limit && rollKeeps(limit) === sales.length && existing.length === sales.length && sales.every((sale) => existing.some((pin) => pin.id === sale.id && pin.in === sale.in)) && confirmed(ahead.weekOf(p, gw));
+      };
+      if (saved(plan2)) return store2.set("finderMessage", null);
+      const drop2 = weekSales(plan2).filter((pin) => !sales.some((sale) => sale.id === pin.id)).map((pin) => pin.id);
+      if (!edit2(ctx2, { pins: [...sales, roll, ...hits], drop: drop2, from: gw, what: label, text: () => label })) {
+        return fail3("Forkcast could not apply the draft squad.");
+      }
+      plan2 = await settledPlan();
+      if (!current2()) return;
+      if (plan2 && saved(plan2)) return store2.set("finderMessage", null);
+      restore2(ctx2, original);
+      return fail3("Forkcast could not apply the draft squad with the expected bank and free transfers.");
+    }
     let changed = false;
     while (current2() && plan2) {
       const week = ahead.weekOf(plan2, gw);
@@ -33071,104 +33326,7 @@ function createConnect({ ctx: ctx2, gate: gate2, screen: screen2, loader: loader
   function cancelConnect2() {
     loading++;
   }
-  return { cancelConnect: cancelConnect2, firstLoad: firstLoad2, hideGate: hideGate2, showConnect: showConnect2 };
-}
-
-// js/m/shell/router.js
-init_api();
-function createRouter({ screenName: SCREEN2, store: store2, sheets: sheets2, screen: screen2, openSheet: openSheet2, showScreen: showScreen2 }) {
-  function parseHash(hash = location.hash) {
-    const [path, q = ""] = hash.replace(/^#\/?/, "").split("?");
-    const [name, id] = path.split("/").filter(Boolean);
-    const params = Object.fromEntries(new URLSearchParams(q));
-    if (name === "player" && /^\d+$/.test(id || "")) return { name, params: { ...params, id: Number(id) } };
-    return { name: SCREEN2, params: name === SCREEN2 ? params : {} };
-  }
-  let wantA = false;
-  const gwA = () => store2.get("data")?.gw ?? null;
-  const hashOf2 = (name, params = {}) => {
-    if (name === "player") {
-      const { id, ...rest } = params;
-      return `#/player/${id}${qs(rest)}`;
-    }
-    return `#/${name}${qs(params)}`;
-  };
-  function navigate2(name, params = {}, { replace = false, top = !replace } = {}) {
-    sheets2.afterPop(() => {
-      const hash = hashOf2(name, params);
-      if (name === SCREEN2 && top) screen2.el?.scrollTo({ top: 0 });
-      if (hash === location.hash) return route2();
-      if (replace) {
-        history.replaceState(history.state, "", hash);
-        route2();
-      } else location.hash = hash;
-    });
-  }
-  let routeSheet = null;
-  function route2() {
-    const r = parseHash();
-    if (r.name === "player") {
-      sheets2.routed();
-      openSheet2("player", r.params.id).finally(() => sheets2.routed(false)).then((sh) => {
-        routeSheet = sh || null;
-        if (sh) {
-          const prev = sh.onClose;
-          sh.onClose = () => {
-            prev?.();
-            if (routeSheet === sh) {
-              routeSheet = null;
-              if (parseHash().name === "player") navigate2(SCREEN2, screenParams2(), { replace: true });
-            }
-          };
-        }
-      });
-      return;
-    }
-    if (routeSheet) {
-      const sh = routeSheet;
-      routeSheet = null;
-      sh.close();
-    }
-    if (/^\d+$/.test(String(r.params.gw || ""))) {
-      wantA = false;
-      store2.set("gw", Number(r.params.gw));
-    } else if (Number.isFinite(gwA())) {
-      wantA = false;
-      store2.set("gw", gwA());
-    } else wantA = true;
-    const canon = canonical();
-    if (location.hash !== canon) history.replaceState(history.state, "", canon);
-    showScreen2();
-  }
-  const screenParams2 = () => Number.isFinite(store2.get("gw")) ? { gw: store2.get("gw") } : {};
-  function canonical() {
-    return parseHash().name === SCREEN2 ? hashOf2(SCREEN2, screenParams2()) : null;
-  }
-  let skipHash = null;
-  function carry2(to) {
-    to ??= canonical();
-    if (!to || location.hash === to) return;
-    skipHash = location.href;
-    history.replaceState(history.state, "", to);
-  }
-  function selectWeek2(data, b) {
-    const gw = store2.get("gw");
-    if (wantA || !Number.isFinite(gw) || !data.horizon.includes(gw) && !b.entry?.history?.some((week) => week.gw === gw && gw < data.gw))
-      store2.set("gw", data.gw);
-    wantA = false;
-  }
-  function listen3() {
-    store2.on("gw", () => {
-      const canon = canonical();
-      if (canon && location.hash !== canon) history.replaceState(history.state, "", canon);
-    });
-    addEventListener("hashchange", (e) => {
-      const skip = e.newURL === skipHash;
-      skipHash = null;
-      if (!skip) route2();
-    });
-  }
-  return { carry: carry2, hashOf: hashOf2, listen: listen3, navigate: navigate2, route: route2, screenParams: screenParams2, selectWeek: selectWeek2 };
+  return { applyFinderTransfers, cancelConnect: cancelConnect2, firstLoad: firstLoad2, hideGate: hideGate2, showConnect: showConnect2 };
 }
 
 // js/m/shell/refresh-controls.js
@@ -33290,6 +33448,112 @@ function createRefreshControls({ app: app2, screen: screen2, store: store2, shee
     }
   }
   return { bindRefresh: bindRefresh2, bindStatus: bindStatus2, placeBanner: placeBanner2, renderBanner: renderBanner2, status: status2 };
+}
+
+// js/m/shell/router.js
+init_api();
+function openingWeek(bundle) {
+  const planned = bundle?.meta?.gw ?? null;
+  const live = bundle?.meta?.live_gw;
+  return Number.isInteger(live) && live < planned && bundle.entry?.history?.some((week) => week.gw === live) ? live : planned;
+}
+function createRouter({ screenName: SCREEN2, store: store2, sheets: sheets2, screen: screen2, openSheet: openSheet2, showScreen: showScreen2 }) {
+  function parseHash(hash = location.hash) {
+    const [path, q = ""] = hash.replace(/^#\/?/, "").split("?");
+    const [name, id] = path.split("/").filter(Boolean);
+    const params = Object.fromEntries(new URLSearchParams(q));
+    if (name === "player" && /^\d+$/.test(id || "")) return { name, params: { ...params, id: Number(id) } };
+    return { name: SCREEN2, params: name === SCREEN2 ? params : {} };
+  }
+  let useOpeningWeek = false;
+  let automaticWeek = null;
+  const hashOf2 = (name, params = {}) => {
+    if (name === "player") {
+      const { id, ...rest } = params;
+      return `#/player/${id}${qs(rest)}`;
+    }
+    return `#/${name}${qs(params)}`;
+  };
+  function navigate2(name, params = {}, { replace = false, top = !replace } = {}) {
+    sheets2.afterPop(() => {
+      const hash = hashOf2(name, params);
+      if (name === SCREEN2 && top) screen2.el?.scrollTo({ top: 0 });
+      if (hash === location.hash) return route2();
+      if (replace) {
+        history.replaceState(history.state, "", hash);
+        route2();
+      } else location.hash = hash;
+    });
+  }
+  let routeSheet = null;
+  function route2() {
+    const r = parseHash();
+    if (r.name === "player") {
+      sheets2.routed();
+      openSheet2("player", r.params.id).finally(() => sheets2.routed(false)).then((sh) => {
+        routeSheet = sh || null;
+        if (sh) {
+          const prev = sh.onClose;
+          sh.onClose = () => {
+            prev?.();
+            if (routeSheet === sh) {
+              routeSheet = null;
+              if (parseHash().name === "player") navigate2(SCREEN2, screenParams2(), { replace: true });
+            }
+          };
+        }
+      });
+      return;
+    }
+    if (routeSheet) {
+      const sh = routeSheet;
+      routeSheet = null;
+      sh.close();
+    }
+    if (/^\d+$/.test(String(r.params.gw || ""))) {
+      useOpeningWeek = false;
+      store2.set("gw", Number(r.params.gw));
+    } else {
+      useOpeningWeek = !store2.get("bundle") || !!store2.get("conn")?.snapshot;
+      const gw = openingWeek(store2.get("bundle"));
+      automaticWeek = gw;
+      if (Number.isFinite(gw)) store2.set("gw", gw);
+    }
+    const canon = canonical();
+    if (location.hash !== canon) history.replaceState(history.state, "", canon);
+    showScreen2();
+  }
+  const screenParams2 = () => Number.isFinite(store2.get("gw")) ? { gw: store2.get("gw") } : {};
+  function canonical() {
+    return parseHash().name === SCREEN2 ? hashOf2(SCREEN2, screenParams2()) : null;
+  }
+  let skipHash = null;
+  function carry2(to) {
+    to ??= canonical();
+    if (!to || location.hash === to) return;
+    skipHash = location.href;
+    history.replaceState(history.state, "", to);
+  }
+  function selectWeek2(data, b, { snapshot: snapshot2 = false } = {}) {
+    const gw = store2.get("gw");
+    if (useOpeningWeek && (automaticWeek == null || gw === automaticWeek) || !Number.isFinite(gw) || !data.horizon.includes(gw) && !b.entry?.history?.some((week) => week.gw === gw && gw < data.gw)) {
+      automaticWeek = openingWeek(b) ?? data.gw;
+      store2.set("gw", automaticWeek);
+    }
+    if (!snapshot2) useOpeningWeek = false;
+  }
+  function listen3() {
+    store2.on("gw", () => {
+      const canon = canonical();
+      if (canon && location.hash !== canon) history.replaceState(history.state, "", canon);
+    });
+    addEventListener("hashchange", (e) => {
+      const skip = e.newURL === skipHash;
+      skipHash = null;
+      if (!skip) route2();
+    });
+  }
+  return { carry: carry2, hashOf: hashOf2, listen: listen3, navigate: navigate2, route: route2, screenParams: screenParams2, selectWeek: selectWeek2 };
 }
 
 // js/m/shell/screen-host.js
@@ -33638,6 +33902,7 @@ var { accept, askSnapshotCards, clearCards, fetchBundle, loader, pollMs: pollMs2
   },
   onAccepted({ changed, offline }) {
     if (changed) notify("bundle");
+    else if (!offline && store.get("gw") < store.get("data")?.gw) notify("history");
     if (store.get("bundle")) {
       ensureMounted().then(() => {
         if (screen.fresh) shown();
@@ -33738,8 +34003,8 @@ async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   loader.last = "";
   loader.plan = { v: void 0, at: NaN };
   setReveal(reveal);
-  const A = Number(b.meta?.gw);
-  if (Number.isFinite(A)) store.set("gw", A);
+  const gw = openingWeek(b);
+  if (Number.isFinite(gw)) store.set("gw", gw);
   history.replaceState(null, "", hashOf(SCREEN, screenParams()));
   accept(entry, b);
   loader.schedule(pollMs2(b));
@@ -33774,6 +34039,31 @@ async function boot() {
     return;
   }
   const entry = store.get("entry");
+  const url = new URL(location.href);
+  const draftSquad = url.searchParams.get("draftSquad");
+  if (draftSquad && LOOPBACK.has(url.hostname)) {
+    showConnect();
+    try {
+      const imported = await openDraftSquad(JSON.parse(draftSquad));
+      url.searchParams.delete("draftSquad");
+      history.replaceState(history.state, "", url);
+      return firstLoad(imported.entry);
+    } catch (error) {
+      const retry = isDown(error) || error.status >= 500 ? () => location.reload() : null;
+      return showConnect({ error: plain(error), retry });
+    }
+  }
+  const linkedEntry = url.searchParams.get("entry");
+  if (linkedEntry && /^[1-9]\d*$/.test(linkedEntry)) {
+    const transfer = readDraftTransfer(url.searchParams.get("transfer"));
+    url.searchParams.delete("entry");
+    url.searchParams.delete("transfer");
+    history.replaceState(history.state, "", url);
+    if (transfer || linkedEntry !== entry) {
+      showConnect({ value: linkedEntry });
+      return firstLoad(linkedEntry, transfer);
+    }
+  }
   if (!entry) return showConnect();
   if (!location.hash || location.hash === "#" || location.hash === "#/") history.replaceState(null, "", `#/${SCREEN}`);
   gate.hidden = true;

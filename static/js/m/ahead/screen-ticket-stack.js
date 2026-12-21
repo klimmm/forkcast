@@ -34,7 +34,7 @@ export function bindTicketStack({ atEdge, ctx, letGo, setGw, spend, stack, strip
   };
   stack.addEventListener('pointerdown', (e) => {
     if (at?.px != null || e.target.closest('.ah-weekpicker')) return;
-    for (const selector of ['.ah-tkmine', '.ah-tkbody', '.ah-ticket']) {
+    for (const selector of ['.ah-tkbody', '.ah-ticket']) {
       const area = e.target.closest(selector);
       if (area && area.scrollHeight > area.clientHeight + 1 && getComputedStyle(area).overflowY === 'auto') return;
     }

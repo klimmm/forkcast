@@ -7,7 +7,16 @@ export const manualSales = (P, g) =>
     (p) =>
       p.kind === 'sell' && p.in != null && Number(p.gw) === g && (p.manual || p.must?.some(([, , end]) => end > g)),
   );
-export const pendingSales = (P, g) => P.pins.filter((p) => p.awaitingBuyer && Number(p.gw) === g);
+export const pendingSales = (P, g) => {
+  const moves = weekOf(P, g)?.moves ?? [];
+  return (P.pins ?? []).filter(
+    (p) =>
+      Number(p.gw) === g &&
+      (p.awaitingBuyer ||
+        (p.kind === 'sell' && p.in == null && !moves.some((m) => Number(m.out) === Number(p.player)))),
+  );
+};
+export const answersSales = (sales, moves) => sales.every((p) => moves.some((m) => Number(m.out) === Number(p.player)));
 const suggestionKey = (P, g) =>
   JSON.stringify([P.entry, g, weekOf(P, g)?.chip ?? null, manualSales(P, g).map((p) => [p.player, p.in, p.at])]);
 /** The weeks whose card shows a transfer though the plan rolls them (their Show a transfer, AHEAD.showing; owner, 2026-11-06:

@@ -249,6 +249,7 @@ export function chipPlan(ctx, g, chip, road = null, { less = null } = {}) {
  *  one Undo. */
 export function chipOff(ctx, g) {
   const P = plan(ctx);
+  if (g === P?.A && P.b.entry?.active_chip) return false;
   const { mine, picks, pins: back, drop } = chipOffParts(P, g);
   const off = withTaken(P, `No chip in GW${g}`, picks);
   if (!mine)

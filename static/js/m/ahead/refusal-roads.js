@@ -2,7 +2,7 @@ import { hitCap } from '../calls.js';
 import { pinHits, pinRefusal } from '../memory.js';
 import { draftOf, num, pairedMoves, valuesFor, valuesKey, weekOf } from './core.js';
 import { recordDecision } from './diagnostics.js';
-import { SQUAD_CHIPS, forkAsk, forkFlights, forkKept, forkRead, noteAnswered, planOfRoad } from './plans.js';
+import { forkAsk, forkFlights, forkKept, forkRead, noteAnswered, planOfRoad } from './plans.js';
 import { fitOf } from './plans/lit.js';
 import { presolveNext } from './presolve.js';
 import { pendingSales } from './suggestion-visibility.js';
@@ -66,7 +66,7 @@ export function rootValues(ctx, P, g, extra = [], drop = []) {
     ctx,
     [
       ...P.gws.filter((x) => x >= g).map((x) => pinHits(cap, x)),
-      ...sales.map((p) => ({ ...p, awaitingBuyer: false })),
+      ...sales.map((p) => ({ ...p, excl: [[Number(p.player), g, g]], awaitingBuyer: false })),
       ...extra.filter((p) => p.id !== roll),
     ],
     [...drop, ...P.pins.filter((p) => p.id === roll).map((p) => p.id)],
@@ -120,27 +120,6 @@ export function noHitsFrom(P, g, values, own = false, last = g) {
     .join(',');
   return { ...values, max_hits: 0, ...(spec ? { max_hits_gw: spec } : {}) };
 }
-/** Keep a week's accepted transfers and allow at most one more. */
-export function singleTransferValues(values, g, accepted) {
-  const caps = new Map(
-    String(values.max_buys_gw ?? '')
-      .split(',')
-      .filter(Boolean)
-      .map((x) => {
-        const [gw, cap] = x.split(':').map(Number);
-        return [gw, cap];
-      }),
-  );
-  caps.set(g, Math.min(caps.get(g) ?? Infinity, accepted + 1));
-  return {
-    ...values,
-    max_buys_gw: [...caps]
-      .sort(([a], [b]) => a - b)
-      .map(([gw, n]) => `${gw}:${n}`)
-      .join(','),
-  };
-}
-
 /** `lead`: the move the week's best token shows (plansOf: the solver's row with the highest number), the one its ✕
  *  refuses, refused first at the root; else, and below the root, the road's first move as the week draws it (owner,
  *  2026-11-02, Boss of the gym GW10: the token Palmer, the refusal solved ahead Hill's, so each ✕ waited on a solve). */
@@ -201,13 +180,6 @@ export function refusalRoads(ctx, P, g, { peek = false, prep = false, depth = 1,
     };
     const road = free;
     const ms = road ? movesOf(road) : [];
-    let single;
-    if (root && ms.length > 1 && !SQUAD_CHIPS.has(weekOf(P, g)?.chip)) {
-      const v = singleTransferValues(values, g, yours.length);
-      const k = valuesKey(P, v),
-        answer = ask(k, v);
-      single = { key: k, values: v, road: answer?.weeks ? answer : null, answered: answer != null, single: true };
-    }
     if (root && !prep) {
       const checks =
         ms.length > 1
@@ -219,26 +191,12 @@ export function refusalRoads(ctx, P, g, { peek = false, prep = false, depth = 1,
       recordDecision(P, g, {
         key,
         checks,
-        reason: road ? 'solver-plan' : 'pending',
+        reason: road ? 'solver-plan' : (got ?? 'pending'),
         original: ms,
-        requests: [
-          { label: 'Week plan', key, values, state: road ? 'ready' : (got ?? 'pending'), moves: ms },
-          ...(single
-            ? [
-                {
-                  label: 'Best single transfer',
-                  key: single.key,
-                  values: single.values,
-                  state: single.road ? 'ready' : single.answered ? 'unavailable' : 'pending',
-                  moves: movesOf(single.road),
-                },
-              ]
-            : []),
-        ],
+        requests: [{ label: 'Week plan', key, values, state: road ? 'ready' : (got ?? 'pending'), moves: ms }],
       });
     }
     out.push({ key, road });
-    if (single) out.push(single);
     const refusal = root && offered ? offered : ms.length === 1 ? ms : [];
     if (!d || !refusal.length) return;
     // (the next card's Make the swap, its transfer alone (a pair's half is the card's own pick: weekBest), once its road is in)

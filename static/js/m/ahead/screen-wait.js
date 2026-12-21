@@ -39,7 +39,7 @@ export function screenWait(V) {
    * take's, an Undo's, a later week's after a change, on waitClock's S.wait) counted as one: n solves, the plan's one of
    * them, share by the count with the step under way creeping on (calls.stepShare). null while nothing waits.
    */
-  function waitNow() {
+  function waitNow({ skipWeek = false } = {}) {
     const { S, ctl, ctx } = V;
     if (ctl.hidden) return null;
     const conn = ctx.store.get('conn')?.state,
@@ -53,7 +53,7 @@ export function screenWait(V) {
     // (…and the card's own "planning…", an ask or a bring-in whose answer isn't in where the week's checks are done:
     // the pitch greyed with it, never green beside it; owner, 2026-11-12, "why pitch not always grey when it planning")
     const plan = replanning(),
-      w = S.wait ? S.wl : null,
+      w = !skipWeek && S.wait ? S.wl : null,
       c = w ? null : (S.cardWait ?? null);
     if (!plan && !w && c == null) {
       S.waitAll = null;
@@ -90,7 +90,9 @@ export function screenWait(V) {
   function paintWait() {
     const { S, fitFacts, strip, waitSaid, waitV } = V;
     const block = strip.querySelector(':scope > .ah-block:not(.ah-fitprobe)'),
-      W = block?.classList.contains('ah-chip-ready') ? null : waitNow(),
+      W = block?.classList.contains('ah-chip-ready')
+        ? null
+        : waitNow({ skipWeek: block?.classList.contains('ah-suggestion-failed') }),
       pbt = block?.querySelector('.ah-pbt');
     const on = !!W && !!pbt,
       was = !!block?.classList.contains('ah-waiting');

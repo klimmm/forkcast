@@ -346,19 +346,21 @@ export function solveKept(api, args, opts, said = {}) {
     opts,
   );
   const q = p.then((r) => {
-    if (r?.swap && r.road?.key != null && r.version != null) {
-      SWAPS.delete(r.road.key);
-      SWAPS.set(r.road.key, { weeks: r.swap, version: r.version });
-      for (const k of SWAPS.keys()) {
-        if (SWAPS.size <= SWAPS_MAX) break;
-        SWAPS.delete(k);
-      }
-    }
     const v = r?.road?.values;
     const gws = (r?.road?.weeks || []).map((w) => Number(w.gw));
     const broken =
       r?.state === 'done' && v && gws.length ? brokenCells(r.road, ownPins(v, gws)).filter((x) => x.want === 'in') : [];
-    if (!broken.length) return r;
+    if (!broken.length) {
+      if (r?.state === 'done' && r.swap && r.road?.key != null && r.version != null) {
+        SWAPS.delete(r.road.key);
+        SWAPS.set(r.road.key, { weeks: r.swap, version: r.version });
+        for (const k of SWAPS.keys()) {
+          if (SWAPS.size <= SWAPS_MAX) break;
+          SWAPS.delete(k);
+        }
+      }
+      return r;
+    }
     const g = Math.min(...broken.map((x) => x.gw));
     const dropped = broken.map((x) => ({ id: x.id, gw: x.gw })).sort((a, b) => a.gw - b.gw);
     return {

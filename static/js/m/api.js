@@ -11,7 +11,7 @@
 // plain(err, {entry}) turns any of them into the app's one-line copy (§5.1, §7.9).
 
 import { enc } from '../api.js';
-import { get, local, post, releaseName, request, scalingOn } from './api-transport.js';
+import { get, local, LOOPBACK, post, releaseName, request, scalingOn } from './api-transport.js';
 
 export {
   TIMEOUT_MS,
@@ -19,6 +19,7 @@ export {
   heardRelease,
   isDown,
   local,
+  LOOPBACK,
   offlineNow,
   plain,
   request,
@@ -44,9 +45,6 @@ export {
 } from './api-solve.js';
 
 const KEYS = { recent: 'fc:recent', snapshot: 'fc:snapshot' };
-
-/** This computer's own host names (a page served on one is this computer's browser, ACCESS_V2). */
-export const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
 
 /**
  * How this page is served, for the You sheet's dev entries: {local, share: [url]}. `local`: the server's verdict from
@@ -129,6 +127,7 @@ export const CARDS_TIMEOUT_MS = 180000;
 export const getMeta = () => get('/api/meta');
 export const GUEST_ENTRY = '-1';
 export const openFreshSquad = (key, signal) => post('/api/m/fresh-squad', { key }, { signal });
+export const openDraftSquad = (squad) => post('/api/m/draft-squad', squad);
 /**
  * The phone's world for one entry (§7.4; api/mobile.py bundle). refresh → refetch the entry; have = the
  * data version held → players and seeds come back null; the prices block (calls.withPrices) always comes. hl = the

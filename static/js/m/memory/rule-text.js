@@ -116,7 +116,7 @@ function ruleWords(
             : `${nm(p.player)} goes in GW${g}; the plan picks his replacement.`,
         removable: true,
       };
-    case 'wish':
+    case 'wish': {
       // a Wildcard or Free Hit week's pick (ahead.wishPin's `chip`): him in that week's squad alone
       if (p.chip)
         return {
@@ -125,12 +125,17 @@ function ruleWords(
           desc: `${nm(p.player)} is in your GW${g} ${chipName(p.chip)} squad; the chip picks the rest.`,
           removable: true,
         };
+      const last = p.must?.find(([id]) => Number(id) === Number(p.player))?.[2] ?? g;
       return {
         icon: 'plus',
-        text: `${nm(p.player)} from GW${g}`,
-        desc: `The plan brings ${nm(p.player)} in by GW${g} and keeps him through GW${to}.`,
+        text: last > g ? `${nm(p.player)} from GW${g}` : `${nm(p.player)} in GW${g}`,
+        desc:
+          last > g
+            ? `The plan brings ${nm(p.player)} in by GW${g} and keeps him through GW${last}.`
+            : `The plan includes ${nm(p.player)} in GW${g}.`,
         removable: true,
       };
+    }
     case 'slide':
       return {
         icon: 'swap',

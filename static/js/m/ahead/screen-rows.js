@@ -171,7 +171,6 @@ export function rowsPart(V) {
   const openChips = (g) => {
     const { ctx, learn } = V;
     learn('chips');
-    ctx.askChips?.(g);
     ctx.openSheet('chips', { gw: g });
   };
   const chipsDoor = (P, g) =>

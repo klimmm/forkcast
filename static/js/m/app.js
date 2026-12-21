@@ -62,19 +62,19 @@ import * as engine from '../plan/engine.js';
 import * as kits from '../plan/kits.js';
 import * as pitch from '../plan/pitch.js';
 import * as ui from '../ui.js';
-import { buildFreshSquad } from './fresh-squad.js';
 import * as api from './api.js';
 import * as calls from './calls.js';
+import { buildFreshSquad } from './fresh-squad.js';
 import { attach, release as releaseMemory } from './memory.js';
 import { teamPicker } from './picker.js';
 import { createBundleLoader } from './shell/bundle-loader.js';
 import { createConnect, factPanel } from './shell/connect.js';
-import { createRouter } from './shell/router.js';
 import { createRefreshControls } from './shell/refresh-controls.js';
+import { createRouter, openingWeek } from './shell/router.js';
 import { createScreenHost } from './shell/screen-host.js';
 import { $, createSheets } from './shell/sheets.js';
 import { createStore, derive, reachOf } from './shell/store.js';
-import { takeFinderTransfer } from './team-finder.js';
+import { readDraftTransfer, takeFinderTransfer } from './team-finder.js';
 
 const SCREEN = 'ahead';
 
@@ -298,6 +298,7 @@ const { accept, askSnapshotCards, clearCards, fetchBundle, loader, pollMs } = cr
   },
   onAccepted({ changed, offline }) {
     if (changed) notify('bundle');
+    else if (!offline && store.get('gw') < store.get('data')?.gw) notify('history');
     if (store.get('bundle')) {
       // a cold start mounts the screen here (showScreen ran without a bundle): show it too
       ensureMounted().then(() => {
@@ -417,7 +418,7 @@ async function reloadIfReleased(ask = api.servedRelease()) {
   return true;
 }
 
-/** Into Ahead at GW A (the next deadline): mount behind the gate, then cross-fade (reveal: after Connect's first load,
+/** Into Ahead at the opening gameweek: mount behind the gate, then cross-fade (reveal: after Connect's first load,
  *  ctx.reveal). */
 async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   store.set('entry', entry);
@@ -426,8 +427,8 @@ async function enter(entry, b, { reveal = false, beforeReveal = null } = {}) {
   loader.last = '';
   loader.plan = { v: undefined, at: NaN };
   setReveal(reveal);
-  const A = Number(b.meta?.gw);
-  if (Number.isFinite(A)) store.set('gw', A);
+  const gw = openingWeek(b);
+  if (Number.isFinite(gw)) store.set('gw', gw);
   history.replaceState(null, '', hashOf(SCREEN, screenParams()));
   accept(entry, b);
   loader.schedule(pollMs(b));
@@ -477,8 +478,33 @@ async function boot() {
     return;
   }
   const entry = store.get('entry');
+  const url = new URL(location.href);
+  const draftSquad = url.searchParams.get('draftSquad');
+  if (draftSquad && api.LOOPBACK.has(url.hostname)) {
+    showConnect();
+    try {
+      const imported = await api.openDraftSquad(JSON.parse(draftSquad));
+      url.searchParams.delete('draftSquad');
+      history.replaceState(history.state, '', url);
+      return firstLoad(imported.entry);
+    } catch (error) {
+      const retry = api.isDown(error) || error.status >= 500 ? () => location.reload() : null;
+      return showConnect({ error: api.plain(error), retry });
+    }
+  }
+  const linkedEntry = url.searchParams.get('entry');
+  if (linkedEntry && /^[1-9]\d*$/.test(linkedEntry)) {
+    const transfer = readDraftTransfer(url.searchParams.get('transfer'));
+    url.searchParams.delete('entry');
+    url.searchParams.delete('transfer');
+    history.replaceState(history.state, '', url);
+    if (transfer || linkedEntry !== entry) {
+      showConnect({ value: linkedEntry });
+      return firstLoad(linkedEntry, transfer);
+    }
+  }
   if (!entry) return showConnect();
-  // warm start: the last snapshot draws at once, the server refreshes it behind (no GW in the address: GW A)
+  // warm start: the last snapshot draws at once, the server refreshes it behind (no GW in the address: use the opening gameweek)
   if (!location.hash || location.hash === '#' || location.hash === '#/') history.replaceState(null, '', `#/${SCREEN}`);
   gate.hidden = true;
   route();

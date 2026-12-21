@@ -5,19 +5,29 @@ import { ApiError, qs } from '../api.js';
 // ---------------------------------------------------------------- storage (try/catch: private mode, quota)
 
 const CLIENT_KEY = 'fc:client';
+const CLIENT_ID = /^[0-9a-f]{32}$/;
+
+/** This computer's own host names. */
+export const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
+
+const page = globalThis.location;
+const preview = LOOPBACK.has(page?.hostname ?? '') ? new URLSearchParams(page.search).get('draftPreview') : null;
+// Keep the imported seed, saved plan, and offline snapshot under a separate client for this preview.
+const storagePrefix = preview && CLIENT_ID.test(preview) ? `fc:draft:${preview}:` : '';
+const storage = () => (storagePrefix ? sessionStorage : localStorage);
 
 export const local = {
   get(k) {
     try {
-      return localStorage.getItem(k);
+      return storage().getItem(storagePrefix + k);
     } catch {
       return null;
     }
   },
   set(k, v) {
     try {
-      if (v == null) localStorage.removeItem(k);
-      else localStorage.setItem(k, v);
+      if (v == null) storage().removeItem(storagePrefix + k);
+      else storage().setItem(storagePrefix + k, v);
       return true;
     } catch {
       return false;
@@ -33,8 +43,9 @@ export const local = {
   /** Keys starting with `prefix` (app.js signOut clears one team's). */
   keys(prefix = '') {
     try {
-      return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter((k) =>
-        k?.startsWith(prefix),
+      const store = storage();
+      return Array.from({ length: store.length }, (_, i) => store.key(i)).flatMap((key) =>
+        key?.startsWith(storagePrefix + prefix) ? [key.slice(storagePrefix.length)] : [],
       );
     } catch {
       return [];
@@ -48,10 +59,9 @@ export const setScaling = (on) => local.set(SCALE_KEY, on ? '1' : '0');
 
 // ---------------------------------------------------------------- who is asking
 
-const CLIENT_ID = /^[0-9a-f]{32}$/;
 let clientMemo = null; // without storage the id lasts as long as the page
 
-/** This browser's anonymous id: 128 random bits as hex, kept in localStorage (fc:client). */
+/** The anonymous client id: 128 random bits as hex, stored under fc:client. */
 export function clientId() {
   const kept = local.get(CLIENT_KEY);
   if (kept && CLIENT_ID.test(kept)) return kept;

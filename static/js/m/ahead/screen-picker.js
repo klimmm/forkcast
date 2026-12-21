@@ -183,7 +183,7 @@ export function weekPicker(V) {
                     'span.m.dots',
                     { 'aria-hidden': 'true' },
                     flags.map((f) => h('span.gwk', null, f)),
-                    w.chip ? h('em', null, w.chip.toUpperCase()) : null,
+                    w.chip ? h('em', { dataset: { chip: w.chip } }, w.chip.toUpperCase()) : null,
                     w.hits ? h('i.hit', null, ` ${MINUS}${E.HIT_COST * w.hits}`) : null,
                   )
                 : null,

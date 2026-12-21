@@ -10,15 +10,17 @@ import { solverWeeks } from '../ahead/core.js';
 export function open(ctx, { gw } = /** @type {{gw?: number}} */ ({})) {
   const P0 = AH.plan(ctx);
   if (!P0) return null;
-  const g = Number(gw);
+  let g = Number(gw);
+  ctx.askChips?.(g);
   const act = (c) => AH.useChip(ctx, c, g);
   const offs = [];
   let tick = null;
 
   return ctx.sheets.open({
     title: COPY.chipsIn(g),
-    detent: 'medium',
-    fit: true,
+    // The rail already caps the sheet. Use that space and let swipes scroll straight away.
+    detent: 'large',
+    below: '.ah-weekpicker',
     cls: 'cs',
     label: COPY.chipsIn(g),
     onClose: () => {
@@ -37,13 +39,14 @@ export function open(ctx, { gw } = /** @type {{gw?: number}} */ ({})) {
       // 0:04", its bar by the count
       const wv = AH.waitView(),
         wbox = h('div.m-wait', { hidden: true }, wv.t, wv.bar),
-        opened = Date.now(),
         seen = new Set();
+      let opened = Date.now();
       let step = { done: -1, at: opened, max: 0 };
       body.append(sub, wbox, list, foot);
       let drawn = null; // [plan view, source, its rows' clocks (clocksOf)] last drawn with numbers
 
       const factOf = (r) => {
+        if (r.fixed) return 'Active on the imported squad';
         if (r.state === 'on') return r.mine ? COPY.chipTakeOff : COPY.chipByForkcast;
         if (r.state === 'off') return COPY.chipPlayed(r.at, r.back);
         if (r.state === 'moved') return COPY.chipMoveHere(r.at);
@@ -95,6 +98,7 @@ export function open(ctx, { gw } = /** @type {{gw?: number}} */ ({})) {
         r.cmp ? [xpGain(shownDelta(r.cmp))] : r.solving ? h('small', null, COPY.waitShort) : null;
       const saidOf = (r, fact) => {
         const n = chipName(r.chip);
+        if (r.fixed) return `${n} is already active in GW${g}.`;
         const pts = r.cmp
           ? `: ${fmt.signed(shownDelta(r.cmp))} points over ${COPY.span(r.cmp.gws)} ${COPY.chipVs(COPY.chipNoChip)}`
           : '';
@@ -139,7 +143,7 @@ export function open(ctx, { gw } = /** @type {{gw?: number}} */ ({})) {
           }
           // Update the existing row so a comparison landing cannot interrupt a tap.
           const { button, mark, name, note, number } = buttons.get(chip);
-          button.disabled = !can || r.state === 'off';
+          button.disabled = !can || r.state === 'off' || !!r.fixed;
           button.setAttribute('aria-label', saidOf(r, fact));
           if (on) button.setAttribute('aria-pressed', 'true');
           else button.removeAttribute('aria-pressed');
@@ -171,6 +175,29 @@ export function open(ctx, { gw } = /** @type {{gw?: number}} */ ({})) {
 
       draw(false);
       AH.afterPaint(() => draw(true));
+      offs.push(
+        ctx.store.on('gw', (next) => {
+          if (next === g) return;
+          const P = AH.plan(ctx);
+          if (!P?.gws.includes(next)) {
+            sheet.close();
+            return;
+          }
+          AH.presolveTaps(ctx, null, { owner: offs });
+          g = next;
+          ctx.askChips?.(g);
+          const title = COPY.chipsIn(g);
+          body.querySelector('h2').textContent = title;
+          sheet.el.setAttribute('aria-label', title);
+          list.setAttribute('aria-label', title);
+          sub.textContent = COPY.chipsSub(solverWeeks(P, g));
+          body.scrollTop = 0;
+          seen.clear();
+          opened = Date.now();
+          step = { done: -1, at: opened, max: 0 };
+          draw(true);
+        }),
+      );
       offs.push(ctx.store.on('memory', () => queueMicrotask(() => draw(true))));
       // a choice's solve can also supply a cached chip preparation (ahead pairChanged)
       offs.push(ctx.store.on('aheadPair', () => queueMicrotask(() => draw(true))));

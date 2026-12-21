@@ -35,14 +35,15 @@ export function bringIn(ctx, id, g, bp) {
   if (bp?.kind === 'pick') {
     // his wish pin with the solve that made it (any week's: holdBuy), the rules wishSolve solved without off
     // (bringInTakes); a wish of him it replaces (another week's, one he came with) is named too: one wish a player
-    const pin = wishPin(P, id, g),
-      was = asksOf(P).find((q) => q.id === pin.id && JSON.stringify(q.must) !== JSON.stringify(pin.must));
-    const taken = [...new Map([...bringInTakes(P, id, g, bp), ...(was ? [was] : [])].map((q) => [q.id, q])).values()],
-      what = withTaken(P, pin.label, taken);
-    // its number named as its week pill's, what your total moves by (edit's default's)
+    const pins = (bp.players ?? [id]).map((player) => wishPin(P, player, g));
+    const replaced = asksOf(P).filter((q) =>
+      pins.some((pin) => q.id === pin.id && JSON.stringify(q.must) !== JSON.stringify(pin.must)),
+    );
+    const taken = [...new Map([...bringInTakes(P, id, g, bp), ...replaced].map((q) => [q.id, q])).values()];
+    const what = withTaken(P, pins.map((pin) => pin.label).join(', '), taken);
     return edit(ctx, {
-      pins: [tookBy(bp.refusals?.length ? { ...pin, purchaseRefusals: bp.refusals } : pin, taken)],
-      drop: [pin.id, ...taken.map((q) => q.id)],
+      pins: pins.map((pin) => tookBy(bp.refusals?.length ? { ...pin, purchaseRefusals: bp.refusals } : pin, taken)),
+      drop: [...pins.map((pin) => pin.id), ...taken.map((q) => q.id)],
       road: bp.road,
       from: g,
       what,
@@ -85,7 +86,7 @@ export const choosing = (ctx, P, g = null) => {
 };
 export function pitchChoice(ctx, P, g = null) {
   const pick = choosing(ctx, P, g);
-  return pick?.bp || pick?.pending ? null : pick;
+  return pick?.bp || pick?.pending || pick?.players ? null : pick;
 }
 export function setChoice(ctx, P, choice) {
   const pick = { ...choice, team: teamKey(P) };
@@ -128,6 +129,17 @@ export function chooseOnPitch(ctx, id, g) {
     return false;
   }
   if (squadWeek(weekOf(P, g))) return bringIn(ctx, id, g, { kind: 'pick', in: Number(id), road: null });
+  const current = choosing(ctx, P, g);
+  if (current?.bp || current?.players) {
+    const selected = current.players ?? [current.id];
+    if (!selected.includes(Number(id))) {
+      const players = [...selected, Number(id)];
+      const previous = current.bp && !current.pending ? current : current.previous;
+      const pick = setChoice(ctx, P, { id: Number(id), g, players, previous });
+      void suggestPurchase(ctx, pick);
+    }
+    return true;
+  }
   if (!replaceable(ctx, id, g).length) {
     sayBuyProblem(ctx, P, id, buyPlan(ctx, id, g), 'info');
     return false;
@@ -154,12 +166,15 @@ export async function suggestPurchase(ctx, pick) {
   /** @type {string} */
   let error = COPY.unfinished;
   try {
-    const res = await wishSolve(ctx, P, pick.id, pick.g, 'wish', refusals);
+    const players = pick.players ?? [pick.id];
+    const res = await solveWishes(ctx, P, players, pick.g, 'wish', refusals);
     if (choosing(ctx, plan(ctx)) !== pending) return;
     if (res?.road) {
       const candidate = holdBuy(ctx, pick.id, pick.g, res.road);
-      if (candidate?.kind === 'pick' && weekWith(P, pick.g, { bp: candidate })?.moves.some((m) => m.in === pick.id))
-        bp = { ...candidate, refusals };
+      if (candidate?.kind === 'pick') {
+        const incoming = new Set(weekWith(P, pick.g, { bp: candidate })?.moves.map((m) => m.in));
+        if (players.every((player) => incoming.has(player))) bp = { ...candidate, players, refusals };
+      }
     }
     if (res?.error?.code === 'infeasible') {
       exhausted = !!pick.bp;
@@ -171,7 +186,7 @@ export async function suggestPurchase(ctx, pick) {
   if (choosing(ctx, plan(ctx)) === pending)
     setChoice(ctx, P, {
       ...pick,
-      previous: bp ? pick : pick.previous,
+      previous: bp && (!pick.players || pick.bp) ? pick : pick.previous,
       bp: bp ?? pick.bp,
       exhausted,
       error: bp ? null : error,
@@ -253,13 +268,14 @@ const buyPins = (P, id, g, bp) => [
  *  and its funding off (laterBuys: the tap takes them back, bringInTakes). → solveFor */
 // the rules its tap takes back left out of the solve too (bringInTakes): your later buy of him (laterBuys) and every
 // rule his wish clashes with, a Roll of yours in GW g first
-export const wishSolve = (ctx, P, id, g, purpose, refusals = []) =>
+const solveWishes = (ctx, P, players, g, purpose, refusals) =>
   solveFor(
     ctx,
-    [wishPin(P, id, g), ...refusals],
+    [...players.map((player) => wishPin(P, player, g)), ...refusals],
     purpose,
-    wishTakes(P, id, g).map((p) => p.id),
+    players.flatMap((player) => wishTakes(P, player, g).map((p) => p.id)),
   );
+export const wishSolve = (ctx, P, id, g, purpose, refusals = []) => solveWishes(ctx, P, [id], g, purpose, refusals);
 /** The rules of yours his wish from GW g takes back, each once: the ones it clashes with, a Roll of yours in GW g first,
  *  and your later buy of him with its funding (laterBuys). wishSolve solves without them and a 'pick' tap drops them
  *  (bringInTakes), so the road it lands is the plan of the rules it leaves. → [Pin] */
@@ -270,7 +286,10 @@ const wishTakes = (P, id, g) => [
  *  later buy of him with its funding (laterBuys), never one its own sales replace. bringIn drops them, its verdict
  *  names them (withTaken), and Add a player names them before the tap. → [Pin] */
 export function bringInTakes(P, id, g, bp) {
-  if (bp?.kind === 'pick') return wishTakes(P, id, g);
+  if (bp?.kind === 'pick')
+    return [
+      ...new Map((bp.players ?? [id]).flatMap((player) => wishTakes(P, player, g).map((p) => [p.id, p]))).values(),
+    ];
   const pins = buyPins(P, id, g, bp);
   const ids = new Set(pins.map((p) => p.id));
   // (a sale of a player your own earlier sale bought (q.in) is its next transfer, never a clash: the earlier buy stands,

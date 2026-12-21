@@ -132,7 +132,7 @@ bench never grey out only pitch", "the top panel must also grey out"; .ah-pitch.
   color: #fff;
   font: 500 var(--tk4) / 1.15 var(--f-text);
 }
-.ah-pdcontrols > button {
+.ah-pdcontrols > :is(button, select) {
   position: relative;
   display: flex;
   align-items: center;
@@ -216,7 +216,13 @@ back the next card rises over it */
 .m-screen.ah .ah-tick[data-gw] { display: grid; place-content: center; grid-template-columns: auto; order: 0 !important; height: 2.5rem; width: auto; margin: 0; padding: 0 2px; row-gap: 2px; justify-items: center; background: transparent; border: 0; }
 .m-screen.ah .ah-railwrap > .ah-thumb { display: block; left: 0; pointer-events: none; }
 .m-screen.ah .ah-railwrap .ah-rail { background: transparent; }
-.m-screen.ah .ah-rail .ah-tick > .a, .m-screen.ah .ah-rail .ah-tick .dots { display: none; }
+/* Keep the planned chip on a second line so it fits the narrow week tabs. */
+.m-screen.ah .ah-rail .ah-tick > .a,
+.m-screen.ah .ah-rail .ah-tick .dots:not(:has(em)),
+.m-screen.ah .ah-rail .ah-tick .dots > :not(em) { display: none; }
+.m-screen.ah .ah-rail .ah-tick .g:has(.dots em) { flex-direction: column; align-items: center; gap: 1px; }
+.m-screen.ah .ah-rail .ah-tick .dots em { margin-left: 0; }
+.m-screen.ah .ah-rail .ah-tick .dots em[data-chip="bb"] { background: var(--boost); }
 .m-screen.ah .ah-rail .ah-tick.sel .g { color: var(--ink); }
 .m-screen.ah .ah-rail .ah-tick:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 /* the week's points without your transfers, struck before its own: its tab and its card alike */
@@ -464,17 +470,17 @@ back the next card rises over it */
 @media (max-height: 640px) { .m-screen.ah .ah-tkhead:has(.ah-tkmine) { font-size: var(--tk3); line-height: 1.33; } }
 
 /* Anchor the action rows for both the opening card and its suggestion. */
-.m-screen.ah .ah-ticket:is(:has(> .ah-tkacts > button), .ah-awaiting-suggestion):has(> .ah-tksug) {
+.m-screen.ah .ah-ticket:is(:has(> .ah-tkacts > button), .ah-awaiting-suggestion, .ah-chip-ready):has(> .ah-tksug) {
   display: grid;
   grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr);
   & > .ah-tkbody { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding-block: 4px; }
-  & .ah-tkbody > :not(.ah-tktitle), & .ah-tkdecision { flex: none; }
+  & .ah-tkbody > *, & .ah-tkdecision { flex: none; }
   & .ah-tktitle { min-height: 0; align-items: stretch; margin-block: 2px; }
   & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tktitle { margin-block-start: auto; }
   & .ah-tktitle:has(.ah-tkplayer), &.ah-awaiting-suggestion .ah-tkbody > :last-child { margin-block-end: auto; }
   & .ah-tkhead { min-height: 0; }
   & .ah-tkhead:has(.ah-tkmine) { display: flex; flex-direction: column; }
-  & .ah-tkmine { min-height: 1lh; line-height: 1.15; overflow-y: auto; }
+  & .ah-tkmine { line-height: 1.15; }
   & > :is(.ah-tkacts, .ah-tksug) { margin-block: 0; padding-block: clamp(2px, 1svh - 4px, 6px); }
   & > .ah-tksug:has(> :is([data-row^="tk:compare:"], [data-row^="tk:vs:"]):only-child)::after { content: ""; flex: 1 1 0; padding-inline: 8px; }
   /* The history and chip links can wrap during a solve. Reserve both lines so the buttons stay put. */

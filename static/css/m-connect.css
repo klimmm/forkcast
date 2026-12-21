@@ -60,7 +60,7 @@ its points on the right */
 
 /* team picker (picker.js: Connect and Switch team): a combobox and its listbox of teams */
 .m-tp { position: relative; }
-.m-tp-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: min(236px, 36vh); overflow-y: auto; overscroll-behavior: contain;
+.m-tp-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 60vh; overflow-y: auto; overscroll-behavior: contain;
   border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--surface); }
 .m-tp-list[hidden] { display: none; }
 .m-tp-opt { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; align-items: center; min-height: 52px; padding: 6px 10px; cursor: pointer; }

@@ -3,7 +3,7 @@
 import { chipName, fmt, h, plural } from '../../ui.js';
 import { COPY, shownDelta } from '../calls.js';
 import { placedAt, placedDone, purchaseOffer, stopChoosing, suggestPurchase } from './buys.js';
-import { solverWeeks, viewOfRoadWeek, weekOf } from './core.js';
+import { importedMoves, solverWeeks, viewOfRoadWeek, weekOf } from './core.js';
 import { showDiagnostics } from './diagnostics.js';
 import { veto } from './edits.js';
 import { chipGain, squadWeek } from './pieces.js';
@@ -48,6 +48,7 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
     left = null,
     right = null,
     awaitingSuggestion = false,
+    suggestionFailed = false,
     diagnosticComparison = null;
   // The card is one of a few states, each drawn one way on every team and week (owner, 2026-11-10, "make sure that
   // transfer cards have a few unified states"; design_1109b review.md):
@@ -65,13 +66,15 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
   const placed = P.healing && !w.moves.length ? placedAt(g) : null;
   if (!placed) placedDone();
   const yours = M?.sq ? [] : placed ? [placed] : w.moves;
+  const imported = importedMoves(P, g);
+  const displayedMoves = [...imported, ...yours];
   const chipSquad = squadWeek(w);
   // (your transfers of the week, one look on every card of it: a small green line above the title, names alone; owner,
   // 2026-11-09, "whe de cyper-uskovic designed differerntly on different cardss", "remove this 'made' crap")
   const withMine = (t) =>
-    yours.length
+    displayedMoves.length
       ? [
-          h('span.ah-tkmine', null, yours.map((m) => `${P.L.name(m.out)} → ${P.L.name(m.in)}`).join(', ')),
+          h('span.ah-tkmine', null, displayedMoves.map((m) => `${P.L.name(m.out)} → ${P.L.name(m.in)}`).join(', ')),
           h('span.ah-tkdecision', null, t),
         ]
       : t;
@@ -124,9 +127,9 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
   // (your transfers leave free ones (extraWeek): Show suggestion stays yours to tap, its answer the save of those left
   // where the solver adds none; owner, 2026-11-10, "when i buy player when one transfer left and i ask suggestion")
   const freeLeft = !M?.sq && !placed && !!w.moves.length && !extraWeek(P, g);
-  // (asked: the week's suggestion was asked for (Show suggestion, a refusal, Show another), its ask standing through each
-  // Swap; never a suggestion you didn't ask for: owner, 2026-11-09)
-  const wanted = asked || showing || !!refused;
+  // A refusal can open the suggestion before a transfer is made. Once a transfer is accepted,
+  // the retained refusal still constrains future suggestions, but only a new request opens the card.
+  const wanted = asked || showing || (!!refused && !w.moves.length);
   const offerable = !!best && !placed && (!w.moves.length ? wanted : owes || (moreAvail && asked));
   // (its answer still on its way: a solve of the week out, its choices not settled, its next row or its pay-back to come)
   // (…and the solver's answer to your ask not in yet: the week's own road (refusalRoads' root, or a short week's way to
@@ -136,24 +139,20 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
   // too; else the card waited on "planning…" for good; card-audit 1110 load repro, 383130 GW13 after a Reset)
   const answerRoad = () =>
     short ? owedRoad(ctx, P, g, { peek: true }) : refusalRoads(ctx, P, g, { peek: true, depth: 0 })[0];
-  // ('error' | 'infeasible' where the ask's own solve came back without a plan, else null)
-  const failedHow = () => {
-    const r = answerRoad();
-    if (!r || r.road != null || !r.key) return null;
-    const f = forkRead(r.key);
-    return f === 'error' || f === 'infeasible' ? f : null;
-  };
-  const failed = asked && !best ? failedHow() : null;
-  const answered = () => answerRoad()?.road != null || !!failedHow();
-  const solving =
-    !!S.wait || (!!M && !M.settled) || !!M?.shownOut || !!M?.all?.owedOut || (asked && !best && !answered());
+  const answer = wanted && !best ? answerRoad() : null;
+  const result = answer?.key && answer.road == null ? forkRead(answer.key) : null;
+  const failed = result === 'error' || result === 'infeasible' ? result : null;
+  const unanswered = asked && !best && answer?.road == null && !failed;
+  const solving = !failed && (!!S.wait || (!!M && !M.settled) || !!M?.shownOut || !!M?.all?.owedOut || unanswered);
+  // The deck can omit its answer marker for a week the user has rolled.
+  const saveAnswered = !!ans || (asked && !best && !solving && !short && answer?.road != null);
 
   const wait = () => {
     // (the strip's wait line and the greyed pitch follow it: paintWait's waitNow; at once only while your ask's answer
     // isn't in, a tap's landing (its swap solved ahead, the later weeks filling ~0.4 s) after the usual second: owner,
     // 2026-11-12, "why when i press transfer it greys out and plan if it already solved this")
     S.cardWait = g;
-    S.cardAsk = !!(who?.pending || (asked && !best && !answered()));
+    S.cardAsk = !!(who?.pending || unanswered);
     title = withMine('');
     // (no buttons while it plans, their places kept: the greyed Show another | Swap promised a suggestion where a made or
     // a save card came; card audit 2026-11-10)
@@ -161,7 +160,7 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
     awaitingSuggestion = true;
   };
   const opening = () => {
-    title = COPY.noTransferMade;
+    title = imported.length ? withMine('') : COPY.noTransferMade;
     line = withCompare(null);
     left = askLeft();
   };
@@ -214,6 +213,7 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
     if (placed) after = inPlaces(w, [placed]);
   };
   const showFailure = (reason) => {
+    suggestionFailed = true;
     const inf = reason === 'infeasible';
     if (yours.length) made();
     else {
@@ -385,10 +385,10 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
     // (a bring-in tapped on the pitch, its solve out: the wait card with its green line, never the made card on the bank
     // before it; review 1, 12)
     wait();
-  } else if (failed && !solving) {
+  } else if (failed) {
     // (the ask came back without a plan: said so, never a Save the solver didn't give; your transfers' card under it)
     showFailure(failed);
-  } else if (freeLeft && asked && ans && !short && !solving) {
+  } else if (freeLeft && asked && saveAnswered && !short && !solving) {
     // (asked on top of yours, the solver adding none: the save of the free transfers left)
     noTransferAnswer();
   } else if (yours.length && !(wanted && solving)) {
@@ -397,7 +397,7 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
     // (…and your edit's solve out: the Transfer that answered your ask (answeredAsk) drew the opening card for 1.4 s,
     // till the swap landed; qa-tk137 j-card-swap)
     wait();
-  } else if (wanted && ans) {
+  } else if (wanted && saveAnswered) {
     noTransferAnswer();
   } else if (!yours.length && !short) {
     opening();
@@ -435,13 +435,15 @@ export function ticketState(V, P, w, M, { g, next, off, block, btn, onward, who,
             ? 'Live week'
             : block.classList.contains('ah-chip-ready')
               ? chipName(w.chip)
-              : solving
-                ? 'Calculating'
-                : yours.length
-                  ? 'Your transfers'
-                  : wanted && ans
-                    ? 'Save transfers'
-                    : 'Suggestion not requested',
+              : failed
+                ? 'Plan unavailable'
+                : solving
+                  ? 'Calculating'
+                  : yours.length
+                    ? 'Your transfers'
+                    : wanted && saveAnswered
+                      ? 'Save transfers'
+                      : 'Suggestion not requested',
   });
-  return { title, line, left, right, awaitingSuggestion, after, offerState };
+  return { title, line, left, right, awaitingSuggestion, suggestionFailed, after, offerState };
 }

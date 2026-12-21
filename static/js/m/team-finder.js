@@ -10,6 +10,29 @@ export function takeFinderTransfer() {
   return JSON.parse(saved);
 }
 
+/** @param {string | null} value */
+export function readDraftTransfer(value) {
+  if (!value) return undefined;
+  try {
+    const { gw, source, target, remainingFt, bank } = JSON.parse(value);
+    if (!Number.isInteger(gw) || gw < 1 || gw > 38 || !validSquadIds(target)) return undefined;
+    if (validSquadIds(source)) return { gw, source, target };
+    if (Number.isInteger(remainingFt) && remainingFt >= 0 && Number.isFinite(bank) && bank >= 0)
+      return { gw, target, remainingFt, bank };
+  } catch {
+    return undefined;
+  }
+}
+
+function validSquadIds(ids) {
+  return (
+    Array.isArray(ids) &&
+    ids.length === 15 &&
+    new Set(ids).size === 15 &&
+    ids.every((id) => Number.isSafeInteger(id) && id > 0)
+  );
+}
+
 /**
  * @param {HTMLElement} container
  * @param {(entry: number, transfer?: {gw: number, source: number[], target: number[]}) => void} [openTeam]
@@ -145,7 +168,9 @@ export function mountTeamFinder(container, openTeam) {
       } else if (matched < count && match.total && count === 15) {
         status.append(' Enter remaining free transfers or ITB to check teams with fewer matching players.');
       }
-      if (match.screenshot_week && match.screenshot_week !== match.week) {
+      if (match.restored_free_hit) {
+        status.textContent = `GW${match.screenshot_week}: matched all ${count} players in the squad restored after the Free Hit.`;
+      } else if (match.screenshot_week && match.screenshot_week !== match.week) {
         status.textContent = `Screenshot shows GW${match.screenshot_week}. ${status.textContent}`;
       }
       const hasChecks = match.matches.some((row) => row.transfers);

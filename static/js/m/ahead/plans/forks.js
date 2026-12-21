@@ -42,6 +42,9 @@ export {
 // Undo back to it needs them all again; twice 48)
 const FORK_ROADS = new Map(); // valuesKey → Road | 'infeasible' | {failedAt}
 const FORK_ROADS_MAX = 96;
+export const coversPlanWeeks = (P, road) =>
+  road?.weeks?.length === P.gws.length && P.gws.every((gw, i) => road.weeks[i]?.gw === gw);
+const fullTransfer = (ask) => ask.transferPreview || (ask.ahead && ask.kind === 'take' && ask.values.to == null);
 /** A fork's solve ({key: valuesKey, values}): its road, 'infeasible' (no plan keeps your rules with the choice: kept
  *  for the forecast), 'error' (it failed, or no solve service / offline: the road plans stand), or null while it is
  *  asked (forkPump). A failure is asked again PAIR_HOLD_MS after it, the choices re-drawn then. */
@@ -51,10 +54,12 @@ const FORK_ROADS_MAX = 96;
  *  stricter ones is their best too) → road | null. 2026-11-03: the week's plan asked again as "already solved"; a
  *  Swap's "buy Evanilson, sell João Pedro GW10" solved though the plan makes that move; GW11's preparation solved again
  *  after each ✕ in GW10 though its GW10 squad, all 15 kept, had neither player ("why they not hit cache"). */
-export function answeredBy(P, key, values) {
+export function answeredBy(P, ask) {
+  const { key, values } = ask;
+  const usable = (road) => road?.weeks?.length && road.values && (!fullTransfer(ask) || coversPlanWeeks(P, road));
   const v = `${P.b?.version}|`,
-    solved = [...FORK_ROADS].filter(([k, r]) => k.startsWith(v) && r?.weeks?.length && r.values).map(([, r]) => r);
-  const model = P.base?.weeks?.length && P.base.values ? [P.base] : [];
+    solved = [...FORK_ROADS].filter(([k, r]) => k.startsWith(v) && usable(r)).map(([, r]) => r);
+  const model = usable(P.base) ? [P.base] : [];
   // (a road solved past the ask's last week answers it only with its own window for that week: cut to none, every card
   // counted against it lost the solver's count (counted fell back to bare points); the GW12 roll's answer read Raya →
   // Trafford −0.4 on the root, +0.4 after Previous on the cut, "0.0 / 0.0" between; qa-tk81 trace j)
@@ -94,9 +99,13 @@ export function noteAnswered(ctx, P, ask, road) {
     /* the panel's words only */
   }
 }
+function existingAnswer(P, ask) {
+  return FORK_ROADS.has(ask.key) ? null : answeredBy(P, ask);
+}
+
 export function forkAsk(ctx, P, ask) {
   const { key } = ask;
-  const sent = !FORK_ROADS.has(key) && answeredBy(P, key, ask.values);
+  const sent = existingAnswer(P, ask);
   if (sent) {
     noteAnswered(ctx, P, ask, sent);
     return keepNewest(FORK_ROADS, key, sent, FORK_ROADS_MAX);
@@ -108,6 +117,8 @@ export function forkAsk(ctx, P, ask) {
       forkAgain(ctx, left);
       return 'error';
     }
+    FORK_ROADS.delete(key);
+  } else if (ask.transferPreview && got?.weeks && !coversPlanWeeks(P, got)) {
     FORK_ROADS.delete(key);
   } else if (got) {
     globalThis.__fcTrace?.('drawn', got.key);
@@ -197,7 +208,7 @@ export function forkPump(ctx, P, ask) {
   // answer, never sent; owner, 2026-11-11, "why two same requests": GW11's No transfer and the week's plan sent 0.4 s
   // after the plan they equal had landed)
   const now = plan(ctx) ?? P,
-    sent = !FORK_ROADS.has(ask.key) && answeredBy(now, ask.key, ask.values);
+    sent = existingAnswer(now, ask);
   if (sent) {
     noteAnswered(ctx, now, ask, sent);
     keepNewest(FORK_ROADS, ask.key, sent, FORK_ROADS_MAX);
@@ -340,13 +351,20 @@ export function forkPump(ctx, P, ask) {
   flight.cancel = () => p.cancel?.();
   p.then(
     (res) => {
+      const currentVersion = res.version != null && res.version === P.b.version;
+      const wrongVersion = res.version != null && !currentVersion;
+      const incomplete = res.road && fullTransfer(ask) && !coversPlanWeeks(P, res.road);
+      const invalidPreview = ask.transferPreview && (res.version == null || incomplete);
+      if (!ask.ahead && res.road && (wrongVersion || invalidPreview)) {
+        keepNewest(FORK_ROADS, ask.key, { failedAt: Date.now() }, FORK_ROADS_MAX);
+        return;
+      }
+      if (ask.ahead && incomplete) {
+        AHEAD.failed.add(ask.key);
+        return;
+      }
       // A chip prepared by the suggestion lane is the same saved option as one prepared by Chips… itself.
-      if (
-        res.road &&
-        res.version != null &&
-        res.version === P.b.version &&
-        prepItems(ctx, P).some((x) => x.key === ask.key)
-      ) {
+      if (res.road && currentVersion && prepItems(ctx, P).some((x) => x.key === ask.key)) {
         keepChipRoad(ctx.api?.local, P.entry, ask.key, res.road);
       }
       // a tap's solve asked ahead: its answer memory's for exactly those values (presolve); one that failed for another
@@ -360,7 +378,7 @@ export function forkPump(ctx, P, ask) {
         // (one that can't be kept, an error not your rules' or no version told, is never asked again on this page)
         if (res.version == null || (!res.road && res.error?.code !== 'infeasible')) AHEAD.failed.add(ask.key);
         // The card reads the prepared root and roll comparison by the same keys after the tap.
-        if (preparedFork(ask) && res.road) forkKept(ask.key, res.road);
+        if (preparedFork(ask) && res.road && currentVersion) forkKept(ask.key, res.road);
       } else if (res.road || res.state === 'error') {
         keepNewest(
           FORK_ROADS,

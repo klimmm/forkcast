@@ -23,7 +23,7 @@ const asSet = (s) => (s == null ? null : new Set([...s].map(Number)));
 /** @typedef {{xi?: (number | string)[], bench?: (number | string)[], captain?: number | string, vice?: number | string}} PitchLineup */
 /** @typedef {PitchLineup & {
  *   players?: object, gw?: number, horizon?: number | number[], chip?: string,
- *   onPlayer?: (id: number, event: Event) => void, animate?: Iterable<number>
+ *   onPlayer?: (id: number, event: Event) => void, animate?: Iterable<number>, liveScoring?: boolean
  * }} PitchOptions */
 /** @typedef {PitchOptions & {
  *   second?: string | object, bought?: object, inFor?: object, approx?: boolean | Iterable<number>, first?: boolean,
@@ -119,10 +119,19 @@ function secondPlate(id, p, o, fx, pts, approx) {
           ]),
     );
   // his forecast in the plate's blue, "xP" after it where the plate has room (ui.js xpNum; fitFixtures drops the marker first)
-  const ptsEl = () => xpNum(pts, 'b.pm-px', { class: { approx } });
+  const ptsEl = () =>
+    p?.points !== undefined ? h('b.pm-px', null, p.points ?? DASH) : xpNum(pts, 'b.pm-px', { class: { approx } });
+  const pointsLabel = p?.points !== undefined ? `Points ${p.points ?? DASH}` : null;
   const s = o.second ?? 'both';
+  const live = fx?.some((fixture) => fixture.status === 'live');
+  const upcoming = fx?.length && fx.every((fixture) => fixture.status === 'upcoming');
+  if (o.liveScoring && s !== 'fx' && upcoming)
+    return [h('span.pm-pf.pm-upcoming', null, fxEl()), `Upcoming: ${oppSpoken(fx)}`];
+  if (o.liveScoring && s !== 'fx' && fx?.length === 0) return [h('span.pm-pf.pm-upcoming', null, fxEl()), 'No fixture'];
+  if (o.liveScoring && live && (s === 'pts' || s === 'both'))
+    return [h('span.pm-pf.pm-live', null, s === 'both' ? fxEl() : null, ptsEl()), `Live: ${pointsLabel}`];
   if (s === 'fx') return [h('span.pm-pf', null, fxEl()), null];
-  if (s === 'pts') return [h('span.pm-pf', null, ptsEl()), null];
+  if (s === 'pts') return [h('span.pm-pf', null, ptsEl()), pointsLabel];
   if (typeof s === 'object') {
     const text = s.text(id, p) ?? DASH,
       bar = s.bar?.(id, p);
@@ -134,7 +143,7 @@ function secondPlate(id, p, o, fx, pts, approx) {
     if (bar) plate.style.setProperty('--pm-fill', `${bar.fill}%`);
     return [plate, `${s.label} ${text}`];
   }
-  return [h('span.pm-pf', null, fxEl(), ptsEl()), null];
+  return [h('span.pm-pf', null, fxEl(), ptsEl()), pointsLabel];
 }
 
 /** A fixture that doesn't fit beside its points (a double's two) takes a line of its own over them, its venue kept

@@ -217,6 +217,7 @@ export function teamPicker(
       S.results = results;
       S.active = -1;
       paint();
+      list.scrollTop = 0;
       if (!results.length) say(COPY.none(q), 'warn', where(null));
       else if (out.named > results.length) say(COPY.named(out.named, q), 'warn', where(null));
       else say(null);

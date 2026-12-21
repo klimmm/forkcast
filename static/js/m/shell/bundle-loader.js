@@ -1,7 +1,7 @@
 // Mobile bundle refresh, snapshot fallback, and separately fetched cards.
 
-import * as api from '../api.js';
 import { toast } from '../../ui.js';
+import * as api from '../api.js';
 
 const POLL_MS = { updating: 5000, 'offline-data': 60000, ready: 120000 };
 /** The next poll by bundle state. */
@@ -191,7 +191,7 @@ export function createBundleLoader({ store, weeksOf, dataOf, selectWeek, onReply
     else api.holdBare(offline ? null : b.bare, b.version ?? null);
     if (changed) {
       const data = dataOf(b, at);
-      selectWeek(data, b);
+      selectWeek(data, b, { snapshot });
       store.set({ bundle: b, data });
       if (!offline && !snapshot) api.saveSnapshot(entry, b);
     }

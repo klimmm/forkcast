@@ -2,6 +2,7 @@
 
 .m-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity var(--dur) var(--ease); }
 .m-scrim.on { opacity: 1; }
+.m-sheet-control { position: relative; }
 .m-sheet {
   position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% - var(--safe-top) - 6px);
   display: flex; flex-direction: column; border-radius: var(--r-sheet) var(--r-sheet) 0 0; outline: none;
@@ -146,6 +147,10 @@ code or a value 600 */
 /* the Chips sheet (sheets/chips.js: .cs) has the Replace row's mark: its chip's code, filled where the week plays it */
 .cs .rs-automk { display: grid; place-items: center; border-radius: var(--r-sm); background: var(--track); color: var(--ink-2); font: 600 var(--t-cap)/1.3 var(--f-text); }
 .cs .rs-automk.on { background: var(--token); color: var(--token-ink); }
+.m-sheet.cs .m-sbody { padding-bottom: calc(var(--safe-bot) + 8px); }
+.cs .m-sh { padding-bottom: 6px; }
+.cs .rs-sub { margin-bottom: 6px; }
+.m-sheet.cs .ah-lrow { min-height: 44px; padding-block: 4px; }
 .cs .ah-lrow > * { pointer-events: none; }  /* the chip button owns the tap while its comparison updates */
 .cs .ah-lrow .nm span { white-space: normal; }  /* its fact whole ("Best week: GW10 +5.1" wraps, never cut) */
 .cs .ah-lrow .nm span[hidden] { display: none; }

@@ -118,8 +118,11 @@ export function statePart(V) {
   const lockedNow = () => frozenNow().length > 0;
   const composeNow = (list = pinsNow()) => {
     const { S } = V;
+    const composed = composePins(list, { from: S.A, to: endNow() });
+    const active = V.ctx.bundle?.entry?.active_chip;
     return {
-      ...composePins(list, { from: S.A, to: endNow() }),
+      ...composed,
+      chips: active ? { ...composed.chips, [S.A]: active } : composed.chips,
       lookahead: V.ctx.data?.lookahead,
       hitCost: V.ctx.data?.hitCost,
     };

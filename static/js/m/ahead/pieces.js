@@ -135,6 +135,7 @@ export const chipBack = (P, g) => (g <= halfEnd(P) ? halfEnd(P) + 1 : null);
  *  (engine.canUseChip); in the other half only the chips played there do. */
 export const chipsAvail = (P, g) => {
   const e = P.b.entry;
+  if (g === P.A && e.active_chip) return [];
   const half = halfEnd(P);
   const here = (x) => x <= half === g <= half;
   return CHIP_ROW.filter(
@@ -210,6 +211,7 @@ export function chipStates(ctx, P, g, src = null) {
   const last = here[here.length - 1],
     after = last < (g <= half ? half : E.LAST_ROUND) ? last : null;
   return CHIP_ROW.map((c) => {
+    if (g === P.A && c === P.b.entry?.active_chip) return { chip: c, state: 'on', fixed: true };
     if (w?.chip === c) {
       const mine = chipPins(P).some((x) => x.chip === c && x.gw === g);
       if ((P.mark ?? P.approx).has(g)) return { chip: c, state: 'on', mine, solving: true };

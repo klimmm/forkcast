@@ -165,6 +165,15 @@ bottom ones rounded */
 /* "SUN A 4.2" fits a 56 px card; a wider pair (a DGW's two fixtures) puts the fixture on a line of its own over the
 points (pitch.js fitFixtures), then ellipsises the fixture, never the points */
 .pm .pm-fx { min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; }
+.pm .pm-pf.pm-live {
+  --plate-2-ink: #134e4a;
+  background: #99f6e4;
+  color: var(--plate-2-ink);
+}
+.pm .pm-pf.pm-upcoming {
+  background: var(--plate);
+  color: var(--plate-ink);
+}
 .pm .pm-pf.two { flex-direction: column; align-items: center; gap: 0; height: calc(2 * var(--pm-plate)); }
 .pm .pm-pf.two .pm-fx { max-width: 100%; }
 .pm .pm-card:has(.pm-pf.two) { --pm-tile: var(--pm-tile-two); }

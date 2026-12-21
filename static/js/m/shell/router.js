@@ -2,6 +2,14 @@
 
 import { qs } from '../../api.js';
 
+export function openingWeek(bundle) {
+  const planned = bundle?.meta?.gw ?? null;
+  const live = bundle?.meta?.live_gw;
+  return Number.isInteger(live) && live < planned && bundle.entry?.history?.some((week) => week.gw === live)
+    ? live
+    : planned;
+}
+
 export function createRouter({ screenName: SCREEN, store, sheets, screen, openSheet, showScreen }) {
   /** @returns {{name: string, params: Record<string, string | number>}} */
   function parseHash(hash = location.hash) {
@@ -9,14 +17,13 @@ export function createRouter({ screenName: SCREEN, store, sheets, screen, openSh
     const [name, id] = path.split('/').filter(Boolean);
     const params = Object.fromEntries(new URLSearchParams(q));
     if (name === 'player' && /^\d+$/.test(id || '')) return { name, params: { ...params, id: Number(id) } };
-    // #/week and a bare #/ are Ahead (old links keep working); without a GW, GW A
+    // #/week and a bare #/ are Ahead (old links keep working); without a GW, use the opening week
     return { name: SCREEN, params: name === SCREEN ? params : {} };
   }
 
-  /** An address without a GW (#/week, bare #/, home-screen #/ahead) opens GW A, the next deadline: now with a bundle,
-   *  else once it comes (accept). */
-  let wantA = false;
-  const gwA = () => store.get('data')?.gw ?? null;
+  // An address without a GW follows the opening week until a fresh bundle arrives.
+  let useOpeningWeek = false;
+  let automaticWeek = null;
 
   const hashOf = (name, params = {}) => {
     if (name === 'player') {
@@ -70,12 +77,14 @@ export function createRouter({ screenName: SCREEN, store, sheets, screen, openSh
       sh.close();
     }
     if (/^\d+$/.test(String(r.params.gw || ''))) {
-      wantA = false;
+      useOpeningWeek = false;
       store.set('gw', Number(r.params.gw));
-    } else if (Number.isFinite(gwA())) {
-      wantA = false;
-      store.set('gw', gwA());
-    } else wantA = true;
+    } else {
+      useOpeningWeek = !store.get('bundle') || !!store.get('conn')?.snapshot;
+      const gw = openingWeek(store.get('bundle'));
+      automaticWeek = gw;
+      if (Number.isFinite(gw)) store.set('gw', gw);
+    }
     // the canonical address (an old #/week is rewritten in place; a sheet's entry keeps its marker)
     const canon = canonical();
     if (location.hash !== canon) history.replaceState(history.state, '', canon);
@@ -97,15 +106,17 @@ export function createRouter({ screenName: SCREEN, store, sheets, screen, openSh
     history.replaceState(history.state, '', to);
   }
 
-  function selectWeek(data, b) {
+  function selectWeek(data, b, { snapshot = false } = {}) {
     const gw = store.get('gw');
     if (
-      wantA ||
+      (useOpeningWeek && (automaticWeek == null || gw === automaticWeek)) ||
       !Number.isFinite(gw) ||
       (!data.horizon.includes(gw) && !b.entry?.history?.some((week) => week.gw === gw && gw < data.gw))
-    )
-      store.set('gw', data.gw);
-    wantA = false;
+    ) {
+      automaticWeek = openingWeek(b) ?? data.gw;
+      store.set('gw', automaticWeek);
+    }
+    if (!snapshot) useOpeningWeek = false;
   }
 
   function listen() {

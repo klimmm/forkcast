@@ -26,6 +26,7 @@ const fixtureOf = (f, fdr, rating = 'fdr') => {
     ...(typeof f === 'string'
       ? { opp: f.toUpperCase(), home: f === f.toUpperCase() }
       : { opp: String(f?.opp ?? '').toUpperCase(), home: !!f?.home }),
+    ...(typeof f?.status === 'string' ? { status: f.status } : {}),
     fdr: fin(d) && d >= 1 && d <= 5 ? Math.round(Number(d)) : null,
   };
 };

@@ -124,13 +124,13 @@ export function sellFrom(ctx, g, out, inn, { week = false } = {}) {
   });
 }
 
-/** Replace's "Let Forkcast choose": memory.pinSell without a pick, from GW g on; until the heal names the buy the plan
+/** Replace's "Let Forkcast choose": memory.pinSell without a pick, in GW g; until the heal names the buy the plan
  *  before it shows (owner, 2026-10-26). Under the hold the week keeps the rest of its squad and takes one buy
  *  (memory.holdOf). */
 export function requestSale(ctx, g, out) {
   const P = plan(ctx);
   const label = `Sell ${P.L.name(out)} from GW${g}`;
-  const pin = { ...pinSell(out, g, P.end, { label }), awaitingBuyer: true };
+  const pin = { ...pinSell(out, g, g, { label }), awaitingBuyer: true };
   return edit(ctx, { pins: [pin], from: g, what: label, text: () => label });
 }
 
@@ -142,7 +142,7 @@ export function sellAny(ctx, g, out) {
       .filter((w) => w.gw <= g)
       .flatMap((w) => w.moves.filter((m) => m.out === out).map((m) => ({ ...m, gw: w.gw })))
       .at(-1) ?? null;
-  const pin = pinSell(out, g, P.end, { label: `Sell ${nm(out)} from GW${g}` });
+  const pin = pinSell(out, g, g, { label: `Sell ${nm(out)} from GW${g}` });
   const { chain, asks } = sellsOn(asksOf(P), out, g);
   const taken = clashing(P, pin, asks);
   // the act in the past tense ("Scott sold from GW6"); its verdict names the buy the plan made and its number as the
@@ -192,7 +192,7 @@ export function veto(ctx, m, { scope = 'gw', fromSuggestion = false } = {}) {
   })();
   if (mine) {
     const g0 = Number(mine.gw);
-    const sale = pinSell(m.out, g0, P.end, { label: `Sell ${nm(m.out)} from GW${g0}` });
+    const sale = pinSell(m.out, g0, g0, { label: `Sell ${nm(m.out)} from GW${g0}` });
     // the sale's own clashes too: it is open, which the week's Roll (a plan's +) forbids, so the Roll goes with it,
     // named
     const others = [

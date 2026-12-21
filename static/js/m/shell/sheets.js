@@ -15,10 +15,12 @@ const DISMISS_PX = 130; // px below the smallest detent at which a drag's end (w
 /** landed(to): a pop of sheets' history entries landed (the router's carry). */
 export function createSheets(app, { landed = (_address) => {} } = {}) {
   const stack = [];
+  const blocked = new Map();
+  let activeControl = null;
   const sync = () => {
     app.classList.toggle(
       'sheet-large',
-      stack.some((s) => s.detent === 'large'),
+      stack.some((s) => s.detent === 'large' && !s.below),
     );
     document.documentElement.classList.toggle('m-sheeted', stack.length > 0);
     stack.forEach((s, i) => {
@@ -38,24 +40,53 @@ export function createSheets(app, { landed = (_address) => {} } = {}) {
       cancelAnimationFrame(waking);
       waking = 0;
       woken = null;
-      pageInert(true);
+      const top = stack.at(-1);
+      const control = top.below ? $(top.below, app) : null;
+      if (activeControl !== control) {
+        activeControl?.classList.remove('m-sheet-control');
+        activeControl?.style.removeProperty('z-index');
+        if (control) {
+          control.classList.add('m-sheet-control');
+          control.style.zIndex = String(Number(top.scrim.style.zIndex) + 1);
+        }
+        activeControl = control;
+      }
+      pageInert(true, control);
     } else
       waking ||= requestAnimationFrame(() => {
         waking = 0;
         const then = woken;
         woken = null;
         if (!stack.length) {
+          activeControl?.classList.remove('m-sheet-control');
+          activeControl?.style.removeProperty('z-index');
+          activeControl = null;
           pageInert(false);
           then?.();
         }
       });
   };
-  /** The page (every child but the sheets) inert while a sheet is up, `on`; the screen too while Connect is (showGate). */
-  const pageInert = (on) => {
+  /** Disable the page around the control that shares the top sheet, if any. */
+  const pageInert = (on, control = null) => {
     const gated = document.documentElement.classList.contains('m-gated');
-    for (const c of app.children) {
-      const off = on || (gated && c.matches('.m-screen'));
-      if (!c.matches('.m-sheet, .m-scrim') && c.inert !== off) c.inert = off;
+    const off = new Set();
+    if (on) {
+      for (let node = control; node?.parentElement && node.parentElement !== app; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) if (sibling !== node) off.add(sibling);
+      }
+    }
+    for (const child of app.children) {
+      if (child.matches('.m-sheet, .m-scrim')) continue;
+      if ((on && !child.contains(control)) || (gated && child.matches('.m-screen'))) off.add(child);
+    }
+    for (const [node, was] of blocked) {
+      if (off.has(node)) continue;
+      node.inert = was && !(node.matches('.m-screen') && !gated);
+      blocked.delete(node);
+    }
+    for (const node of off) {
+      if (!blocked.has(node)) blocked.set(node, node.inert);
+      node.inert = true;
     }
   };
   let waking = 0,
@@ -83,6 +114,13 @@ export function createSheets(app, { landed = (_address) => {} } = {}) {
   /** Slide the sheet to its detent; --sheet-off (m.css .m-sbody) ends its body at the screen's bottom, so every control
    *  scrolls into view. */
   const place = (sheet) => {
+    if (sheet.below) {
+      const rail = $(sheet.below, app);
+      const space = rail?.getClientRects().length
+        ? app.getBoundingClientRect().bottom - rail.getBoundingClientRect().bottom - 4
+        : null;
+      sheet.el.style.maxHeight = space > 0 ? `${Math.floor(space)}px` : '';
+    }
     const off = offset(sheet);
     sheet.el.style.transform = `translateY(${off}px)`;
     sheet.el.style.setProperty('--sheet-off', `${off}px`);
@@ -210,7 +248,7 @@ export function createSheets(app, { landed = (_address) => {} } = {}) {
       last = y;
       fl.add(y, t);
       const at = base + y - y0;
-      el.style.transform = `translateY(${at < 0 ? at / 3 : at}px)`;
+      el.style.transform = `translateY(${at < 0 ? (sheet.below ? 0 : at / 3) : at}px)`;
     };
     // release point carried by ui.flick (speed over the last ~100 ms, not the drag's average): DISMISS_PX below the
     // smallest detent's rest and below where it was caught (a tap on a sheet still sliding up never closes it) closes;
@@ -313,7 +351,8 @@ export function createSheets(app, { landed = (_address) => {} } = {}) {
       close = true,
       dismissible = true,
       fit = false,
-    } = /** @type {{title?: unknown, sub?: unknown, detent?: string, detents?: string[], build?: (body: HTMLElement, sheet) => void, onClose?: () => void, label?: string, cls?: string, close?: boolean, dismissible?: boolean, fit?: boolean}} */ ({}),
+      below,
+    } = /** @type {{title?: unknown, sub?: unknown, detent?: string, detents?: string[], build?: (body: HTMLElement, sheet) => void, onClose?: () => void, label?: string, cls?: string, close?: boolean, dismissible?: boolean, fit?: boolean, below?: string}} */ ({}),
   ) {
     // the replaced sheet gives it its history entry (a pop then a push would land the push first)
     const gone = stack.length >= 2 ? stack[stack.length - 1] : null;
@@ -345,6 +384,7 @@ export function createSheets(app, { landed = (_address) => {} } = {}) {
       dismissible,
       onClose,
       fit,
+      below,
       entry: !!gone?.entry,
       detents: detents || (detent === 'large' ? ['large'] : [detent, 'large']),
       opener: document.activeElement,

@@ -9,7 +9,9 @@ export function historicalPitch(V, { fitPitch, pendingRail, render }) {
     V.pitchHost.removeAttribute('aria-busy');
     V.ctx.pitch.switchPitchLineup(V.pitchHost, historical);
   }
-  let mountedHistory, recap;
+  const plateKey = 'fc:ahead:history-plate';
+  const pointPlate = { label: 'Points', text: (_, player) => player?.points ?? '—' };
+  let mountedHistory, recap, selectedPlate;
   function showHistorical(week, P) {
     const { S, ctx, pitchHost, strip } = V;
     const g = week.gw;
@@ -19,8 +21,21 @@ export function historicalPitch(V, { fitPitch, pendingRail, render }) {
     if (P) V.renderRail(P, g);
     else pendingRail(g);
     const previous = ctx.bundle.entry.history.find((row) => row.gw === g - 1);
-    const key = `${ctx.bundle.meta.season}/${ctx.bundle.entry.id}/${g}`;
-    if (recap?.key === key && recap.week === week && recap.previous === previous && recap.card.isConnected) return;
+    const live = ctx.bundle.meta.live_gw === g;
+    const key = `${ctx.bundle.meta.season}/${ctx.bundle.entry.id}/${g}/${live}`;
+    const latest = !ctx.bundle.entry.history.some((row) => row.gw > g);
+    const minute = Math.floor(Date.now() / 60_000);
+    let cached = pastLineups.get(key);
+    const interval = latest || cached?.lineup?.provisional ? minute : null;
+    if (interval != null && cached?.minute !== interval) cached = undefined;
+    if (
+      recap?.key === key &&
+      recap.interval === interval &&
+      recap.week === week &&
+      recap.previous === previous &&
+      recap.card.isConnected
+    )
+      return;
     const change =
       week.overall_rank != null && previous?.overall_rank > 0 ? previous.overall_rank - week.overall_rank : null;
     const transferTitle = h('div.ah-tktitle');
@@ -48,6 +63,7 @@ export function historicalPitch(V, { fitPitch, pendingRail, render }) {
       fill(transferTitle, h('h2.ah-tkhead', null, label, deduction, h('span.ah-tkmine', null, details)));
     }
     const stat = (label, value) => (value == null ? null : h('div', null, h('dt', null, label), h('dd', null, value)));
+    const points = h('b', null, week.points == null ? 'Points pending' : `${week.points} pts`);
     const card = h(
       'section.ah-block.ah-ticket.ah-historyfacts',
       { 'aria-label': `Gameweek ${g} recap` },
@@ -62,9 +78,14 @@ export function historicalPitch(V, { fitPitch, pendingRail, render }) {
             null,
             h(
               'b',
-              { title: 'Overall rank' },
-              'Rank ',
-              week.overall_rank == null ? 'Pending' : fmt.int(week.overall_rank),
+              {
+                title:
+                  live && week.points != null
+                    ? `FPL published this rank at ${week.points} gameweek points`
+                    : 'Overall rank',
+              },
+              'Overall rank ',
+              week.overall_rank == null ? 'pending' : fmt.int(week.overall_rank),
             ),
             change == null
               ? null
@@ -72,14 +93,14 @@ export function historicalPitch(V, { fitPitch, pendingRail, render }) {
                   'span',
                   { class: { gain: change > 0, loss: change < 0 } },
                   change === 0 ? 'Unchanged' : `${change > 0 ? '↑' : '↓'} ${fmt.int(Math.abs(change))}`,
-                  ` (${fmt.pct((Math.abs(change) / previous.overall_rank) * 100)})`,
+                  change === 0 ? null : ` (${fmt.pct((Math.abs(change) / previous.overall_rank) * 100)})`,
                 ),
           ),
           h(
             'span.ah-tkx.m-num',
             null,
             week.bank == null ? null : h('span.ah-tkb', { title: 'Bank' }, fmt.money(week.bank)),
-            h('b', null, week.points == null ? 'Points pending' : `${week.points} pts`),
+            points,
           ),
         ),
         transferTitle,
@@ -93,14 +114,30 @@ export function historicalPitch(V, { fitPitch, pendingRail, render }) {
         stat('Chip played', transferChip ? null : chip),
       ),
     );
-    recap = { key, week, previous, card };
+    recap = { key, interval, week, previous, card };
     const mount = (lineup) => {
       fill(strip, card);
       showTransfers(lineup);
+      if (live && lineup.live_points != null) {
+        if (week.points == null && week.overall_rank == null && week.rank == null) {
+          points.textContent = `${lineup.live_points} pts`;
+          points.title = 'Provisional lineup total before autosubs';
+        } else if (lineup.live_points !== week.points) {
+          points.title = `The live lineup has ${lineup.live_points} pts before autosubs`;
+        }
+      }
       showPitch(true);
       if (mountedHistory === lineup && pitchHost.dataset.historyChip === (week.chip ?? '')) return fitPitch();
       mountedHistory = lineup;
       pitchHost.dataset.historyChip = week.chip ?? '';
+      const hasFixtures = Object.values(lineup.players).some((player) => Array.isArray(player.fixtures));
+      const modes = new Map([
+        ['pts', 'Points'],
+        ['both', 'Points + opponent'],
+        ['fx', 'Opponent'],
+      ]);
+      const saved = selectedPlate ?? ctx.api.local.get(plateKey);
+      const mode = hasFixtures && modes.has(saved) ? saved : 'pts';
       ctx.pitch.mountPitch(pitchHost, {
         ...lineup,
         gw: g,
@@ -110,29 +147,50 @@ export function historicalPitch(V, { fitPitch, pendingRail, render }) {
         gapRows: true,
         chip: week.chip,
         flip: false,
-        second: { label: 'Points', text: (_, player) => player?.points ?? '—' },
+        liveScoring: live,
+        second: mode === 'pts' && !live ? pointPlate : mode,
       });
+      if (hasFixtures) {
+        const switcher = h(
+          'select.ah-pdbtn',
+          {
+            'aria-label': 'Player data',
+            onChange: (event) => {
+              selectedPlate = event.currentTarget.value;
+              ctx.api.local.set(plateKey, selectedPlate);
+              mountedHistory = null;
+              mount(lineup);
+              pitchHost.querySelector('select.ah-pdbtn')?.focus({ preventScroll: true });
+            },
+          },
+          [...modes].map(([value, label]) => h('option', { value, selected: value === mode }, label)),
+        );
+        pitchHost.querySelector(':scope > .pm')?.prepend(h('div.ah-pp.ah-pdcontrols', null, switcher));
+      }
       fitPitch();
     };
-    let result = pastLineups.get(key);
-    if (result?.players) return mount(result);
+    if (cached?.lineup) return mount(cached.lineup);
     const selected = () =>
       recap?.card === card && strip.isConnected && ctx.store.get('gw') === g && ctx.bundle?.entry?.id === entryId;
     const entryId = ctx.bundle.entry.id;
     strip.inert = true;
     pitchHost.setAttribute('aria-busy', 'true');
     pitchHost.inert = true;
-    if (!result) {
-      result = ctx.api.getHistoricalLineup(ctx.bundle.entry.id, g);
-      pastLineups.set(key, result);
+    if (!cached) {
+      cached = { minute, request: ctx.api.getHistoricalLineup(entryId, g) };
+      pastLineups.set(key, cached);
     }
-    result.then(
+    const loading = cached;
+    loading.request.then(
       (lineup) => {
-        pastLineups.set(key, lineup);
-        if (selected()) mount(lineup);
+        loading.lineup = lineup;
+        if (selected()) {
+          recap.interval = latest || lineup.provisional ? loading.minute : null;
+          mount(lineup);
+        }
       },
       () => {
-        if (pastLineups.get(key) === result) pastLineups.delete(key);
+        if (pastLineups.get(key) === loading) pastLineups.delete(key);
         if (selected()) {
           strip.inert = false;
           pitchHost.removeAttribute('aria-busy');

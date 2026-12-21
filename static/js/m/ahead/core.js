@@ -5,7 +5,7 @@ import { h, chipName } from '../../ui.js';
 import { COPY, clockText, waitedText, horizonFeature, waitLines, stepShare } from '../calls.js';
 import { attach, makePin, squadInto, composePins, findRoad, solveKept } from '../memory.js';
 import { asksOf, changedOf } from './edits.js';
-import { bump, plan } from './plan-view.js';
+import { bump, pairedMoves, plan } from './plan-view.js';
 import { squadWeek } from './pieces.js';
 import { TAP_IN } from './screen.js';
 
@@ -327,10 +327,17 @@ export function boardMarks(w, after, pos, moves = []) {
     return { place, id, sold, kind: sold != null ? 'in' : w.xi.includes(id) ? 'down' : 'up' };
   });
 }
+/** Transfers already reflected in the imported squad, for display only. */
+export function importedMoves(P, gw) {
+  const entry = P.b?.entry;
+  return gw === P.A && entry?.imported_out?.length ? pairedMoves(entry.imported_out, entry.imported_in, P.L) : [];
+}
+
 /** {id: name} for the players week w buys, each with the player he replaces (pitch.js). A Wildcard or Free Hit week is
  *  a new squad, not swaps: each buy is just "IN" (owner, 2026-10-07). */
 export function inFor(P, w) {
   const out = {};
+  for (const m of importedMoves(P, w?.gw)) out[m.in] = P.L.name(m.out);
   const squad = w?.chip === 'wc' || w?.chip === 'fh';
   for (const m of w?.moves || []) out[m.in] = squad ? true : P.L.name(m.out);
   return out;
@@ -392,8 +399,8 @@ export function wishPin(P, id, g) {
     kind: 'wish',
     player: Number(id),
     gw: g,
-    label: `${P.L.name(id)} from GW${g}`,
-    must: [[id, g, P.end]],
+    label: `${P.L.name(id)} in GW${g}`,
+    must: [[id, g, g]],
     excl: g > P.A ? [[id, P.A, g - 1]] : [],
   });
 }

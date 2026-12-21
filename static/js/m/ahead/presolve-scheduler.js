@@ -15,7 +15,6 @@ import {
 import { fitsAt } from './plans/choice-fit.js';
 import { transferGroups } from './plans/groups.js';
 import { SQUAD_CHIPS } from './plans/suggest.js';
-import { singleTransferValues } from './refusal-roads.js';
 import { AHEAD, PAIR, pairChanged, preparedFork } from './presolve-state.js';
 
 // and at most PRESOLVE_RATE distinct solves a minute on a page, the week's at most its share, so an open sheet's taps
@@ -43,8 +42,9 @@ function sheetComparisons(ctx, P, g, accepted, root) {
     .map((group) => forkValues(ctx, P, g, choice(group)));
 }
 
-/** Prepare the next individual offer and its exact comparisons after a take. */
+/** Prepare exact comparisons for the sheet after a take. */
 function prepareFollowups(ctx, P, mem, source, sheet) {
+  if (!sheet) return;
   for (const take of source.made) {
     if (!take.root) continue;
     const g = take.gw;
@@ -56,13 +56,12 @@ function prepareFollowups(ctx, P, mem, source, sheet) {
     if (!own || !suggested || SQUAD_CHIPS.has(own.chip)) continue;
     const buys = new Set((own.in ?? []).map(Number));
     if ((suggested.in ?? []).filter((id) => !buys.has(Number(id))).length < 2) continue;
-    const add = (values, kind) => {
+    if (buys.size !== 1) continue;
+    for (const values of sheetComparisons(ctx, P, g, accepted, root)) {
       const key = valuesKey(P, values);
-      if (source.asks.some((ask) => ask.key === key) || forkRead(key) != null) return;
-      source.asks.push({ ...take, key, values, kind, take: take.key, root: null, ref: null });
-    };
-    add(singleTransferValues(take.root.values, g, buys.size), 'root');
-    if (sheet && buys.size === 1) for (const values of sheetComparisons(ctx, P, g, accepted, root)) add(values, 'ref');
+      if (source.asks.some((ask) => ask.key === key) || forkRead(key) != null) continue;
+      source.asks.push({ ...take, key, values, kind: 'ref', take: take.key, root: null, ref: null });
+    }
   }
 }
 
@@ -110,7 +109,7 @@ export function pumpAhead(ctx) {
       const lost = !held && AHEAD.landed.get(a.key) === (ctx.bundle?.version ?? null);
       if (AHEAD.failed.has(a.key) || held || (AHEAD.landed.has(a.key) && !lost)) continue;
       // (one a road in hand answers already, no solve: answeredBy)
-      const sent = answeredBy(P, a.key, a.values);
+      const sent = answeredBy(P, a);
       if (sent) {
         noteAnswered(ctx, P, { ...a, ahead: true }, sent);
         if (preparedFork(a)) forkKept(a.key, sent);

@@ -6,13 +6,14 @@ import { fill, h } from '../../ui.js';
 import * as api from '../api.js';
 import * as calls from '../calls.js';
 import { freshSquad } from '../fresh-squad.js';
+import { isExact, pinHits, pinRoll, pinSell, rollKeeps } from '../memory.js';
 import { COPY as PICK, readId, teamPicker } from '../picker.js';
 import { mountTeamFinder } from '../team-finder.js';
 import { $ } from './sheets.js';
 import { horizonOf } from './store.js';
 
 const wait = (ms) => new Promise((res) => setTimeout(res, ms));
-/** @typedef {{gw: number, source: number[], target: number[]}} FinderTransfer */
+/** @typedef {{gw: number, source?: number[], target: number[], remainingFt?: number, bank?: number}} FinderTransfer */
 /** Plan progress in one line: "Planning GW6–9", "Planning…" before the GWs are known. */
 const planning = (gws) => (gws?.length ? `${calls.COPY.waitWord} ${calls.COPY.span(gws)}` : `${calls.COPY.waitWord}…`);
 
@@ -257,12 +258,12 @@ export function createConnect({ ctx, gate, screen, loader, readLookahead, fetchB
   }
 
   /** @param {FinderTransfer} transfer @param {() => boolean} current */
-  async function applyFinderTransfers({ gw, source, target }, current) {
+  async function applyFinderTransfers({ gw, source, target, remainingFt, bank }, current) {
     const data = ctx.data;
     const before = new Set(data.base.squad.map((p) => p.id));
     const wanted = new Set(target);
     const fail = (message) => store.set('finderMessage', message);
-    if (data.gw !== gw || source.length !== before.size || !source.every((id) => before.has(id))) {
+    if (data.gw !== gw || (source && (source.length !== before.size || !source.every((id) => before.has(id))))) {
       return fail(
         `The published team no longer matches the GW${gw} search result. Search again to check the latest squad.`,
       );
@@ -272,13 +273,26 @@ export function createConnect({ ctx, gate, screen, loader, readLookahead, fetchB
       target.filter((id) => !before.has(id)),
       engine.playerLookup({ base: data.base, players: data.players }),
     );
-    if (moves.some((move) => move.out == null || move.in == null) || moves.length > data.base.ft) {
+    if (
+      moves.some((move) => move.out == null || move.in == null) ||
+      (remainingFt == null && moves.length > data.base.ft)
+    ) {
       return fail('The squad or free transfers have changed. Search again before applying the moves.');
     }
     const draft = moves.reduce((d, m) => engine.applyMove(d, gw, m.out, m.in), engine.createDraft());
     const check = engine.evaluate({ base: data.base, players: data.players, draft, horizon: [gw] });
     if (!check.ok) return fail('These transfers no longer fit the current squad and prices.');
-    const [ahead, { snapshot, restore }] = await Promise.all([import('../ahead.js'), import('../ahead/edits/say.js')]);
+    const expected = check.gws[0];
+    if (
+      (remainingFt != null && expected.ft - expected.used !== remainingFt) ||
+      (bank != null && Math.round(expected.bank * 10) !== Math.round(bank * 10))
+    )
+      return fail('The published team and current prices no longer give the draft’s bank and free transfers.');
+    if (!moves.length && remainingFt == null) return;
+    const [ahead, { edit, snapshot, restore }] = await Promise.all([
+      import('../ahead.js'),
+      import('../ahead/edits/say.js'),
+    ]);
     if (!current()) return;
     store.set('finderMessage', `Opening GW${gw} with transfers…`);
     const progress = $('.m-prog-t', gate);
@@ -296,14 +310,46 @@ export function createConnect({ ctx, gate, screen, loader, readLookahead, fetchB
     if (!current()) return;
     if (!plan) return fail('Forkcast is still loading this plan. Try opening the transfer result again.');
     const original = snapshot(ctx);
-    const expected = check.gws[0];
     const confirmed = (week) =>
       week?.squad.length === wanted.size &&
       week.squad.every((id) => wanted.has(id)) &&
       week.ft === expected.ft &&
       week.used === expected.used &&
       week.hits === expected.hits &&
-      week.bank === expected.bank;
+      week.bank != null &&
+      Math.round(week.bank * 10) === Math.round(expected.bank * 10);
+    if (remainingFt != null) {
+      // A matching suggestion can change on the next solve. Save the exact
+      // sales and cap this week at those moves, including a zero-move roll.
+      const label = `RMT squad for GW${gw}`;
+      const sales = moves.map((move) => pinSell(move.out, gw, plan.end, { in: move.in, week: true }));
+      const roll = pinRoll(gw, sales.length);
+      const hits = expected.hits > 0 ? [pinHits(expected.hits, gw)] : [];
+      const weekSales = (p) => p.pins.filter((pin) => Number(pin.gw) === gw && (pin.kind === 'sell' || isExact(pin)));
+      const saved = (p) => {
+        const existing = weekSales(p);
+        const limit = p.pins.find((pin) => pin.id === roll.id);
+        return (
+          limit &&
+          rollKeeps(limit) === sales.length &&
+          existing.length === sales.length &&
+          sales.every((sale) => existing.some((pin) => pin.id === sale.id && pin.in === sale.in)) &&
+          confirmed(ahead.weekOf(p, gw))
+        );
+      };
+      if (saved(plan)) return store.set('finderMessage', null);
+      const drop = weekSales(plan)
+        .filter((pin) => !sales.some((sale) => sale.id === pin.id))
+        .map((pin) => pin.id);
+      if (!edit(ctx, { pins: [...sales, roll, ...hits], drop, from: gw, what: label, text: () => label })) {
+        return fail('Forkcast could not apply the draft squad.');
+      }
+      plan = await settledPlan();
+      if (!current()) return;
+      if (plan && saved(plan)) return store.set('finderMessage', null);
+      restore(ctx, original);
+      return fail('Forkcast could not apply the draft squad with the expected bank and free transfers.');
+    }
     let changed = false;
     while (current() && plan) {
       const week = ahead.weekOf(plan, gw);
@@ -327,5 +373,5 @@ export function createConnect({ ctx, gate, screen, loader, readLookahead, fetchB
     loading++;
   }
 
-  return { cancelConnect, firstLoad, hideGate, showConnect };
+  return { applyFinderTransfers, cancelConnect, firstLoad, hideGate, showConnect };
 }

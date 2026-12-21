@@ -2,7 +2,7 @@
 
 import { COPY } from '../../calls.js';
 import { compareDecision, draftOf, flatMoves, memOf, ownCount, sameView, weekOf } from '../core.js';
-import { PAIR, refusalRoads, showingAt, tappedSuggestion, tapSpent, weekOnto } from '../presolve.js';
+import { PAIR, refusalRoads, showingAt, tappedSuggestion, tapSpent, tookOf, weekOnto } from '../presolve.js';
 import { inkAt } from '../buys.js';
 import { choiceCandidates } from './choice-candidates.js';
 import { choiceRows } from './choice-rows.js';
@@ -22,13 +22,13 @@ export function plansOf(ctx, P, g, { peek = false, prep = false } = {}) {
   // Settings → Solve ahead off (the default; owner, 2026-11-11, "solve ahead off but it still solves"): a week with
   // nothing of yours in it has no choices till you ask for its suggestion (Show suggestion, Show a transfer, a refusal of
   // its, its Week sheet open: ROWS_WANT), so no solve and no wait (its rows read but never asked held the week
-  // "planning", the pitch greyed for good; owner, same day, "why grey field"); nor a week of your transfers: your plan
-  // with them is its one solve, their number against your team's baked lineups (yoursLine's tabs), the card's Show
-  // suggestion (free transfers left, a week short of money) asks the rest (owner, 2026-11-11, "why so many solves on a
+  // "planning", the pitch greyed for good; owner, same day, "why grey field"). A transfer accepted from the card keeps
+  // its forecast and waits for a new request even with Solve ahead on. Show suggestion asks for the remaining moves
+  // (owner, 2026-11-11, "why so many solves on a
   // transfer": the model's plan and the week's plan on top of yours asked unasked); your chip's week counts it as before
   if (
     !prep &&
-    !ctx.presolveOn?.() &&
+    (!ctx.presolveOn?.() || tookOf(P, w)?.said) &&
     !chipMine &&
     !tappedSuggestion(P, g) &&
     !showingAt(P, g) &&
